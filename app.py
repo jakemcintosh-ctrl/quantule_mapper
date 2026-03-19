@@ -15,6 +15,11 @@ from pathlib import Path
 
 import h5py
 import numpy as np
+
+# --- WINDOWS ASYNCIO SUBPROCESS FIX ---
+if sys.platform == 'win32':
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+# --------------------------------------
 import psutil  # For the ghost worker purge
 from fastapi import FastAPI, Response, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, StreamingResponse
@@ -403,6 +408,8 @@ def _emit_terminal_debug(feed_id: str, line: str, level: str = "INFO") -> None:
     clean_line = str(line or "").strip()
     if not clean_line:
         return
+    # FAILSAFE: Force the log to the physical PowerShell console
+    print(f"[{clean_feed.upper()}] {clean_level}: {clean_line}")
     _enqueue_telemetry_event(
         {
             "type": "terminal_log",
@@ -2506,7 +2513,6 @@ async def shutdown_event():
         except Exception:
             pass
     state["worker_processes"] = []
-
     if state["orchestrator_process"] is not None:
         try:
             state["orchestrator_process"].kill()

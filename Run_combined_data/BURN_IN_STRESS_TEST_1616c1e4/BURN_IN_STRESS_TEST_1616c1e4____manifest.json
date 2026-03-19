@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "session_name": "BURN_IN_STRESS_TEST_1616c1e4",
+  "hunt_name": "BURN_IN_STRESS_TEST",
+  "run_id": "1616c1e4",
+  "session_dir": "G:\\quantule_mapper\\Run_combined_data\\BURN_IN_STRESS_TEST_1616c1e4",
+  "db_file": "G:\\quantule_mapper\\Run_combined_data\\BURN_IN_STRESS_TEST_1616c1e4\\simulation_ledger.db",
+  "created_at": "2026-03-19T21:52:14.495931+00:00",
+  "generations": []
+}

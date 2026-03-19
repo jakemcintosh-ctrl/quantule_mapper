@@ -33,7 +33,7 @@ import yaml
 import h5py
 import numpy as np
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional, List, Tuple, cast
 
 # --- Import analysis/validation modules ---
@@ -752,240 +752,201 @@ class ValidationPipeline:
             return False
 
         psi_final = cast(np.ndarray, psi_final)
-
-        # Canonical validation rule: derive rho from psi to avoid trusting persisted rho drift.
         rho_final = np.abs(psi_final) ** 2
         rho_final = cast(np.ndarray, rho_final)
 
-        # Validation-owned derived metrics from physical state.
         derived_metrics = ValidationDerivedMetricsEngine.run(psi_final, rho_final, telemetry)
         for key, value in derived_metrics.items():
             telemetry.setdefault(key, value)
 
-        # PRIMARY STABILITY SIGNAL: Derived post-hoc from spectral attractors
         try:
+            # 1. CEPP v2.0
             spec_results = SpectralFidelityEngine.run(rho_final)
-        except Exception as e:
-            logger.error(f"Spectral Fidelity Engine failed: {e}")
-            return False
-
-        ContractEnforcerEngine.enforce(spec_results)
-
-        target_sse = spec_results.get("log_prime_sse", 999.0)
-        validation_status = spec_results.get("validation_status", "FAIL")
-        metrics_dict: Dict[str, Any]
-        c4: Optional[float]
-        c4_ablated: Optional[float]
-        sym_err: Optional[float]
-        shear: Optional[float]
-        p_val: Optional[float]
-        rand_sse: Optional[float]
-        tda_results: Dict[str, Any]
-        
-        # Early Rejection Gate (Post-hoc decision)
-        gate_rejected = False
-        collapse_threshold = float(params_dict.get("collapse_threshold", 1e10))
-        max_amp_peak = float(telemetry.get("max_amp_peak", 0.0))
-        collapse_override = max_amp_peak > collapse_threshold
-
-        if target_sse > 15.0 and not collapse_override:
-            gate_rejected = True
-            logger.warning(f"[Gate] Run Rejected (SSE: {target_sse:.2f}). Skipping heavy metrics.")
-            metrics_dict = {"pli": None, "ic": None}
-            c4, c4_ablated = None, None
-            sym_err, shear = None, None
-            p_val, rand_sse = None, None
-            tda_results = TopologyEngine.null_result()
-            telemetry['validation_gate_status'] = 'GATE_REJECTED'
-            spec_results['validation_status'] = 'GATE_REJECTED'
-        else:
-            if collapse_override and target_sse > 15.0:
-                telemetry['validation_gate_status'] = 'TOPOLOGICAL_OVERRIDE'
-                logger.warning(
-                    "[Gate] Topological override active: high SSE retained for TDA "
-                    f"(SSE={target_sse:.2f}, max_amp={max_amp_peak:.4e}, "
-                    f"threshold={collapse_threshold:.4e})."
-                )
+            ContractEnforcerEngine.enforce(spec_results)
+            
+            target_sse = float(spec_results.get("log_prime_sse", 999.0))
+            
+            if target_sse > 15.0:
+                logger.warning(f"Early Rejection: target_sse {target_sse:.2f} exceeds threshold 15.0. Skipping deep analysis.")
+                tda_results = TopologyEngine.null_result()
+                metrics_data = AletheiaMetricsEngine.run(rho_final)
+                c4 = 0.0
+                c4_ablated = 0.0
+                sym_err = 1.0
+                shear = 1.0
+                p_val = 1.0
+                rand_sse = 999.0
             else:
-                telemetry['validation_gate_status'] = validation_status
-            tda_results = TopologyEngine.run_tda(rho_final, config_hash, self.output_dir)
-            
-            # Extract collapse metrics only for post-gate stable runs
-            spec_results["collapse_event_count"] = LOMTelemetryEngine.extract(
-                config_hash, self.output_dir, params_dict, psi_final, rho_final, telemetry
+                tda_results = TopologyEngine.run_tda(rho_final, config_hash, self.output_dir)
+                
+                # LOM Telemetry populates events based on actual dynamics
+                event_count = LOMTelemetryEngine.extract(config_hash, self.output_dir, params_dict, psi_final, rho_final, telemetry)
+                spec_results["collapse_event_count"] = event_count
+                
+                c4, c4_ablated = EmpiricalBridgeEngine.run(psi_final)
+                sym_err, shear = TensorValidationEngine.run(rho_final, psi_final)
+                sym_err = sym_err if sym_err is not None else 1.0
+                shear = shear if shear is not None else 1.0
+                
+                metrics_data = AletheiaMetricsEngine.run(rho_final)
+                p_val, rand_sse = StatisticalValidationEngine.run(target_sse, rho_final.shape, self.mc_iterations)
+                rand_sse = rand_sse if rand_sse is not None else 999.0
+
+            payload = ProvenanceAssembler.assemble(
+                config_hash, legacy_hash, spec_results, telemetry, metrics_data,
+                c4, c4_ablated, sym_err, shear, p_val, rand_sse, tda_results, run_metadata
             )
+
+            os.makedirs(self.output_dir, exist_ok=True)
+            out_path = os.path.join(self.output_dir, f"provenance_{config_hash}.json")
+            with open(out_path, "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=2)
+
+            logger.info(f"SUCCESS. Provenance compiled -> {out_path}")
+            logger.info(f"Final SSE: {target_sse:.6f}")
             
-            c4, c4_ablated = EmpiricalBridgeEngine.run(psi_final)
-            sym_err, shear = TensorValidationEngine.run(rho_final, psi_final)
-            p_val, rand_sse = StatisticalValidationEngine.run(target_sse, rho_final.shape, self.mc_iterations)
-            metrics_dict = AletheiaMetricsEngine.run(rho_final)
-
-        if not gate_rejected:
-            sym_err = 1.0 if sym_err is None else sym_err
-            shear = 1.0 if shear is None else shear
-            rand_sse = 999.0 if rand_sse is None else rand_sse
-
-            assert sym_err is not None
-            assert shear is not None
-            assert rand_sse is not None
-
-        provenance = ProvenanceAssembler.assemble(
-            config_hash, legacy_hash, spec_results, telemetry, metrics_dict,
-            0.0 if c4 is None else c4,
-            0.0 if c4_ablated is None else c4_ablated,
-            0.0 if sym_err is None else sym_err,
-            0.0 if shear is None else shear,
-            1.0 if p_val is None else p_val,
-            0.0 if rand_sse is None else rand_sse,
-            tda_results,
-            run_metadata=run_metadata,
-        )
-
-        out_file = os.path.join(self.output_dir, f"provenance_{config_hash}.json")
-        try:
-            with open(out_file, 'w') as f:
-                json.dump(provenance, f, indent=4)
-            log_lifecycle_event(
-                stage="validation_write",
-                config_hash=config_hash,
-                generation=None,
-                details={"provenance_path": out_file},
-            )
-            logger.info(f"Successfully saved canonical artifact: {out_file}")
-            return True
         except Exception as e:
-            logger.error(f"Failed to save provenance JSON: {e}")
+            logger.critical(f"FATAL PIPELINE ERROR: {e}")
             return False
+            
         finally:
-            if psi_final is not None:
-                del psi_final
-            if rho_final is not None:
-                del rho_final
-            telemetry.clear()
             gc.collect()
 
+        return True
 
-def parse_manifest(manifest_path: str) -> List[Dict[str, str]]:
-
-    def run_validation(artifact_path: str, config_hash: Optional[str] = None) -> bool:
-        """Entry point for orchestrator batch validation. Handles ruthless auto-cleanup and DB update."""
-        import sqlite3
-        import traceback
-        import requests
-        # Find params_path and output_dir from artifact_path and config_hash
-        base_dir = os.path.dirname(artifact_path)
-        h5_path = artifact_path
-        provenance_path = None
-        db_path = None
-        params_path = None
-        log_prime_sse = None
-        success = False
-        error_string = ""
+def run_validation(artifact_path: str, config_hash: Optional[str] = None) -> bool:
+    """Entry point for orchestrator batch validation. Handles ruthless auto-cleanup and DB update."""
+    import sqlite3
+    import traceback
+    import requests
+    base_dir = os.path.dirname(artifact_path)
+    h5_path = artifact_path
+    provenance_path = None
+    db_path = None
+    params_path = None
+    log_prime_sse = None
+    success = False
+    error_string = ""
+    try:
+        if config_hash is None:
+            import re
+            m = re.search(r"rho_history_([a-fA-F0-9]+)\.h5", os.path.basename(artifact_path))
+            if m:
+                config_hash = m.group(1)
+        if not config_hash:
+            logger.error("run_validation: config_hash could not be determined.")
+            raise RuntimeError("config_hash could not be determined")
+        
+        param_candidates = [
+            os.path.join(base_dir, f"params_{config_hash}.json"),
+            os.path.join(base_dir, f"parameters_{config_hash}.json"),
+            os.path.join(base_dir, f"{config_hash}_params.json"),
+            os.path.join(base_dir, f"{config_hash}.json"),
+        ]
+        for candidate in param_candidates:
+            if os.path.exists(candidate):
+                params_path = candidate
+                break
+        if not params_path:
+            for f in os.listdir(base_dir):
+                if f.endswith('.json'):
+                    params_path = os.path.join(base_dir, f)
+                    break
+        if not params_path or not os.path.exists(params_path):
+            logger.error(f"run_validation: Could not find params file for {artifact_path}")
+            raise RuntimeError(f"Could not find params file for {artifact_path}")
+        
+        output_dir = base_dir
+        
+        candidate = base_dir
+        for _ in range(4):
+            candidate_db = os.path.join(candidate, "simulation_ledger.db")
+            if os.path.exists(candidate_db):
+                db_path = candidate_db
+                break
+            candidate = os.path.dirname(candidate)
+        if not db_path:
+            db_path = os.path.abspath(os.path.join(base_dir, "..", "..", "simulation_ledger.db"))
+        db_path = os.environ.get("ASTE_LEDGER_DB", db_path)
+        
+        provenance_path = os.path.join(output_dir, f"provenance_{config_hash}.json")
+        pipeline = ValidationPipeline(artifact_path, params_path, output_dir)
+        result = pipeline.run()
+        success = result
+        
+        if os.path.exists(provenance_path):
+            with open(provenance_path, 'r') as f:
+                provenance = json.load(f)
+                log_prime_sse = provenance.get("spectral_fidelity", {}).get("log_prime_sse")
+        
         try:
-            # Heuristic: params file is in same dir as artifact, named params_{config_hash}.json or similar
-            if config_hash is None:
-                import re
-                m = re.search(r"rho_history_([a-fA-F0-9]+)\.h5", os.path.basename(artifact_path))
-                if m:
-                    config_hash = m.group(1)
-            if not config_hash:
-                logger.error("run_validation: config_hash could not be determined.")
-                raise RuntimeError("config_hash could not be determined")
-            param_candidates = [
-                os.path.join(base_dir, f"params_{config_hash}.json"),
-                os.path.join(base_dir, f"parameters_{config_hash}.json"),
-                os.path.join(base_dir, f"{config_hash}_params.json"),
-                os.path.join(base_dir, f"{config_hash}.json"),
-            ]
-            for candidate in param_candidates:
-                if os.path.exists(candidate):
-                    params_path = candidate
-                    break
-            if not params_path:
-                for f in os.listdir(base_dir):
-                    if f.endswith('.json'):
-                        params_path = os.path.join(base_dir, f)
-                        break
-            if not params_path or not os.path.exists(params_path):
-                logger.error(f"run_validation: Could not find params file for {artifact_path}")
-                raise RuntimeError(f"Could not find params file for {artifact_path}")
-            output_dir = base_dir
-            # Explicitly resolve db_path by traversing up to workspace root
-            candidate = base_dir
-            for _ in range(4):
-                candidate_db = os.path.join(candidate, "simulation_ledger.db")
-                if os.path.exists(candidate_db):
-                    db_path = candidate_db
-                    break
-                candidate = os.path.dirname(candidate)
-            if not db_path:
-                db_path = os.path.abspath(os.path.join(base_dir, "..", "..", "simulation_ledger.db"))
-            db_path = os.environ.get("ASTE_LEDGER_DB", db_path)
-            provenance_path = os.path.join(output_dir, f"provenance_{config_hash}.json")
-            pipeline = ValidationPipeline(artifact_path, params_path, output_dir)
-            result = pipeline.run()
-            success = result
-            # Extract log_prime_sse from provenance JSON
-            if os.path.exists(provenance_path):
-                with open(provenance_path, 'r') as f:
-                    provenance = json.load(f)
-                    log_prime_sse = provenance.get("spectral_fidelity", {}).get("log_prime_sse")
-            # Update DB: status=SUCCESS, artifact_url=provenance_path
-            try:
+            conn = sqlite3.connect(db_path, timeout=30.0, check_same_thread=False)
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE runs SET status = 'SUCCESS', artifact_url = ? WHERE config_hash = ?",
+                (provenance_path, config_hash)
+            )
+            conn.commit()
+            conn.close()
+            logger.info(f"[Cleanup] Updated DB for {config_hash}: status=SUCCESS, artifact_url={provenance_path}")
+        except Exception as db_exc:
+            logger.warning(f"[Cleanup] Failed to update DB for {config_hash}: {db_exc}\n{traceback.format_exc()}")
+        
+        try:
+            requests.post(
+                "http://localhost:8000/api/fss/ping",
+                json={
+                    "config_hash": config_hash,
+                    "log_prime_sse": log_prime_sse,
+                    "artifact_url": provenance_path
+                },
+                timeout=5
+            )
+        except Exception as ping_exc:
+            logger.warning(f"FSS ping failed: {ping_exc}")
+            
+    except Exception as e:
+        error_string = str(e)
+        logger.error(f"Validation failed: {error_string}\n{traceback.format_exc()}")
+        
+        penalty_data = {
+            "config_hash": config_hash,
+            "status": "FAIL",
+            "error": error_string,
+            "spectral_fidelity": {"log_prime_sse": 999.0},
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        try:
+            with open(provenance_path, "w", encoding="utf-8") as f:
+                json.dump(penalty_data, f, indent=2)
+            logger.info(f"Synthesized penalty provenance for {config_hash}")
+        except Exception as json_exc:
+            logger.error(f"Failed to write penalty JSON: {json_exc}")
+
+        try:
+            if db_path:
                 conn = sqlite3.connect(db_path, timeout=30.0, check_same_thread=False)
                 cursor = conn.cursor()
                 cursor.execute(
-                    "UPDATE simulations SET status = 'SUCCESS', artifact_url = ? WHERE config_hash = ?",
-                    (provenance_path, config_hash)
+                    "UPDATE runs SET status = 'FAIL' WHERE config_hash = ?",
+                    (config_hash,)
                 )
                 conn.commit()
                 conn.close()
-                logger.info(f"[Cleanup] Updated DB for {config_hash}: status=SUCCESS, artifact_url={provenance_path}")
-            except Exception as db_exc:
-                logger.warning(f"[Cleanup] Failed to update DB for {config_hash}: {db_exc}\n{traceback.format_exc()}")
-            # FSS Analysis Ping
-            try:
-                requests.post(
-                    "http://localhost:8000/api/fss/ping",
-                    json={
-                        "config_hash": config_hash,
-                        "log_prime_sse": log_prime_sse,
-                        "artifact_url": provenance_path
-                    },
-                    timeout=5
-                )
-            except Exception as ping_exc:
-                logger.warning(f"FSS ping failed: {ping_exc}")
-        except Exception as e:
-            error_string = str(e)
-            logger.error(f"Validation failed: {error_string}\n{traceback.format_exc()}")
-            # Update DB: status=FAIL, reason=error_string
-            try:
-                if db_path:
-                    conn = sqlite3.connect(db_path, timeout=30.0, check_same_thread=False)
-                    cursor = conn.cursor()
-                    # Add reason column if not present
-                    cursor.execute("PRAGMA table_info(simulations)")
-                    columns = [row[1] for row in cursor.fetchall()]
-                    if "reason" not in columns:
-                        cursor.execute("ALTER TABLE simulations ADD COLUMN reason TEXT")
-                    cursor.execute(
-                        "UPDATE simulations SET status = 'FAIL', artifact_url = ?, reason = ? WHERE config_hash = ?",
-                        (provenance_path, error_string, config_hash)
-                    )
-                    conn.commit()
-                    conn.close()
-            except Exception as db_exc:
-                logger.warning(f"DB update failed after validation error: {db_exc}")
-            return False
-        finally:
-            try:
-                if os.path.exists(h5_path):
-                    os.remove(h5_path)
-                    logger.info(f"[Cleanup] Deleted tensor file: {h5_path}")
-            except Exception as cleanup_exc:
-                logger.warning(f"[Cleanup] Failed to delete tensor file {h5_path}: {cleanup_exc}")
-        return success
+        except Exception as db_exc:
+            logger.error(f"Failed to update ledger on fail: {db_exc}")
+        return False
+    finally:
+        try:
+            if os.path.exists(h5_path):
+                os.remove(h5_path)
+                logger.info(f"[Cleanup] Deleted tensor file: {h5_path}")
+        except Exception as cleanup_exc:
+            logger.warning(f"[Cleanup] Failed to delete tensor file {h5_path}: {cleanup_exc}")
+    return success
+
+
+def parse_manifest(manifest_path: str) -> List[Dict[str, str]]:
     if manifest_path.endswith('.json'):
         with open(manifest_path, 'r') as f:
             data = json.load(f)
@@ -1023,7 +984,6 @@ if __name__ == "__main__":
         successes = sum(1 for j in jobs if ValidationPipeline(j['input'], j['params'], args.output_dir, args.mc_iterations).run())
         logger.info(f"Batch complete: {successes}/{len(jobs)} succeeded.")
     elif args.input and args.params:
-        # Use new run_validation for consistency
         config_hash = None
         try:
             with open(args.params, 'r') as f:

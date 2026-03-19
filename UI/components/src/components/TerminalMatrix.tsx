@@ -94,16 +94,15 @@ export default function TerminalMatrix({ active }: TerminalMatrixProps) {
         const payloads = JSON.parse(event.data);
         // Handle the backend's 0.5s batched arrays
         if (Array.isArray(payloads)) {
-          const newLogs = payloads
-            .filter((p: any) => p.type === 'terminal_log')
-            .map((p: any) => p.line); // Extract the formatted string from the payload
-          if (newLogs.length > 0) {
-            setCombinedLines(prev => [...prev, ...newLogs].slice(-MAX_LINES));
-          }
+          payloads.forEach((p: any) => {
+            if (p.type === 'terminal_log') {
+              appendLine(p.feed_id, p.line);
+            }
+          });
         } 
         // Fallback for single status messages
         else if (payloads.type === 'terminal_log') {
-          setCombinedLines(prev => [...prev, payloads.line].slice(-MAX_LINES));
+          appendLine(payloads.feed_id, payloads.line);
         }
       } catch (err) {
         console.error("Failed to parse telemetry:", err);
@@ -155,6 +154,26 @@ export default function TerminalMatrix({ active }: TerminalMatrixProps) {
     return 'text-slate-300';
   };
 
+  // Utility functions for CLEAR and DOWNLOAD
+  const handleClearLogs = () => {
+    if (activeFeed === 'combined') {
+      setCombinedLines([]);
+      setFeeds(prev => prev.map(f => ({ ...f, lines: [] })));
+    } else {
+      setFeeds(prev => prev.map(f => f.id === activeFeed ? { ...f, lines: [] } : f));
+    }
+  };
+
+  const handleDownloadLogs = () => {
+    const element = document.createElement("a");
+    const file = new Blob([currentLines.join("\n")], { type: 'text/plain' });
+    element.href = URL.createObjectURL(file);
+    element.download = `${activeFeed}_logs_${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
+
   return (
     <div className="bg-slate-950 border border-slate-800 rounded-lg flex flex-col h-[420px] overflow-hidden shadow-xl">
       <div className="flex items-center justify-between bg-slate-900 border-b border-slate-800 px-3 py-2">
@@ -169,7 +188,7 @@ export default function TerminalMatrix({ active }: TerminalMatrixProps) {
         </div>
       </div>
 
-      <div className="flex bg-slate-900 border-b border-slate-800 p-2 gap-2 flex-wrap">
+      <div className="flex bg-slate-900 border-b border-slate-800 p-2 gap-2 flex-wrap items-center">
         <button
           onClick={() => setActiveFeed('combined')}
           className={`px-3 py-1 rounded text-xs font-mono font-bold ${activeFeed === 'combined' ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
@@ -185,6 +204,25 @@ export default function TerminalMatrix({ active }: TerminalMatrixProps) {
             {f.name.toUpperCase()}
           </button>
         ))}
+
+        {/* Spacer to push utility buttons to the right */}
+        <div className="flex-1"></div>
+
+        {/* Utility Buttons */}
+        <button 
+          onClick={handleClearLogs}
+          className="px-3 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-slate-400 hover:bg-red-900/50 hover:text-red-300 transition-colors"
+          title="Clear current log view"
+        >
+          CLEAR
+        </button>
+        <button 
+          onClick={handleDownloadLogs}
+          className="px-3 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-slate-400 hover:bg-emerald-900/50 hover:text-emerald-300 transition-colors"
+          title="Download current logs"
+        >
+          DOWNLOAD
+        </button>
       </div>
 
       <div ref={scrollRef} className="flex-1 p-4 overflow-y-auto font-mono text-[11px] leading-relaxed tracking-tight bg-black">
