@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRER V11.0 | Scientific Control Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+</head>
+<body class="bg-gray-950 text-gray-200 font-sans p-8">
+    <div class="max-w-5xl mx-auto">
+        <div class="mb-8">
+            <pre class="text-xs md:text-sm font-mono text-cyan-400 leading-none select-none">
+    ___   _____ ______ ______
+   /   | / ___//_  __// ____/
+  / /| | \__ \  / /  / __/   
+ / ___ |___/ / / /  / /___   
+/_/  |_/____/ /_/  /_____/   
+      V11.0  H P C  C O R E
+            </pre>
+            <div class="flex justify-between items-end mt-2">
+                <p class="text-gray-500 text-xs font-mono uppercase tracking-widest">/// S-NCGL Metric Hunt // Status: <span id="hunt-status" class="font-bold">ONLINE</span></p>
+                <span id="connection-status" class="px-3 py-1 rounded-full bg-green-900 text-green-300 text-xs font-mono">Connected</span>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-6 border border-gray-700 border-l-4 border-l-cyan-500">
+            <h2 class="text-xl font-semibold mb-4 text-white border-b border-gray-700 pb-2">Mission Parameters</h2>
+            
+            <div class="grid grid-cols-2 gap-6 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300">Generations</label>
+                    <input type="number" id="gen-input" value="20" class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md text-white p-2 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300">Population Size</label>
+                    <input type="number" id="pop-input" value="10" class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md text-white p-2 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500">
+                </div>
+            </div>
+
+            <details class="mb-6 bg-gray-900 rounded-md border border-gray-700">
+                <summary class="p-3 text-sm font-medium text-gray-300 cursor-pointer hover:text-cyan-400">Advanced Physics Configuration</summary>
+                <div class="grid grid-cols-3 gap-4 p-4 border-t border-gray-700">
+                    <div>
+                        <label class="block text-xs text-gray-400">Grid Size (N)</label>
+                        <input type="number" id="grid-size" value="64" class="w-full bg-gray-800 text-white p-1 rounded text-sm border border-gray-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400">Time Steps (T)</label>
+                        <input type="number" id="t-steps" value="200" class="w-full bg-gray-800 text-white p-1 rounded text-sm border border-gray-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400">Delta Time (dt)</label>
+                        <input type="number" id="dt-val" value="0.01" step="0.001" class="w-full bg-gray-800 text-white p-1 rounded text-sm border border-gray-600">
+                    </div>
+                </div>
+            </details>
+
+            <button id="btn-start-hunt" class="w-full bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-600 hover:to-blue-600 text-white font-bold py-3 px-4 rounded transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                INITIALIZE HUNT SEQUENCE
+            </button>
+        </div>
+
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-700 border-l-4 border-l-purple-500">
+            <h2 class="text-xl font-semibold mb-2 text-white">Live Telemetry</h2>
+            <div id="status-banner" class="p-3 mb-4 rounded-md text-center font-mono bg-gray-900 text-yellow-300 border border-gray-700">Idle</div>
+            
+            <div id="progress-container" class="mb-6 hidden">
+                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                    <span>Mission Progress</span>
+                    <span id="progress-label">0%</span>
+                </div>
+                <div class="w-full bg-gray-900 rounded-full h-2 border border-gray-700">
+                    <div id="progress-bar" class="bg-cyan-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-gray-900 p-2 rounded border border-gray-700 mb-4">
+                <canvas id="telemetryChart" height="80"></canvas>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="bg-gray-900 p-3 rounded border border-gray-700 relative group">
+                    <div class="flex justify-between items-center">
+                        <div class="text-xs text-gray-500 uppercase">Last Event</div>
+                        <button id="btn-inspect" onclick="inspectLastRun()" class="hidden text-[10px] bg-cyan-900 text-cyan-300 px-2 py-0.5 rounded hover:bg-cyan-700 border border-cyan-700 transition-colors">
+                            INSPECT
+                        </button>
+                    </div>
+                    <div id="status-event" class="font-mono text-sm text-gray-300 truncate mt-1">-</div>
+                </div>
+                
+                <div class="bg-gray-900 p-3 rounded border border-gray-700">
+                    <div class="text-xs text-gray-500 uppercase">SSE (Loss)</div>
+                    <div id="last-sse" class="font-mono text-lg text-cyan-400">-</div>
+                </div>
+                <div class="bg-gray-900 p-3 rounded border border-gray-700">
+                    <div class="text-xs text-gray-500 uppercase">H-Norm (Stability)</div>
+                    <div id="last-stability" class="font-mono text-lg text-purple-400">-</div>
+                </div>
+            </div>
+
+            <h3 class="font-semibold text-sm mb-2 text-gray-400">Evolutionary Result (JSON)</h3>
+            <pre id="final-result-box" class="bg-gray-950 p-3 rounded h-32 overflow-y-auto text-xs font-mono text-green-400 border border-gray-700"></pre>
+        </div>
+
+        <div class="bg-gray-900 p-3 rounded border border-gray-700 flex flex-col items-center mt-4">
+            <div class="text-xs text-gray-500 uppercase mb-2">Artifact Preview</div>
+            <img id="artifact-viewer" src="" alt="Artifact Preview" class="rounded shadow max-w-xs max-h-64 border border-cyan-700" style="display:none;" />
+        </div>
+    </div>
+
+    <div id="inspect-modal" class="fixed inset-0 bg-black bg-opacity-90 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-gray-800 border border-cyan-500 rounded-lg w-3/4 h-3/4 flex flex-col p-4 shadow-2xl shadow-cyan-500/20">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                <h3 class="text-cyan-400 font-mono text-lg">Artifact Inspector</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white font-bold px-2">✕</button>
+            </div>
+            <pre id="inspect-content" class="flex-1 bg-gray-950 p-4 rounded overflow-auto text-xs font-mono text-green-400 border border-gray-700"></pre>
+        </div>
+    </div>
+
+    <script>
+    // IRER V13 Real-Time Telemetry Handler
+    const statusEndpoint = '/api/stream/status';
+    const eventSource = new EventSource(statusEndpoint);
+
+    eventSource.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        // 1. Update Global Hunt Status
+        const statusEl = document.getElementById('hunt-status');
+        if (statusEl) {
+            statusEl.innerText = data.hunt_status;
+            // Visual indicator for Sentinel Failures
+            if (data.sentinel_status && data.sentinel_status >= 900) {
+                statusEl.style.color = '#ff4444'; // Red for Sentinel Codes
+            } else if (data.hunt_status === "Running") {
+                statusEl.style.color = '#44ff44'; // Green for Active
+            } else {
+                statusEl.style.color = '#ffffff';
+            }
+        }
+
+        // 2. Map Metric Vocabulary (Settings Mandate)
+        // Keys: log_prime_sse (SSE) and sdg_h_norm_l2 (Stability)
+        updateMetric('last-sse', data.metrics && data.metrics.sse);
+        updateMetric('last-stability', data.metrics && data.metrics.stability);
+
+        // 3. Update Progress Counters
+        if (data.current_gen !== undefined && data.total_gens !== undefined) {
+            const progress = (data.current_gen / data.total_gens) * 100;
+            const bar = document.getElementById('progress-bar');
+            if (bar) bar.style.width = `${progress}%`;
+        }
+
+        // 4. Handle Artifact Updates (Data Integrity Handshake)
+        if (data.job_uuid && data.hunt_status === "Validated") {
+            console.log(`[Telemetry] New Artifact Ready: ${data.job_uuid}`);
+            renderArtifactPreview(data.job_uuid);
+        }
+    };
+
+    eventSource.onerror = function(err) {
+        console.error("EventSource failed:", err);
+        // V13 Resiliency: Attempting to keep the connection alive
+    };
+
+    function updateMetric(id, value) {
+        const el = document.getElementById(id);
+        if (el) {
+            // Handle Float vs Sentinel display
+            el.innerText = (value === 9999.0 || value === 998.0) ? "SENTINEL_FAIL" : value;
+        }
+    }
+
+    function renderArtifactPreview(uuid) {
+        // Calls the hardened /api/render-artifact/{uuid} endpoint
+        fetch(`/api/render-artifact/${uuid}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.image) {
+                    const img = document.getElementById('artifact-viewer');
+                    if (img) {
+                        img.src = `data:image/jpg;base64,${data.image}`;
+                        img.style.display = '';
+                    }
+                }
+            });
+    }
+
+    // V11 Polling (Fallback for V13 SSE)
+    let sseFailed = false;
+    function updateFromStatus(data) {
+        // 1. Update Global Hunt Status
+        const statusEl = document.getElementById('hunt-status');
+        if (statusEl && data.hunt_status) {
+            statusEl.innerText = data.hunt_status;
+            if (data.sentinel_status && data.sentinel_status >= 900) {
+                statusEl.style.color = '#ff4444';
+            } else if (data.hunt_status === "Running") {
+                statusEl.style.color = '#44ff44';
+            } else {
+                statusEl.style.color = '#ffffff';
+            }
+        }
+        // 2. Metrics
+        if (data.last_sse !== undefined) updateMetric('last-sse', data.last_sse);
+        if (data.last_stability !== undefined) updateMetric('last-stability', data.last_stability);
+        // 3. Progress
+        if (data.current_gen !== undefined && data.total_gens !== undefined) {
+            const progress = (data.current_gen / data.total_gens) * 100;
+            const bar = document.getElementById('progress-bar');
+            if (bar) bar.style.width = `${progress}%`;
+        }
+        // 4. Artifact
+        if (data.last_event && data.last_event.includes("Audit:")) {
+            const uuid = data.last_event.split(": ")[1];
+            renderArtifactPreview(uuid);
+        }
+    }
+
+    function pollStatus() {
+        fetch('/api/get-status')
+            .then(r => r.json())
+            .then(updateFromStatus);
+    }
+
+    if (typeof EventSource !== "undefined") {
+        eventSource.onerror = function(err) {
+            sseFailed = true;
+            setInterval(pollStatus, 2000);
+        };
+    } else {
+        setInterval(pollStatus, 2000);
+    }
+    </script>
+</body>
+</html>

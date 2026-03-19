@@ -1,0 +1,73 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ASTE: Preflight Smoke",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "& { .\\.venv\\Scripts\\Activate.ps1; $ErrorActionPreference='Stop'; New-Item -ItemType Directory -Force simulation_data, provenance_reports, input_configs, runtime_logs, pareto_snapshots, archive_runs | Out-Null; '[]' | Out-File -Encoding utf8NoBOM backlog_queue.json; '{}' | Out-File -Encoding utf8NoBOM backlog_queue.json.claims.json; '{}' | Out-File -Encoding utf8NoBOM backlog_queue.json.workers.json; '[]' | Out-File -Encoding utf8NoBOM result_queue.json; Write-Host 'Preflight complete: queues reset and dirs ensured.' } *>&1 | Tee-Object -FilePath runtime_logs/preflight.log -Append"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "ASTE: API Preview (8000)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "& { .\\.venv\\Scripts\\Activate.ps1; python -m uvicorn app:app --host 127.0.0.1 --port 8000 --reload } *>&1 | Tee-Object -FilePath runtime_logs/api_preview.log -Append"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "ASTE: Orchestrator (burn_in)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "& { .\\.venv\\Scripts\\Activate.ps1; python adaptive_hunt_orchestrator.py --config burn_in_config.json } *>&1 | Tee-Object -FilePath runtime_logs/orchestrator.log -Append"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "ASTE: Worker GPU0",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "& { .\\.venv\\Scripts\\Activate.ps1; $env:CUDA_VISIBLE_DEVICES='0'; python worker_daemon.py } *>&1 | Tee-Object -FilePath runtime_logs/worker_gpu0.log -Append"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "ASTE: Deploy UI + Smoke",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "& .\\tools\\deploy_local.ps1 -RunSmoke"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

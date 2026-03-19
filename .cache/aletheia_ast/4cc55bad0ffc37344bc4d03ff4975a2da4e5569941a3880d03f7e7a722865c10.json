@@ -1,0 +1,1 @@
+{"summary": {"slices": [], "call_graph": ["exit", "join", "print", "run"], "import_graph": ["os", "subprocess", "sys"], "is_entry_point": false, "syntax_valid": true}, "complexity": 0}

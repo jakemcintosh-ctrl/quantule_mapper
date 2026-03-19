@@ -1,0 +1,92 @@
+{
+    "metadata": {
+        "config_hash": "3f43f766b17097551939ef53109d24d71edf7cb7e712a7475c0684cb7fed57fa",
+        "legacy_hash_reference": null,
+        "timestamp": "2026-03-17T19:59:19.952441Z",
+        "schema_version": "SFP-v3.2-ARCS",
+        "run_metadata": {
+            "origin": "NATURAL",
+            "staged_path": null,
+            "staged_at": null,
+            "staged_config_hash": null
+        }
+    },
+    "spectral_fidelity": {
+        "validation_status": "GATE_REJECTED",
+        "log_prime_sse": 999.0,
+        "scaling_factor_S": 0.0,
+        "dominant_peak_k": 0.0,
+        "secondary_peak_k": 0.0,
+        "analysis_protocol": "CEPP v2.0",
+        "prime_log_targets": [
+            0.6931471805599453,
+            1.0986122886681098,
+            1.6094379124341003,
+            1.9459101490553132,
+            2.3978952727983707,
+            2.5649493574615367,
+            2.833213344056216
+        ],
+        "sse_null_phase_scramble": 999.0,
+        "sse_null_target_shuffle": 999.0,
+        "primary_harmonic_error": 999.0,
+        "missing_peak_penalty": 7.0,
+        "noise_penalty": 0.0,
+        "best_single_error": 999.0,
+        "bragg_lattice_sse": 999.0,
+        "bragg_peaks_detected": 0,
+        "n_bragg_peaks": 0,
+        "bragg_prime_sse": 999.0,
+        "measured_peaks": [],
+        "scaled_peaks": [],
+        "n_peaks_found_main": 0,
+        "failure_reason_main": "Degenerate density field detected",
+        "n_peaks_found_null_a": 0,
+        "failure_reason_null_a": "Degenerate density field detected",
+        "n_peaks_found_null_b": 0,
+        "failure_reason_null_b": "Degenerate density field detected",
+        "collapse_event_count": 0
+    },
+    "aletheia_metrics": {
+        "pcs": NaN,
+        "pli": null,
+        "ic": null,
+        "phase_coherence_mean": NaN,
+        "j_info_l2_mean": NaN,
+        "grad_phase_var_mean": NaN,
+        "grad_phase_var_tau_c": null,
+        "max_amp_peak": NaN,
+        "clamp_fraction_mean": null,
+        "omega_sat_mean": NaN,
+        "spectral_bandwidth_mean": NaN,
+        "collapse_invariant": NaN,
+        "collapse_invariant_mean": NaN,
+        "C_invariant_final": null,
+        "energy_final": null,
+        "tau_c": null,
+        "relative_variance": null,
+        "nonlinear_balance": null,
+        "correlation_length": null,
+        "fractal_dimension": null
+    },
+    "empirical_bridge": {
+        "c4_interference_contrast": 0.0,
+        "ablated_c4_contrast": 0.0
+    },
+    "tensor_validation": {
+        "symmetry_error": 0.0,
+        "shear_stress": 0.0
+    },
+    "topology": {
+        "q_type": "Transient",
+        "persistent_loops": 0,
+        "persistent_voids": 0,
+        "betti_0": 1,
+        "betti_1": 0,
+        "betti_2": 0
+    },
+    "statistical_validation": {
+        "p_value": 1.0,
+        "mean_random_sse": 0.0
+    }
+}

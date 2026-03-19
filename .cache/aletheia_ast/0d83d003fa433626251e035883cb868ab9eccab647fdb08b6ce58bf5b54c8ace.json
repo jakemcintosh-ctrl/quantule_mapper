@@ -1,0 +1,1 @@
+{"summary": {"slices": [], "call_graph": ["Request", "decode", "dumps", "encode", "get", "hasattr", "loads", "print", "read", "urlopen"], "import_graph": ["json", "urllib.request"], "is_entry_point": false, "syntax_valid": true}, "complexity": 0}

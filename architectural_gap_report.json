@@ -1,0 +1,49 @@
+{
+  "report_date": "2026-03-17",
+  "architectural_gaps": [
+    {
+      "id": 1,
+      "title": "UI Frontend & Worker Deployment Gaps",
+      "description": "UI lacks controls for backlog scanning, config staging, and direct worker deployment. Worker initiation is still manual.",
+      "problem_code": [
+        {"file": "app.py", "lines": [949, 1073, 1310], "note": "REST endpoints for stage/start/stop, but no worker deployment endpoint."},
+        {"file": "UI/index.html", "lines": [60], "note": "Only 'INITIALIZE HUNT SEQUENCE' button; no backlog scan or worker deploy."},
+        {"file": "UI/components/src/components/BacklogProgressWidget.tsx", "lines": [2, 122], "note": "Telemetry widget, but no controls for worker deployment or backlog scan."}
+      ],
+      "recommendation": "Add backend endpoints and UI controls for backlog scan, config staging, and direct worker deployment."
+    },
+    {
+      "id": 2,
+      "title": "Backlog Mode & Data Cleanup",
+      "description": "Hunt stops, but backlog mode keeps generating files. No automated cleanup of tensor/data files. Validation is queued per job, not batch, underutilizing multi-threading.",
+      "problem_code": [
+        {"file": "adaptive_hunt_orchestrator.py", "lines": [900, 940], "note": "Cleanup logic exists, but not triggered on abort/stop in backlog mode."},
+        {"file": "orchestrator/orchestrator_engine.py", "lines": [100, 140], "note": "Stop logic, but no explicit data cleanup or batch validation trigger."},
+        {"file": "orchestrator/storage/artifact_bleed_manager.py", "lines": [30, 100], "note": "Partial file cleanup, but not for all tensor/data files."}
+      ],
+      "recommendation": "Implement cleanup routine after abort/stop and add batch validation mode."
+    },
+    {
+      "id": 3,
+      "title": "Timestep Configuration Drift",
+      "description": "Simulations run with 250 steps despite config specifying 1200. Likely config loading/overwriting issue.",
+      "problem_code": [
+        {"file": "orchestrator/contracts.py", "lines": [20, 35], "note": "Default T_steps=250; may override config if not loaded correctly."},
+        {"file": "worker_cupy.py", "lines": [909, 944], "note": "T_STEPS loaded from sim_params.get('T_steps', 250); check if sim_params is loaded from correct config."},
+        {"file": "app.py", "lines": [434, 445, 989, 1158], "note": "Config canonicalization and staging; verify t_steps is preserved."}
+      ],
+      "recommendation": "Audit config loading and ensure t_steps is not overwritten by defaults. Add logging of loaded config at worker start."
+    },
+    {
+      "id": 4,
+      "title": "Database Schema Mismatch",
+      "description": "Blank DB likely due to schema mismatch.",
+      "problem_code": [
+        {"file": "orchestrator/schema_utils.py", "lines": [1, 120], "note": "Schema creation/check logic; ensure all tables are created."},
+        {"file": "aste_hunter.py", "lines": [183, 307], "note": "DB init and job registration; may fail if schema is missing columns."},
+        {"file": "orchestrator/result_processor.py", "lines": [361, 371], "note": "Simulation results table creation; check for schema drift."}
+      ],
+      "recommendation": "Compare DB schema in code vs actual DB, run migration or schema check at startup, and log errors."
+    }
+  ]
+}
