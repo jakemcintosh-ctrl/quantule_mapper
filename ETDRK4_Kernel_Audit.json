@@ -1,0 +1,3173 @@
+{
+  "agent_reasoning_checklist": [
+    "Verify SLICE_ID exists",
+    "Check slice risk level",
+    "Verify no scientific contract violation",
+    "Verify GPU constraints preserved",
+    "Verify solver modification rules"
+  ],
+  "code_classification": {
+    "worker_cupy.py": {
+      "role": "production solver"
+    }
+  },
+  "critical_physics_modules": [
+    {
+      "component": "etdrk4solver",
+      "module": "worker_cupy.py",
+      "reason": "PDE integration engine"
+    },
+    {
+      "component": "unified_omega",
+      "module": "worker_cupy.py",
+      "reason": "Conformal geometry mapping"
+    }
+  ],
+  "failure_conditions": [
+    "collapse_threshold = psi_params.get('collapse_threshold', 1e10)",
+    "# Test hook: deterministic NaN injection for sentinel validation.",
+    "psi_k[0, 0, 0] = cp.complex128(cp.nan + 0j)",
+    "# Terminate purely on mathematical overflow (NaN/Inf)",
+    "logging.error(f\"Worker Terminated: Mathematical overflow (NaN/Inf) detected at step {step}.\")",
+    "sentinel_code = cp.nan",
+    "# Terminate on absolute amplitude threshold (Hardware/FP32 limit)",
+    "if max_amp > collapse_threshold:",
+    "logging.error(f\"Worker Terminated: Explosive amplitude ({max_amp:.2e}) exceeded threshold at step {step}.\")",
+    "elif k.startswith('param_') or k == 'collapse_threshold':"
+  ],
+  "gpu_kernel_registry": {
+    "worker_cupy.py::ETDRK4Solver": {
+      "backend": "FFT",
+      "device": "GPU",
+      "slice_id": "worker_cupy.py::ETDRK4Solver@123-525"
+    },
+    "worker_cupy.py::fft_single": {
+      "backend": "FFT",
+      "device": "GPU",
+      "slice_id": "worker_cupy.py::fft_single@369-371"
+    },
+    "worker_cupy.py::ifft_batch": {
+      "backend": "FFT",
+      "device": "GPU",
+      "slice_id": "worker_cupy.py::ifft_batch@377-378"
+    },
+    "worker_cupy.py::ifft_single": {
+      "backend": "FFT",
+      "device": "GPU",
+      "slice_id": "worker_cupy.py::ifft_single@373-375"
+    }
+  },
+  "gpu_optimization_constraints": [
+    "worker_cupy.py",
+    "CLASSIFICATION: ASTE-Compliant ETDRK4 GPU Solver",
+    "import cupy as cp",
+    "import cupyx.scipy.fft as cufft",
+    "from cupyx.scipy.fftpack import get_fft_plan",
+    "# GPU Fused Kernels (Rule 7: Minimizing Memory Passes)",
+    "self._cupyx_dist = None",
+    "if backend_pref in {\"auto\", \"cupyx\", \"nccl\"}:",
+    "import cupyx.distributed as cupyx_dist",
+    "has_all_reduce = hasattr(cupyx_dist, \"all_reduce\") and callable(getattr(cupyx_dist, \"all_reduce\"))",
+    "has_rank = hasattr(cupyx_dist, \"get_rank\") and callable(getattr(cupyx_dist, \"get_rank\"))",
+    "has_world = hasattr(cupyx_dist, \"get_world_size\") and callable(getattr(cupyx_dist, \"get_world_size\"))",
+    "has_init = hasattr(cupyx_dist, \"init_process_group\") and callable(getattr(cupyx_dist, \"init_process_group\"))",
+    "if hasattr(cupyx_dist, \"is_initialized\") and callable(getattr(cupyx_dist, \"is_initialized\")):",
+    "if not cupyx_dist.is_initialized():",
+    "cupyx_dist.init_process_group(backend=\"nccl\")",
+    "self._cupyx_dist = cupyx_dist",
+    "self._dist_backend = \"cupyx\"",
+    "self._dist_rank = int(cupyx_dist.get_rank())",
+    "self._dist_world_size = int(cupyx_dist.get_world_size())",
+    "f\"Distributed backend initialized: cupyx(rank={self._dist_rank}, world={self._dist_world_size})\"",
+    "\"cupyx.distributed detected but required process-group collectives are unavailable; \"",
+    "logging.warning(f\"cupyx.distributed initialization failed ({exc}); falling back to mpi4py.\")",
+    "if backend_pref in {\"auto\", \"mpi\", \"mpi4py\", \"cupyx\", \"nccl\"}:",
+    "\"Install/configure cupyx.distributed (NCCL) or mpi4py.\"",
+    "f\"Unsupported distributed_backend='{backend_pref}'. Use 'auto', 'cupyx', 'nccl', or 'mpi4py'.\"",
+    "elif self._dist_backend == \"cupyx\":",
+    "reduced = self._cupyx_dist.all_reduce(payload)",
+    "reduced = self._cupyx_dist.all_reduce(payload, op=\"sum\")",
+    "self._cupyx_dist.all_reduce(payload, \"sum\")",
+    "Uses batched cuFFT transforms and single fused kernels to decimate overhead.",
+    "# 3. Algebraic Geometry Sub-Pipeline with Preallocated Buffers",
+    "parser = argparse.ArgumentParser(description=\"ASTE ETDRK4 GPU Solver\")"
+  ],
+  "layer_1_7_import_graph": [
+    {
+      "imports": [
+        "argparse",
+        "cupy",
+        "cupyx.distributed",
+        "cupyx.scipy.fft",
+        "cupyx.scipy.fftpack.get_fft_plan",
+        "h5py",
+        "json",
+        "logging",
+        "mpi4py.MPI",
+        "numpy",
+        "orchestrator.diagnostics.runtime_audit.log_lifecycle_event",
+        "os",
+        "sys",
+        "time",
+        "unified_omega.derive_stable_conformal_factor",
+        "unified_omega.derive_stable_conformal_factor_with_gradient"
+      ],
+      "path": "worker_cupy.py"
+    }
+  ],
+  "layer_1_8_entry_points": [
+    "worker_cupy.py"
+  ],
+  "layer_1_topology": "quantule_mapper/\n  |-- worker_cupy.py",
+  "layer_2_5_slice_dependency_graph": {
+    "worker_cupy.py::ETDRK4Solver@123-525": [
+      "worker_cupy.py::N_op@433-498",
+      "worker_cupy.py::_as_bool@39-44",
+      "worker_cupy.py::_compute_global_mu_sigma@324-367",
+      "worker_cupy.py::_init_distributed_backend@259-322",
+      "worker_cupy.py::_update_derivative_filter@380-386",
+      "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+      "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+      "worker_cupy.py::combine_kt_etdrk4@116-117",
+      "worker_cupy.py::compute_kt_stage_base@108-109",
+      "worker_cupy.py::compute_kt_stage_c@112-113",
+      "worker_cupy.py::fft_single@369-371",
+      "worker_cupy.py::fused_compute_rho@70-73",
+      "worker_cupy.py::fused_process_omega@76-87",
+      "worker_cupy.py::fused_scale_derivative@90-105",
+      "worker_cupy.py::ifft_batch@377-378",
+      "worker_cupy.py::ifft_single@373-375"
+    ],
+    "worker_cupy.py::N_op@433-498": [
+      "worker_cupy.py::_compute_global_mu_sigma@324-367",
+      "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+      "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+      "worker_cupy.py::fft_single@369-371",
+      "worker_cupy.py::fused_compute_rho@70-73",
+      "worker_cupy.py::fused_process_omega@76-87",
+      "worker_cupy.py::fused_scale_derivative@90-105",
+      "worker_cupy.py::ifft_batch@377-378"
+    ],
+    "worker_cupy.py::__init__@124-257": [
+      "worker_cupy.py::_init_distributed_backend@259-322",
+      "worker_cupy.py::_update_derivative_filter@380-386"
+    ],
+    "worker_cupy.py::_as_bool@39-44": [],
+    "worker_cupy.py::_compute_global_mu_sigma@324-367": [],
+    "worker_cupy.py::_init_distributed_backend@259-322": [
+      "worker_cupy.py::_as_bool@39-44"
+    ],
+    "worker_cupy.py::_update_derivative_filter@380-386": [],
+    "worker_cupy.py::calculate_cov_laplacian_fused@47-61": [],
+    "worker_cupy.py::calculate_nonlinear_rhs@64-67": [],
+    "worker_cupy.py::combine_kt_etdrk4@116-117": [],
+    "worker_cupy.py::compute_kt_stage_base@108-109": [],
+    "worker_cupy.py::compute_kt_stage_c@112-113": [],
+    "worker_cupy.py::extract_params@931-943": [],
+    "worker_cupy.py::fft_single@369-371": [],
+    "worker_cupy.py::fused_compute_rho@70-73": [],
+    "worker_cupy.py::fused_process_omega@76-87": [],
+    "worker_cupy.py::fused_scale_derivative@90-105": [],
+    "worker_cupy.py::ifft_batch@377-378": [],
+    "worker_cupy.py::ifft_single@373-375": [],
+    "worker_cupy.py::initialize_psi@531-539": [],
+    "worker_cupy.py::run_simulation@541-863": [
+      "worker_cupy.py::ETDRK4Solver@123-525",
+      "worker_cupy.py::_compute_global_mu_sigma@324-367",
+      "worker_cupy.py::fft_single@369-371",
+      "worker_cupy.py::ifft_single@373-375",
+      "worker_cupy.py::initialize_psi@531-539",
+      "worker_cupy.py::step@500-525",
+      "worker_cupy.py::update_dynamic_filters@388-416",
+      "worker_cupy.py::update_field_of_affect@418-431"
+    ],
+    "worker_cupy.py::step@500-525": [
+      "worker_cupy.py::N_op@433-498",
+      "worker_cupy.py::combine_kt_etdrk4@116-117",
+      "worker_cupy.py::compute_kt_stage_base@108-109",
+      "worker_cupy.py::compute_kt_stage_c@112-113"
+    ],
+    "worker_cupy.py::update_dynamic_filters@388-416": [
+      "worker_cupy.py::_update_derivative_filter@380-386"
+    ],
+    "worker_cupy.py::update_field_of_affect@418-431": [
+      "worker_cupy.py::ifft_single@373-375"
+    ]
+  },
+  "layer_2_6_execution_flow": {
+    "worker_cupy.py": [
+      "worker_cupy.py::_as_bool@39-44",
+      "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+      "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+      "worker_cupy.py::fused_compute_rho@70-73",
+      "worker_cupy.py::fused_process_omega@76-87",
+      "worker_cupy.py::fused_scale_derivative@90-105",
+      "worker_cupy.py::compute_kt_stage_base@108-109",
+      "worker_cupy.py::compute_kt_stage_c@112-113",
+      "worker_cupy.py::combine_kt_etdrk4@116-117",
+      "worker_cupy.py::__init__@124-257",
+      "worker_cupy.py::_init_distributed_backend@259-322",
+      "worker_cupy.py::_compute_global_mu_sigma@324-367",
+      "worker_cupy.py::fft_single@369-371",
+      "worker_cupy.py::ifft_single@373-375",
+      "worker_cupy.py::ifft_batch@377-378",
+      "worker_cupy.py::_update_derivative_filter@380-386",
+      "worker_cupy.py::update_dynamic_filters@388-416",
+      "worker_cupy.py::update_field_of_affect@418-431",
+      "worker_cupy.py::N_op@433-498",
+      "worker_cupy.py::step@500-525",
+      "worker_cupy.py::initialize_psi@531-539",
+      "worker_cupy.py::run_simulation@541-863",
+      "worker_cupy.py::extract_params@931-943",
+      "worker_cupy.py::ETDRK4Solver@123-525"
+    ]
+  },
+  "layer_2_7_patch_collision_risk": {
+    "worker_cupy.py::ETDRK4Solver@123-525": {
+      "callees": [
+        "worker_cupy.py::N_op@433-498",
+        "worker_cupy.py::_as_bool@39-44",
+        "worker_cupy.py::_compute_global_mu_sigma@324-367",
+        "worker_cupy.py::_init_distributed_backend@259-322",
+        "worker_cupy.py::_update_derivative_filter@380-386",
+        "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+        "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+        "worker_cupy.py::combine_kt_etdrk4@116-117",
+        "worker_cupy.py::compute_kt_stage_base@108-109",
+        "worker_cupy.py::compute_kt_stage_c@112-113",
+        "worker_cupy.py::fft_single@369-371",
+        "worker_cupy.py::fused_compute_rho@70-73",
+        "worker_cupy.py::fused_process_omega@76-87",
+        "worker_cupy.py::fused_scale_derivative@90-105",
+        "worker_cupy.py::ifft_batch@377-378",
+        "worker_cupy.py::ifft_single@373-375"
+      ],
+      "callees_count": 16,
+      "callers": [
+        "worker_cupy.py::run_simulation@541-863"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "worker_cupy.py::ETDRK4Solver@123-525",
+      "slice_name": "ETDRK4Solver"
+    },
+    "worker_cupy.py::N_op@433-498": {
+      "callees": [
+        "worker_cupy.py::_compute_global_mu_sigma@324-367",
+        "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+        "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+        "worker_cupy.py::fft_single@369-371",
+        "worker_cupy.py::fused_compute_rho@70-73",
+        "worker_cupy.py::fused_process_omega@76-87",
+        "worker_cupy.py::fused_scale_derivative@90-105",
+        "worker_cupy.py::ifft_batch@377-378"
+      ],
+      "callees_count": 8,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::step@500-525"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "worker_cupy.py::N_op@433-498",
+      "slice_name": "N_op"
+    },
+    "worker_cupy.py::__init__@124-257": {
+      "callees": [
+        "worker_cupy.py::_init_distributed_backend@259-322",
+        "worker_cupy.py::_update_derivative_filter@380-386"
+      ],
+      "callees_count": 2,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "worker_cupy.py::__init__@124-257",
+      "slice_name": "__init__"
+    },
+    "worker_cupy.py::_as_bool@39-44": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::_init_distributed_backend@259-322"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::_as_bool@39-44",
+      "slice_name": "_as_bool"
+    },
+    "worker_cupy.py::_compute_global_mu_sigma@324-367": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498",
+        "worker_cupy.py::run_simulation@541-863"
+      ],
+      "callers_count": 3,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 95,
+      "slice_id": "worker_cupy.py::_compute_global_mu_sigma@324-367",
+      "slice_name": "_compute_global_mu_sigma"
+    },
+    "worker_cupy.py::_init_distributed_backend@259-322": {
+      "callees": [
+        "worker_cupy.py::_as_bool@39-44"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::__init__@124-257"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 85,
+      "slice_id": "worker_cupy.py::_init_distributed_backend@259-322",
+      "slice_name": "_init_distributed_backend"
+    },
+    "worker_cupy.py::_update_derivative_filter@380-386": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::__init__@124-257",
+        "worker_cupy.py::update_dynamic_filters@388-416"
+      ],
+      "callers_count": 3,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 95,
+      "slice_id": "worker_cupy.py::_update_derivative_filter@380-386",
+      "slice_name": "_update_derivative_filter"
+    },
+    "worker_cupy.py::calculate_cov_laplacian_fused@47-61": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+      "slice_name": "calculate_cov_laplacian_fused"
+    },
+    "worker_cupy.py::calculate_nonlinear_rhs@64-67": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+      "slice_name": "calculate_nonlinear_rhs"
+    },
+    "worker_cupy.py::combine_kt_etdrk4@116-117": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::step@500-525"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::combine_kt_etdrk4@116-117",
+      "slice_name": "combine_kt_etdrk4"
+    },
+    "worker_cupy.py::compute_kt_stage_base@108-109": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::step@500-525"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::compute_kt_stage_base@108-109",
+      "slice_name": "compute_kt_stage_base"
+    },
+    "worker_cupy.py::compute_kt_stage_c@112-113": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::step@500-525"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::compute_kt_stage_c@112-113",
+      "slice_name": "compute_kt_stage_c"
+    },
+    "worker_cupy.py::extract_params@931-943": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "LOW",
+      "risk_score": 20,
+      "slice_id": "worker_cupy.py::extract_params@931-943",
+      "slice_name": "extract_params"
+    },
+    "worker_cupy.py::fft_single@369-371": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498",
+        "worker_cupy.py::run_simulation@541-863"
+      ],
+      "callers_count": 3,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 95,
+      "slice_id": "worker_cupy.py::fft_single@369-371",
+      "slice_name": "fft_single"
+    },
+    "worker_cupy.py::fused_compute_rho@70-73": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::fused_compute_rho@70-73",
+      "slice_name": "fused_compute_rho"
+    },
+    "worker_cupy.py::fused_process_omega@76-87": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::fused_process_omega@76-87",
+      "slice_name": "fused_process_omega"
+    },
+    "worker_cupy.py::fused_scale_derivative@90-105": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::fused_scale_derivative@90-105",
+      "slice_name": "fused_scale_derivative"
+    },
+    "worker_cupy.py::ifft_batch@377-378": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::N_op@433-498"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "worker_cupy.py::ifft_batch@377-378",
+      "slice_name": "ifft_batch"
+    },
+    "worker_cupy.py::ifft_single@373-375": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::run_simulation@541-863",
+        "worker_cupy.py::update_field_of_affect@418-431"
+      ],
+      "callers_count": 3,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 95,
+      "slice_id": "worker_cupy.py::ifft_single@373-375",
+      "slice_name": "ifft_single"
+    },
+    "worker_cupy.py::initialize_psi@531-539": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "worker_cupy.py::run_simulation@541-863"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 45,
+      "slice_id": "worker_cupy.py::initialize_psi@531-539",
+      "slice_name": "initialize_psi"
+    },
+    "worker_cupy.py::run_simulation@541-863": {
+      "callees": [
+        "worker_cupy.py::ETDRK4Solver@123-525",
+        "worker_cupy.py::_compute_global_mu_sigma@324-367",
+        "worker_cupy.py::fft_single@369-371",
+        "worker_cupy.py::ifft_single@373-375",
+        "worker_cupy.py::initialize_psi@531-539",
+        "worker_cupy.py::step@500-525",
+        "worker_cupy.py::update_dynamic_filters@388-416",
+        "worker_cupy.py::update_field_of_affect@418-431"
+      ],
+      "callees_count": 8,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "worker_cupy.py::run_simulation@541-863",
+      "slice_name": "run_simulation"
+    },
+    "worker_cupy.py::step@500-525": {
+      "callees": [
+        "worker_cupy.py::N_op@433-498",
+        "worker_cupy.py::combine_kt_etdrk4@116-117",
+        "worker_cupy.py::compute_kt_stage_base@108-109",
+        "worker_cupy.py::compute_kt_stage_c@112-113"
+      ],
+      "callees_count": 4,
+      "callers": [
+        "worker_cupy.py::run_simulation@541-863"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "worker_cupy.py::step@500-525",
+      "slice_name": "step"
+    },
+    "worker_cupy.py::update_dynamic_filters@388-416": {
+      "callees": [
+        "worker_cupy.py::_update_derivative_filter@380-386"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "worker_cupy.py::run_simulation@541-863"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 60,
+      "slice_id": "worker_cupy.py::update_dynamic_filters@388-416",
+      "slice_name": "update_dynamic_filters"
+    },
+    "worker_cupy.py::update_field_of_affect@418-431": {
+      "callees": [
+        "worker_cupy.py::ifft_single@373-375"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "worker_cupy.py::run_simulation@541-863"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": true,
+      "file_path": "worker_cupy.py",
+      "risk_level": "HIGH",
+      "risk_score": 60,
+      "slice_id": "worker_cupy.py::update_field_of_affect@418-431",
+      "slice_name": "update_field_of_affect"
+    }
+  },
+  "layer_2_8_patch_target_validation": [
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 525,
+        "start": 123
+      },
+      "slice_id": "worker_cupy.py::ETDRK4Solver@123-525"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 498,
+        "start": 433
+      },
+      "slice_id": "worker_cupy.py::N_op@433-498"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 257,
+        "start": 124
+      },
+      "slice_id": "worker_cupy.py::__init__@124-257"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 44,
+        "start": 39
+      },
+      "slice_id": "worker_cupy.py::_as_bool@39-44"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 367,
+        "start": 324
+      },
+      "slice_id": "worker_cupy.py::_compute_global_mu_sigma@324-367"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 322,
+        "start": 259
+      },
+      "slice_id": "worker_cupy.py::_init_distributed_backend@259-322"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 386,
+        "start": 380
+      },
+      "slice_id": "worker_cupy.py::_update_derivative_filter@380-386"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 61,
+        "start": 47
+      },
+      "slice_id": "worker_cupy.py::calculate_cov_laplacian_fused@47-61"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 67,
+        "start": 64
+      },
+      "slice_id": "worker_cupy.py::calculate_nonlinear_rhs@64-67"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 117,
+        "start": 116
+      },
+      "slice_id": "worker_cupy.py::combine_kt_etdrk4@116-117"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 109,
+        "start": 108
+      },
+      "slice_id": "worker_cupy.py::compute_kt_stage_base@108-109"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 113,
+        "start": 112
+      },
+      "slice_id": "worker_cupy.py::compute_kt_stage_c@112-113"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 943,
+        "start": 931
+      },
+      "slice_id": "worker_cupy.py::extract_params@931-943"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 371,
+        "start": 369
+      },
+      "slice_id": "worker_cupy.py::fft_single@369-371"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 73,
+        "start": 70
+      },
+      "slice_id": "worker_cupy.py::fused_compute_rho@70-73"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 87,
+        "start": 76
+      },
+      "slice_id": "worker_cupy.py::fused_process_omega@76-87"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 105,
+        "start": 90
+      },
+      "slice_id": "worker_cupy.py::fused_scale_derivative@90-105"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 378,
+        "start": 377
+      },
+      "slice_id": "worker_cupy.py::ifft_batch@377-378"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 375,
+        "start": 373
+      },
+      "slice_id": "worker_cupy.py::ifft_single@373-375"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 539,
+        "start": 531
+      },
+      "slice_id": "worker_cupy.py::initialize_psi@531-539"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 863,
+        "start": 541
+      },
+      "slice_id": "worker_cupy.py::run_simulation@541-863"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 525,
+        "start": 500
+      },
+      "slice_id": "worker_cupy.py::step@500-525"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 416,
+        "start": 388
+      },
+      "slice_id": "worker_cupy.py::update_dynamic_filters@388-416"
+    },
+    {
+      "file": "worker_cupy.py",
+      "fingerprint": "031d7713",
+      "lines": {
+        "end": 431,
+        "start": 418
+      },
+      "slice_id": "worker_cupy.py::update_field_of_affect@418-431"
+    }
+  ],
+  "layer_2_intelligence": [
+    {
+      "call_graph": [
+        "Allreduce",
+        "ArgumentParser",
+        "ETDRK4Solver",
+        "File",
+        "Get_rank",
+        "Get_size",
+        "N_op",
+        "RuntimeError",
+        "_as_bool",
+        "_compute_global_mu_sigma",
+        "_init_distributed_backend",
+        "_update_derivative_filter",
+        "abs",
+        "add_argument",
+        "all",
+        "all_reduce",
+        "angle",
+        "append",
+        "arange",
+        "array",
+        "asarray",
+        "asnumpy",
+        "astype",
+        "basicConfig",
+        "bool",
+        "calculate_cov_laplacian_fused",
+        "calculate_nonlinear_rhs",
+        "callable",
+        "clip",
+        "close",
+        "combine_kt_etdrk4",
+        "complex128",
+        "compute_kt_stage_base",
+        "compute_kt_stage_c",
+        "conj",
+        "copyto",
+        "create_dataset",
+        "create_group",
+        "derive_stable_conformal_factor",
+        "derive_stable_conformal_factor_with_gradient",
+        "dict",
+        "dirname",
+        "dumps",
+        "empty",
+        "empty_like",
+        "error",
+        "exp",
+        "extract_params",
+        "fft_single",
+        "fftfreq",
+        "fftn",
+        "float",
+        "float64",
+        "flush",
+        "free_all_blocks",
+        "full",
+        "fuse",
+        "fused_compute_rho",
+        "fused_process_omega",
+        "fused_scale_derivative",
+        "get",
+        "get_default_memory_pool",
+        "get_default_pinned_memory_pool",
+        "get_fft_plan",
+        "get_rank",
+        "get_world_size",
+        "getattr",
+        "getcwd",
+        "hasattr",
+        "ifft_batch",
+        "ifft_single",
+        "ifftn",
+        "imag",
+        "info",
+        "init_process_group",
+        "initialize_psi",
+        "int",
+        "interp",
+        "is_initialized",
+        "isfinite",
+        "isinstance",
+        "isnan",
+        "items",
+        "join",
+        "linspace",
+        "load",
+        "log",
+        "log_lifecycle_event",
+        "lower",
+        "makedirs",
+        "max",
+        "maximum",
+        "meshgrid",
+        "multiply",
+        "open",
+        "parse_args",
+        "randn",
+        "range",
+        "real",
+        "replace",
+        "run_simulation",
+        "seed",
+        "set",
+        "sorted",
+        "sqrt",
+        "stack",
+        "startswith",
+        "step",
+        "str",
+        "strip",
+        "sum",
+        "sync",
+        "tanh",
+        "time",
+        "update_dynamic_filters",
+        "update_field_of_affect",
+        "warning",
+        "zeros",
+        "zeros_like"
+      ],
+      "fingerprint": {
+        "mtime_iso": "2026-03-17T23:09:32.104345",
+        "sha1": "031d7713",
+        "size_bytes": 40543
+      },
+      "import_graph": [
+        "argparse",
+        "cupy",
+        "cupyx.distributed",
+        "cupyx.scipy.fft",
+        "cupyx.scipy.fftpack.get_fft_plan",
+        "h5py",
+        "json",
+        "logging",
+        "mpi4py.MPI",
+        "numpy",
+        "orchestrator.diagnostics.runtime_audit.log_lifecycle_event",
+        "os",
+        "sys",
+        "time",
+        "unified_omega.derive_stable_conformal_factor",
+        "unified_omega.derive_stable_conformal_factor_with_gradient"
+      ],
+      "is_entry_point": true,
+      "metadata": null,
+      "path": "worker_cupy.py",
+      "slices": [
+        {
+          "calls": [
+            "bool",
+            "isinstance",
+            "lower",
+            "strip"
+          ],
+          "code": "  39 | def _as_bool(value):\n  40 |     if isinstance(value, bool):\n  41 |         return value\n  42 |     if isinstance(value, str):\n  43 |         return value.strip().lower() in {\"1\", \"true\", \"yes\", \"on\"}\n  44 |     return bool(value)",
+          "end_line": 44,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [],
+          "name": "_as_bool",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "value"
+            ],
+            "calls": [
+              "bool",
+              "isinstance",
+              "lower",
+              "strip"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "none"
+            ]
+          },
+          "slice_id": "worker_cupy.py::_as_bool@39-44",
+          "start_line": 39,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "conj",
+            "fuse",
+            "real"
+          ],
+          "code": "  47 | def calculate_cov_laplacian_fused(psi, dx, dy, dz, lap_flat, omega, omega_sq, d_omega_d_rho, D_spatial):\n  48 |     # Dynamically resolve gradient of density from complex fields\n  49 |     psi_conj = cp.conj(psi)\n  50 |     gx = 2.0 * cp.real(psi_conj * dx)\n  51 |     gy = 2.0 * cp.real(psi_conj * dy)\n  52 |     gz = 2.0 * cp.real(psi_conj * dz)\n  53 |     \n  54 |     # Resolve gradient of conformal factor\n  55 |     g_om_x = d_omega_d_rho * gx\n  56 |     g_om_y = d_omega_d_rho * gy\n  57 |     g_om_z = d_omega_d_rho * gz\n  58 |     \n  59 |     grad_omega_dot_grad_psi = g_om_x*dx + g_om_y*dy + g_om_z*dz\n  60 |     cov_term = (D_spatial - 2.0) * grad_omega_dot_grad_psi / omega\n  61 |     return (lap_flat + cov_term) / omega_sq",
+          "end_line": 61,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "cov_term",
+            "g_om_x",
+            "g_om_y",
+            "g_om_z",
+            "grad_omega_dot_grad_psi",
+            "gx",
+            "gy",
+            "gz",
+            "psi_conj"
+          ],
+          "name": "calculate_cov_laplacian_fused",
+          "operator_type": "spectral differential operator",
+          "signature": {
+            "args": [
+              "psi",
+              "dx",
+              "dy",
+              "dz",
+              "lap_flat",
+              "omega",
+              "omega_sq",
+              "d_omega_d_rho",
+              "D_spatial"
+            ],
+            "calls": [
+              "conj",
+              "fuse",
+              "real"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+          "start_line": 47,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "fuse"
+          ],
+          "code": "  64 | def calculate_nonlinear_rhs(psi, rho, lap_cov, lap_flat, D_diff, a, s, f):\n  65 |     nonlin = a * psi * rho + s * psi * (rho**2) + f * psi * (rho**3)\n  66 |     # Exact PDE split: geometry perturbation isolates the difference between flat and covariant diffusion\n  67 |     return D_diff * (lap_cov - lap_flat) + nonlin",
+          "end_line": 67,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "nonlin"
+          ],
+          "name": "calculate_nonlinear_rhs",
+          "operator_type": "polynomial potential",
+          "signature": {
+            "args": [
+              "psi",
+              "rho",
+              "lap_cov",
+              "lap_flat",
+              "D_diff",
+              "a",
+              "s",
+              "f"
+            ],
+            "calls": [
+              "fuse"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+          "start_line": 64,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "fuse",
+            "imag",
+            "maximum",
+            "real"
+          ],
+          "code": "  70 | def fused_compute_rho(psi, epsilon):\n  71 |     re = cp.real(psi)\n  72 |     im = cp.imag(psi)\n  73 |     return cp.maximum((re * re) + (im * im), epsilon)",
+          "end_line": 73,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "im",
+            "re"
+          ],
+          "name": "fused_compute_rho",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "psi",
+              "epsilon"
+            ],
+            "calls": [
+              "fuse",
+              "imag",
+              "maximum",
+              "real"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::fused_compute_rho@70-73",
+          "start_line": 70,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "exp",
+            "float64",
+            "fuse",
+            "log",
+            "maximum",
+            "sqrt",
+            "tanh"
+          ],
+          "code": "  76 | def fused_process_omega(omega_sq_tmp, min_val, max_val):\n  77 |     tiny = cp.float64(1e-30)\n  78 |     omega_safe = cp.maximum(omega_sq_tmp, tiny)\n  79 |     log_omega = cp.log(omega_safe)\n  80 |     log_lo = cp.log(cp.maximum(min_val, tiny))\n  81 |     log_hi = cp.log(cp.maximum(max_val, cp.maximum(min_val, tiny) + tiny))\n  82 |     center = 0.5 * (log_lo + log_hi)\n  83 |     half = 0.5 * (log_hi - log_lo)\n  84 |     z = (log_omega - center) / (half + cp.float64(1e-12))\n  85 |     omega_sq_soft = cp.exp(center + half * cp.tanh(z))\n  86 |     omega = cp.sqrt(omega_sq_soft)\n  87 |     return omega_sq_soft, omega",
+          "end_line": 87,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "center",
+            "half",
+            "log_hi",
+            "log_lo",
+            "log_omega",
+            "omega",
+            "omega_safe",
+            "omega_sq_soft",
+            "tiny",
+            "z"
+          ],
+          "name": "fused_process_omega",
+          "operator_type": "geometry mapping",
+          "signature": {
+            "args": [
+              "omega_sq_tmp",
+              "min_val",
+              "max_val"
+            ],
+            "calls": [
+              "exp",
+              "float64",
+              "fuse",
+              "log",
+              "maximum",
+              "sqrt",
+              "tanh"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::fused_process_omega@76-87",
+          "start_line": 76,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "float64",
+            "fuse",
+            "log",
+            "maximum"
+          ],
+          "code": "  90 | def fused_scale_derivative(omega_sq, d_omega_d_rho, min_val, max_val):\n  91 |     # Preserve nonzero geometric feedback at conformal boundaries with smooth inverse-square decay.\n  92 |     tiny = cp.float64(1e-12)\n  93 |     log_lo = cp.log(cp.maximum(min_val, tiny))\n  94 |     log_hi = cp.log(cp.maximum(max_val, cp.maximum(min_val, tiny) + tiny))\n  95 |     log_omega = cp.log(cp.maximum(omega_sq, tiny))\n  96 |     span = (log_hi - log_lo) + tiny\n  97 |     xi = (log_omega - log_lo) / span\n  98 |     d_low = xi + cp.float64(1e-6)\n  99 |     d_high = (cp.float64(1.0) - xi) + cp.float64(1e-6)\n 100 |     soft_decay = cp.float64(1.0) / (\n 101 |         cp.float64(1.0)\n 102 |         + cp.float64(1.0) / (d_low * d_low)\n 103 |         + cp.float64(1.0) / (d_high * d_high)\n 104 |     )\n 105 |     return d_omega_d_rho * soft_decay",
+          "end_line": 105,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "d_high",
+            "d_low",
+            "log_hi",
+            "log_lo",
+            "log_omega",
+            "soft_decay",
+            "span",
+            "tiny",
+            "xi"
+          ],
+          "name": "fused_scale_derivative",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "omega_sq",
+              "d_omega_d_rho",
+              "min_val",
+              "max_val"
+            ],
+            "calls": [
+              "float64",
+              "fuse",
+              "log",
+              "maximum"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::fused_scale_derivative@90-105",
+          "start_line": 90,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "fuse"
+          ],
+          "code": " 108 | def compute_kt_stage_base(E2, psi_k, Q, N_k):\n 109 |     return E2 * psi_k + Q * N_k",
+          "end_line": 109,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [],
+          "name": "compute_kt_stage_base",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "E2",
+              "psi_k",
+              "Q",
+              "N_k"
+            ],
+            "calls": [
+              "fuse"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "none"
+            ]
+          },
+          "slice_id": "worker_cupy.py::compute_kt_stage_base@108-109",
+          "start_line": 108,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "fuse"
+          ],
+          "code": " 112 | def compute_kt_stage_c(E2, a_k, Q, N_b, N_a):\n 113 |     return E2 * a_k + Q * (2.0 * N_b - N_a)",
+          "end_line": 113,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [],
+          "name": "compute_kt_stage_c",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "E2",
+              "a_k",
+              "Q",
+              "N_b",
+              "N_a"
+            ],
+            "calls": [
+              "fuse"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "none"
+            ]
+          },
+          "slice_id": "worker_cupy.py::compute_kt_stage_c@112-113",
+          "start_line": 112,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "fuse"
+          ],
+          "code": " 116 | def combine_kt_etdrk4(psi_k, N_n, N_a, N_b, N_c, E, f1, f2, f3):\n 117 |     return E * psi_k + f1 * N_n + 2.0 * f2 * (N_a + N_b) + f3 * N_c",
+          "end_line": 117,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [],
+          "name": "combine_kt_etdrk4",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "psi_k",
+              "N_n",
+              "N_a",
+              "N_b",
+              "N_c",
+              "E",
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "calls": [
+              "fuse"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "none"
+            ]
+          },
+          "slice_id": "worker_cupy.py::combine_kt_etdrk4@116-117",
+          "start_line": 116,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "Allreduce",
+            "Get_rank",
+            "Get_size",
+            "N_op",
+            "RuntimeError",
+            "_as_bool",
+            "_compute_global_mu_sigma",
+            "_init_distributed_backend",
+            "_update_derivative_filter",
+            "abs",
+            "all_reduce",
+            "arange",
+            "asarray",
+            "asnumpy",
+            "astype",
+            "calculate_cov_laplacian_fused",
+            "calculate_nonlinear_rhs",
+            "callable",
+            "clip",
+            "combine_kt_etdrk4",
+            "compute_kt_stage_base",
+            "compute_kt_stage_c",
+            "copyto",
+            "derive_stable_conformal_factor_with_gradient",
+            "dict",
+            "empty",
+            "empty_like",
+            "exp",
+            "fft_single",
+            "fftfreq",
+            "fftn",
+            "float",
+            "float64",
+            "fused_compute_rho",
+            "fused_process_omega",
+            "fused_scale_derivative",
+            "get",
+            "get_fft_plan",
+            "get_rank",
+            "get_world_size",
+            "getattr",
+            "hasattr",
+            "ifft_batch",
+            "ifft_single",
+            "ifftn",
+            "info",
+            "init_process_group",
+            "int",
+            "is_initialized",
+            "isfinite",
+            "log",
+            "lower",
+            "max",
+            "maximum",
+            "meshgrid",
+            "multiply",
+            "range",
+            "real",
+            "sqrt",
+            "stack",
+            "str",
+            "strip",
+            "sum",
+            "warning",
+            "zeros",
+            "zeros_like"
+          ],
+          "code": " 123 | class ETDRK4Solver:\n 124 |     def __init__(self, N_grid, L_domain, dt, params):\n 125 |         self.N = N_grid\n 126 |         self.L = L_domain\n 127 |         self.dt = dt\n 128 |         self.D_spatial = 3.0  # 3D Space Geometry Correction\n 129 |         self.params = params  # Retain params to pass to gravity module\n 130 |         self._geometry_params = dict(params)\n 131 |         self._global_stats_eps = float(params.get(\"global_stats_epsilon\", 1e-16))\n 132 |         self._dist_backend = \"none\"\n 133 |         self._dist_rank = 0\n 134 |         self._dist_world_size = 1\n 135 |         self._cupyx_dist = None\n 136 |         self._mpi_module = None\n 137 |         self._mpi_comm = None\n 138 |         self.distributed_enabled = False\n 139 |         self._init_distributed_backend()\n 140 |         if self.distributed_enabled:\n 141 |             self._geometry_params[\"global_stats_enabled\"] = True\n 142 |             self._geometry_params[\"use_global_stats\"] = True\n 143 |             self._geometry_params[\"distributed_enabled\"] = True\n 144 | \n 145 |         # Extract PDE Physics parameters\n 146 |         self.D_diff = params.get('param_D', 1.0)\n 147 |         self.eta = params.get('param_eta', 0.1)\n 148 |         self.rho_vac = params.get('param_rho_vac', 0.0)\n 149 |         self.a = params.get('param_a', 0.0)\n 150 |         self.s = params.get('param_s', 0.0)\n 151 |         self.f = params.get('param_f', 0.0)\n 152 | \n 153 |         # ---------------------------------------------------------\n 154 |         # Precompute Spectral Space & Operators\n 155 |         # ---------------------------------------------------------\n 156 |         k = cp.fft.fftfreq(N_grid, d=L_domain / N_grid).astype(cp.float64) * (2.0 * np.float64(np.pi))\n 157 |         self.kx, self.ky, self.kz = cp.meshgrid(k, k, k, indexing='ij')\n 158 |         self.k_sq = self.kx**2 + self.ky**2 + self.kz**2\n 159 | \n 160 |         # Pre-calculated derivative factors for in-place batch generation\n 161 |         self.ikx = 1j * self.kx\n 162 |         self.iky = 1j * self.ky\n 163 |         self.ikz = 1j * self.kz\n 164 |         self.minus_k_sq = -self.k_sq\n 165 | \n 166 |         # Causal Field of Affect wave operator in spectral space.\n 167 |         self.c_affect = cp.float64(params.get('param_c_affect', 1.0))\n 168 |         self.c_sq_k_sq = (self.c_affect ** 2) * self.k_sq\n 169 | \n 170 |         # Mild derivative-stage high-k damping to suppress Gibbs ringing in covariant gradients\n 171 |         k_mag = cp.sqrt(self.k_sq)\n 172 |         k_max = cp.max(k_mag) + cp.float64(1e-12)\n 173 |         self._filter_exp_base = ((k_mag / k_max) ** 4).astype(cp.float64)\n 174 |         self._entropy_link = float(params.get('param_spectral_entropy_link', 1.0))\n 175 |         self._entropy_alpha_min = float(params.get('param_entropy_alpha_min', 0.002))\n 176 |         self._entropy_alpha_max = float(params.get('param_entropy_alpha_max', 0.15))\n 177 |         if self._entropy_alpha_max < self._entropy_alpha_min:\n 178 |             self._entropy_alpha_max = self._entropy_alpha_min\n 179 |         self._entropy_eps = float(params.get('param_entropy_eps', 1e-40))\n 180 |         self._filter_update_tol = float(params.get('param_filter_update_tol', 1e-4))\n 181 |         self._last_alpha_eff = None\n 182 |         self.derivative_filter = cp.empty_like(self._filter_exp_base, dtype=cp.float64)\n 183 |         self.ikx_filtered = cp.empty_like(self.ikx, dtype=cp.complex128)\n 184 |         self.iky_filtered = cp.empty_like(self.iky, dtype=cp.complex128)\n 185 |         self.ikz_filtered = cp.empty_like(self.ikz, dtype=cp.complex128)\n 186 |         self.minus_k_sq_filtered = cp.empty_like(self.minus_k_sq, dtype=cp.float64)\n 187 |         self._update_derivative_filter(self._entropy_alpha_min)\n 188 | \n 189 |         # Linear Operator: Incorporates the flat Laplacian for exponential stiff integration\n 190 |         self.L_k = -self.D_diff * self.k_sq - self.eta + 1j * self.rho_vac\n 191 |         \n 192 |         # True Kassam-Trefethen ETDRK4 Coefficient integration per-mode (VRAM-safe)\n 193 |         M = 32\n 194 |         theta = cp.exp(1j * cp.pi * (cp.arange(1, M + 1, dtype=cp.float64) - 0.5) / M).astype(cp.complex128)\n 195 |         r = cp.float64(1.0)\n 196 | \n 197 |         w = (self.L_k * dt).astype(cp.complex128, copy=False)\n 198 | \n 199 |         # Preallocate accumulators to avoid 4D broadcast allocation (M x N x N x N)\n 200 |         Q_acc = cp.zeros_like(w, dtype=cp.complex128)\n 201 |         f1_acc = cp.zeros_like(w, dtype=cp.complex128)\n 202 |         f2_acc = cp.zeros_like(w, dtype=cp.complex128)\n 203 |         f3_acc = cp.zeros_like(w, dtype=cp.complex128)\n 204 | \n 205 |         # Correct Kassam-Trefethen Contour Integration (FP64 precision loop)\n 206 |         for i in range(M):\n 207 |             z = r * theta[i]\n 208 |             w_exp = w + z\n 209 | \n 210 |             # ALL components MUST use w_exp, because the Cauchy contour is centered at w!\n 211 |             Q_acc += (cp.exp(w_exp / 2.0) - 1.0) / w_exp\n 212 | \n 213 |             exp_w = cp.exp(w_exp)\n 214 |             f1_acc += (-4.0 - w_exp + exp_w * (4.0 - 3.0 * w_exp + w_exp**2)) / (w_exp**3)\n 215 |             f2_acc += (2.0 + w_exp + exp_w * (w_exp - 2.0)) / (w_exp**3)\n 216 |             f3_acc += (-4.0 - 3.0 * w_exp - w_exp**2 + exp_w * (4.0 - w_exp)) / (w_exp**3)\n 217 | \n 218 |         self.Q = dt * cp.real(Q_acc / M)\n 219 |         self.f1 = dt * cp.real(f1_acc / M)\n 220 |         self.f2 = dt * cp.real(f2_acc / M)\n 221 |         self.f3 = dt * cp.real(f3_acc / M)\n 222 |         \n 223 |         self.E = cp.exp(w)\n 224 |         self.E2 = cp.exp(w / 2.0)\n 225 | \n 226 |         # Aggressive 1/2 Dealiasing Mask for Rational Geometry Coupling (\u03a9^-2)\n 227 |         self.dealias_mask = (cp.sqrt(self.k_sq) <= (0.5 * cp.max(cp.sqrt(self.k_sq)))).astype(cp.float64)\n 228 | \n 229 |         # ---------------------------------------------------------\n 230 |         # Buffer Pre-allocation (Batched Transforms)\n 231 |         # ---------------------------------------------------------\n 232 |         shape = (N_grid, N_grid, N_grid)\n 233 |         self.N_real_buf = cp.empty(shape, dtype=cp.complex128)\n 234 |         \n 235 |         # We batch Psi and its 4 derivatives into one contiguous memory block\n 236 |         self.batch_k = cp.empty((5, N_grid, N_grid, N_grid), dtype=cp.complex128)\n 237 |         self.batch_real = cp.empty((5, N_grid, N_grid, N_grid), dtype=cp.complex128)\n 238 |         \n 239 |         # Geometry Pre-allocations: FP64 for conformal factor and derivative-scale sensitivity\n 240 |         self.rho = cp.empty(shape, dtype=cp.float64)\n 241 |         self.omega = cp.empty(shape, dtype=cp.float64)\n 242 |         self.omega_sq = cp.empty(shape, dtype=cp.float64)\n 243 |         self.A_real = cp.zeros(shape, dtype=cp.float64)\n 244 |         self.A_k = cp.zeros(shape, dtype=cp.complex128)\n 245 |         self.A_dot_k = cp.zeros(shape, dtype=cp.complex128)\n 246 |         self.rho_floor = cp.float64(1e-12)\n 247 |         self.omega_sq_min = cp.float64(1e-9)\n 248 |         self.omega_sq_max = cp.float64(1e6)\n 249 |         self._rho_has_state = False\n 250 |         # Stage reference slots for zero-copy ETDRK4 telemetry capture\n 251 |         self.last_N_a = None\n 252 |         self.last_N_b = None\n 253 |         self.last_N_c = None\n 254 | \n 255 |         # Reusable FFT Plans\n 256 |         self.single_plan = get_fft_plan(self.N_real_buf, axes=(0,1,2))\n 257 |         self.batch_plan = get_fft_plan(self.batch_k, axes=(1,2,3))\n 258 | \n 259 |     def _init_distributed_backend(self):\n 260 |         distributed_requested = _as_bool(self.params.get('distributed_enabled', False)) or _as_bool(\n 261 |             self.params.get('domain_decomposed', False)\n 262 |         )\n 263 |         self.distributed_enabled = distributed_requested\n 264 |         if not distributed_requested:\n 265 |             return\n 266 | \n 267 |         backend_pref = str(self.params.get(\"distributed_backend\", \"auto\")).strip().lower()\n 268 | \n 269 |         if backend_pref in {\"auto\", \"cupyx\", \"nccl\"}:\n 270 |             try:\n 271 |                 import cupyx.distributed as cupyx_dist\n 272 | \n 273 |                 has_all_reduce = hasattr(cupyx_dist, \"all_reduce\") and callable(getattr(cupyx_dist, \"all_reduce\"))\n 274 |                 has_rank = hasattr(cupyx_dist, \"get_rank\") and callable(getattr(cupyx_dist, \"get_rank\"))\n 275 |                 has_world = hasattr(cupyx_dist, \"get_world_size\") and callable(getattr(cupyx_dist, \"get_world_size\"))\n 276 |                 has_init = hasattr(cupyx_dist, \"init_process_group\") and callable(getattr(cupyx_dist, \"init_process_group\"))\n 277 | \n 278 |                 if has_all_reduce and has_rank and has_world and has_init:\n 279 |                     if hasattr(cupyx_dist, \"is_initialized\") and callable(getattr(cupyx_dist, \"is_initialized\")):\n 280 |                         if not cupyx_dist.is_initialized():\n 281 |                             cupyx_dist.init_process_group(backend=\"nccl\")\n 282 |                     else:\n 283 |                         cupyx_dist.init_process_group(backend=\"nccl\")\n 284 | \n 285 |                     self._cupyx_dist = cupyx_dist\n 286 |                     self._dist_backend = \"cupyx\"\n 287 |                     self._dist_rank = int(cupyx_dist.get_rank())\n 288 |                     self._dist_world_size = int(cupyx_dist.get_world_size())\n 289 |                     logging.info(\n 290 |                         f\"Distributed backend initialized: cupyx(rank={self._dist_rank}, world={self._dist_world_size})\"\n 291 |                     )\n 292 |                     return\n 293 | \n 294 |                 logging.warning(\n 295 |                     \"cupyx.distributed detected but required process-group collectives are unavailable; \"\n 296 |                     \"falling back to mpi4py.\"\n 297 |                 )\n 298 |             except Exception as exc:\n 299 |                 logging.warning(f\"cupyx.distributed initialization failed ({exc}); falling back to mpi4py.\")\n 300 | \n 301 |         if backend_pref in {\"auto\", \"mpi\", \"mpi4py\", \"cupyx\", \"nccl\"}:\n 302 |             try:\n 303 |                 from mpi4py import MPI\n 304 | \n 305 |                 self._mpi_module = MPI\n 306 |                 self._mpi_comm = MPI.COMM_WORLD\n 307 |                 self._dist_backend = \"mpi4py\"\n 308 |                 self._dist_rank = int(self._mpi_comm.Get_rank())\n 309 |                 self._dist_world_size = int(self._mpi_comm.Get_size())\n 310 |                 logging.info(\n 311 |                     f\"Distributed backend initialized: mpi4py(rank={self._dist_rank}, world={self._dist_world_size})\"\n 312 |                 )\n 313 |                 return\n 314 |             except Exception as exc:\n 315 |                 raise RuntimeError(\n 316 |                     \"Distributed mode requested but no collective backend initialized. \"\n 317 |                     \"Install/configure cupyx.distributed (NCCL) or mpi4py.\"\n 318 |                 ) from exc\n 319 | \n 320 |         raise RuntimeError(\n 321 |             f\"Unsupported distributed_backend='{backend_pref}'. Use 'auto', 'cupyx', 'nccl', or 'mpi4py'.\"\n 322 |         )\n 323 | \n 324 |     def _compute_global_mu_sigma(self, rho_field):\n 325 |         local_sum = cp.sum(rho_field, dtype=cp.float64)\n 326 |         local_sq_sum = cp.sum(rho_field * rho_field, dtype=cp.float64)\n 327 |         local_count = cp.asarray(rho_field.size, dtype=cp.float64)\n 328 | \n 329 |         if not self.distributed_enabled or self._dist_world_size <= 1:\n 330 |             global_sum = local_sum\n 331 |             global_sq_sum = local_sq_sum\n 332 |             global_count = local_count\n 333 |         elif self._dist_backend == \"cupyx\":\n 334 |             payload = cp.stack((local_sum, local_sq_sum, local_count)).astype(cp.float64, copy=False)\n 335 |             reduced = None\n 336 |             try:\n 337 |                 reduced = self._cupyx_dist.all_reduce(payload)\n 338 |             except TypeError:\n 339 |                 try:\n 340 |                     reduced = self._cupyx_dist.all_reduce(payload, op=\"sum\")\n 341 |                 except TypeError:\n 342 |                     self._cupyx_dist.all_reduce(payload, \"sum\")\n 343 |                     reduced = payload\n 344 | \n 345 |             if reduced is None:\n 346 |                 reduced = payload\n 347 |             global_sum = reduced[0]\n 348 |             global_sq_sum = reduced[1]\n 349 |             global_count = reduced[2]\n 350 |         elif self._dist_backend == \"mpi4py\":\n 351 |             local_arr = cp.asnumpy(cp.stack((local_sum, local_sq_sum, local_count)).astype(cp.float64, copy=False))\n 352 |             global_arr = np.empty_like(local_arr)\n 353 |             self._mpi_comm.Allreduce(local_arr, global_arr, op=self._mpi_module.SUM)\n 354 |             global_sum = cp.asarray(global_arr[0], dtype=cp.float64)\n 355 |             global_sq_sum = cp.asarray(global_arr[1], dtype=cp.float64)\n 356 |             global_count = cp.asarray(global_arr[2], dtype=cp.float64)\n 357 |         else:\n 358 |             raise RuntimeError(\"Distributed mode active but no collective backend is available.\")\n 359 | \n 360 |         global_count = cp.maximum(global_count, cp.asarray(1.0, dtype=cp.float64))\n 361 |         global_mu = global_sum / global_count\n 362 |         variance = cp.maximum(\n 363 |             (global_sq_sum / global_count) - (global_mu * global_mu),\n 364 |             cp.asarray(self._global_stats_eps, dtype=cp.float64),\n 365 |         )\n 366 |         global_sigma = cp.sqrt(variance)\n 367 |         return global_mu, global_sigma\n 368 | \n 369 |     def fft_single(self, x):\n 370 |         x_safe = x.astype(self.N_real_buf.dtype, copy=False)\n 371 |         return cufft.fftn(x_safe, axes=(0,1,2), plan=self.single_plan)\n 372 | \n 373 |     def ifft_single(self, x_k):\n 374 |         x_k_safe = x_k.astype(self.batch_k.dtype, copy=False)\n 375 |         return cufft.ifftn(x_k_safe, axes=(0,1,2), plan=self.single_plan)\n 376 | \n 377 |     def ifft_batch(self, stack_k):\n 378 |         return cufft.ifftn(stack_k, axes=(1,2,3), plan=self.batch_plan)\n 379 | \n 380 |     def _update_derivative_filter(self, alpha_eff):\n 381 |         alpha_eff = cp.float64(alpha_eff)\n 382 |         cp.exp(-alpha_eff * self._filter_exp_base, out=self.derivative_filter)\n 383 |         cp.multiply(self.ikx, self.derivative_filter, out=self.ikx_filtered)\n 384 |         cp.multiply(self.iky, self.derivative_filter, out=self.iky_filtered)\n 385 |         cp.multiply(self.ikz, self.derivative_filter, out=self.ikz_filtered)\n 386 |         cp.multiply(self.minus_k_sq, self.derivative_filter, out=self.minus_k_sq_filtered)\n 387 | \n 388 |     def update_dynamic_filters(self):\n 389 |         # Called from outer simulation cadence only; never from N_op/step hot loop.\n 390 |         if self._entropy_link == 0.0 or not self._rho_has_state:\n 391 |             return\n 392 | \n 393 |         rho_sum = cp.sum(self.rho, dtype=cp.float64)\n 394 |         rho_sum_val = float(rho_sum)\n 395 |         if not np.isfinite(rho_sum_val) or rho_sum_val <= 0.0:\n 396 |             return\n 397 | \n 398 |         rho_prob = self.rho / rho_sum_val\n 399 |         entropy = -cp.sum(rho_prob * cp.log(rho_prob + self._entropy_eps), dtype=cp.float64)\n 400 |         entropy_val = float(entropy)\n 401 |         if not np.isfinite(entropy_val):\n 402 |             return\n 403 |         entropy_max = np.log(float(self.rho.size))\n 404 |         if entropy_max <= 0.0:\n 405 |             return\n 406 | \n 407 |         entropy_norm = float(np.clip(entropy_val / entropy_max, 0.0, 1.0))\n 408 |         span = self._entropy_alpha_max - self._entropy_alpha_min\n 409 |         alpha_eff = self._entropy_alpha_min + (self._entropy_link * entropy_norm * span)\n 410 |         alpha_eff = float(np.clip(alpha_eff, self._entropy_alpha_min, self._entropy_alpha_max))\n 411 | \n 412 |         if self._last_alpha_eff is not None and abs(alpha_eff - self._last_alpha_eff) < self._filter_update_tol:\n 413 |             return\n 414 | \n 415 |         self._update_derivative_filter(alpha_eff)\n 416 |         self._last_alpha_eff = alpha_eff\n 417 | \n 418 |     def update_field_of_affect(self, rho_k, dt):\n 419 |         \"\"\"\n 420 |         Integrate the auxiliary wave equation in spectral space:\n 421 |         d2(A_k)/dt2 = -c^2 * k^2 * A_k + rho_k\n 422 |         \"\"\"\n 423 |         dt64 = cp.float64(dt)\n 424 |         rho_k_safe = rho_k.astype(cp.complex128, copy=False)\n 425 | \n 426 |         acceleration_k = -self.c_sq_k_sq * self.A_k + rho_k_safe\n 427 |         self.A_dot_k += acceleration_k * dt64\n 428 |         self.A_k += self.A_dot_k * dt64\n 429 |         self.A_k *= self.dealias_mask\n 430 |         self.A_real[:] = self.ifft_single(self.A_k).real.astype(cp.float64, copy=False)\n 431 |         return self.A_k\n 432 | \n 433 |     def N_op(self, psi_k):\n 434 |         \"\"\"\n 435 |         Calculates N(psi) directly from the spectral state.\n 436 |         Uses batched cuFFT transforms and single fused kernels to decimate overhead.\n 437 |         \"\"\"\n 438 |         # 1. Build derivative spectra in-place\n 439 |         cp.copyto(self.batch_k[0], psi_k)\n 440 |         cp.multiply(self.ikx_filtered, psi_k, out=self.batch_k[1])\n 441 |         cp.multiply(self.iky_filtered, psi_k, out=self.batch_k[2])\n 442 |         cp.multiply(self.ikz_filtered, psi_k, out=self.batch_k[3])\n 443 |         cp.multiply(self.minus_k_sq_filtered, psi_k, out=self.batch_k[4])\n 444 | \n 445 |         # 2. Batched Transform (1 invocation produces all 5 real-space arrays)\n 446 |         self.batch_real[:] = self.ifft_batch(self.batch_k)\n 447 |         \n 448 |         psi = self.batch_real[0]\n 449 |         grad_x = self.batch_real[1]\n 450 |         grad_y = self.batch_real[2]\n 451 |         grad_z = self.batch_real[3]\n 452 |         lap_flat = self.batch_real[4]\n 453 | \n 454 |         # 3. Algebraic Geometry Sub-Pipeline with Preallocated Buffers\n 455 |         self.rho[:] = fused_compute_rho(psi, self.rho_floor)\n 456 |         self._rho_has_state = True\n 457 | \n 458 |         geometry_params = self.params\n 459 |         if self.distributed_enabled:\n 460 |             global_mu, global_sigma = self._compute_global_mu_sigma(self.rho)\n 461 |             geometry_params = self._geometry_params\n 462 |             geometry_params[\"global_mu\"] = global_mu\n 463 |             geometry_params[\"global_sigma\"] = global_sigma\n 464 |         \n 465 |         omega_sq_tmp, d_omega_d_rho_tmp = derive_stable_conformal_factor_with_gradient(\n 466 |             self.A_real, geometry_params\n 467 |         )\n 468 |         self.omega_sq[:], self.omega[:] = fused_process_omega(\n 469 |             omega_sq_tmp,\n 470 |             self.omega_sq_min,\n 471 |             self.omega_sq_max,\n 472 |         )\n 473 | \n 474 |         # Derivative stability via smooth conformal window.\n 475 |         d_omega_d_rho = fused_scale_derivative(\n 476 |             self.omega_sq,\n 477 |             d_omega_d_rho_tmp,\n 478 |             self.omega_sq_min,\n 479 |             self.omega_sq_max,\n 480 |         )\n 481 | \n 482 |         # 4. Covariant Laplacian (Fully Fused)\n 483 |         lap_cov = calculate_cov_laplacian_fused(\n 484 |             psi, grad_x, grad_y, grad_z, lap_flat, \n 485 |             self.omega, self.omega_sq, d_omega_d_rho, self.D_spatial\n 486 |         )\n 487 | \n 488 |         # 5. Synthesize Non-linear Field Operator\n 489 |         self.N_real_buf[:] = calculate_nonlinear_rhs(\n 490 |             psi, self.rho, lap_cov, lap_flat,\n 491 |             self.D_diff, self.a, self.s, self.f\n 492 |         ).astype(self.N_real_buf.dtype, copy=False)\n 493 | \n 494 |         # 6. Single Spectral Transform & Dealiasing\n 495 |         N_k = self.fft_single(self.N_real_buf)\n 496 |         N_k *= self.dealias_mask\n 497 |         \n 498 |         return N_k\n 499 | \n 500 |     def step(self, psi_k):\n 501 |         \"\"\"Kassam-Trefethen ETDRK4 Integrator operating natively in Spectral Space\"\"\"\n 502 |         \n 503 |         # --- Stage A (n) ---\n 504 |         N_n = self.N_op(psi_k)\n 505 |         \n 506 |         # --- Stage B (a) ---\n 507 |         a_k = compute_kt_stage_base(self.E2, psi_k, self.Q, N_n)\n 508 |         N_a = self.N_op(a_k)\n 509 |         self.last_N_a = N_a  # zero-copy reference: no device copy in hot loop\n 510 |         \n 511 |         # --- Stage C (b) ---\n 512 |         b_k = compute_kt_stage_base(self.E2, psi_k, self.Q, N_a)\n 513 |         N_b = self.N_op(b_k)\n 514 |         self.last_N_b = N_b  # zero-copy reference\n 515 |         \n 516 |         # --- Stage D (c) ---\n 517 |         c_k = compute_kt_stage_c(self.E2, a_k, self.Q, N_b, N_a)\n 518 |         N_c = self.N_op(c_k)\n 519 |         self.last_N_c = N_c  # zero-copy reference\n 520 | \n 521 |         # --- Recombination ---\n 522 |         psi_next_k = combine_kt_etdrk4(psi_k, N_n, N_a, N_b, N_c, self.E, self.f1, self.f2, self.f3)\n 523 |         psi_next_k *= self.dealias_mask\n 524 | \n 525 |         return psi_next_k.astype(self.batch_k.dtype, copy=False)",
+          "end_line": 525,
+          "gpu_profile": {
+            "backend": "FFT",
+            "device": "GPU"
+          },
+          "mutations": [
+            "M",
+            "N_a",
+            "N_b",
+            "N_c",
+            "N_k",
+            "N_n",
+            "Q_acc",
+            "a_k",
+            "acceleration_k",
+            "alpha_eff",
+            "b_k",
+            "backend_pref",
+            "c_k",
+            "d_omega_d_rho",
+            "distributed_requested",
+            "dt64",
+            "entropy",
+            "entropy_max",
+            "entropy_norm",
+            "entropy_val",
+            "exp_w",
+            "f1_acc",
+            "f2_acc",
+            "f3_acc",
+            "geometry_params",
+            "geometry_params['global_mu']",
+            "geometry_params['global_sigma']",
+            "global_arr",
+            "global_count",
+            "global_mu",
+            "global_sigma",
+            "global_sq_sum",
+            "global_sum",
+            "grad_x",
+            "grad_y",
+            "grad_z",
+            "has_all_reduce",
+            "has_init",
+            "has_rank",
+            "has_world",
+            "k",
+            "k_mag",
+            "k_max",
+            "lap_cov",
+            "lap_flat",
+            "local_arr",
+            "local_count",
+            "local_sq_sum",
+            "local_sum",
+            "payload",
+            "psi",
+            "psi_next_k",
+            "r",
+            "reduced",
+            "rho_k_safe",
+            "rho_prob",
+            "rho_sum",
+            "rho_sum_val",
+            "self.A_dot_k",
+            "self.A_k",
+            "self.A_real",
+            "self.A_real[:]",
+            "self.D_diff",
+            "self.D_spatial",
+            "self.E",
+            "self.E2",
+            "self.L",
+            "self.L_k",
+            "self.N",
+            "self.N_real_buf",
+            "self.N_real_buf[:]",
+            "self.Q",
+            "self._cupyx_dist",
+            "self._dist_backend",
+            "self._dist_rank",
+            "self._dist_world_size",
+            "self._entropy_alpha_max",
+            "self._entropy_alpha_min",
+            "self._entropy_eps",
+            "self._entropy_link",
+            "self._filter_exp_base",
+            "self._filter_update_tol",
+            "self._geometry_params",
+            "self._geometry_params['distributed_enabled']",
+            "self._geometry_params['global_stats_enabled']",
+            "self._geometry_params['use_global_stats']",
+            "self._global_stats_eps",
+            "self._last_alpha_eff",
+            "self._mpi_comm",
+            "self._mpi_module",
+            "self._rho_has_state",
+            "self.a",
+            "self.batch_k",
+            "self.batch_plan",
+            "self.batch_real",
+            "self.batch_real[:]",
+            "self.c_affect",
+            "self.c_sq_k_sq",
+            "self.dealias_mask",
+            "self.derivative_filter",
+            "self.distributed_enabled",
+            "self.dt",
+            "self.eta",
+            "self.f",
+            "self.f1",
+            "self.f2",
+            "self.f3",
+            "self.ikx",
+            "self.ikx_filtered",
+            "self.iky",
+            "self.iky_filtered",
+            "self.ikz",
+            "self.ikz_filtered",
+            "self.k_sq",
+            "self.last_N_a",
+            "self.last_N_b",
+            "self.last_N_c",
+            "self.minus_k_sq",
+            "self.minus_k_sq_filtered",
+            "self.omega",
+            "self.omega_sq",
+            "self.omega_sq_max",
+            "self.omega_sq_min",
+            "self.params",
+            "self.rho",
+            "self.rho[:]",
+            "self.rho_floor",
+            "self.rho_vac",
+            "self.s",
+            "self.single_plan",
+            "shape",
+            "span",
+            "theta",
+            "variance",
+            "w",
+            "w_exp",
+            "x_k_safe",
+            "x_safe",
+            "z"
+          ],
+          "name": "ETDRK4Solver",
+          "operator_type": "spectral differential operator",
+          "signature": {
+            "args": [],
+            "calls": [
+              "Allreduce",
+              "Get_rank",
+              "Get_size",
+              "N_op",
+              "RuntimeError",
+              "_as_bool",
+              "_compute_global_mu_sigma",
+              "_init_distributed_backend",
+              "_update_derivative_filter",
+              "abs",
+              "all_reduce",
+              "arange",
+              "asarray",
+              "asnumpy",
+              "astype",
+              "calculate_cov_laplacian_fused",
+              "calculate_nonlinear_rhs",
+              "callable",
+              "clip",
+              "combine_kt_etdrk4",
+              "compute_kt_stage_base",
+              "compute_kt_stage_c",
+              "copyto",
+              "derive_stable_conformal_factor_with_gradient",
+              "dict",
+              "empty",
+              "empty_like",
+              "exp",
+              "fft_single",
+              "fftfreq",
+              "fftn",
+              "float",
+              "float64",
+              "fused_compute_rho",
+              "fused_process_omega",
+              "fused_scale_derivative",
+              "get",
+              "get_fft_plan",
+              "get_rank",
+              "get_world_size",
+              "getattr",
+              "hasattr",
+              "ifft_batch",
+              "ifft_single",
+              "ifftn",
+              "info",
+              "init_process_group",
+              "int",
+              "is_initialized",
+              "isfinite",
+              "log",
+              "lower",
+              "max",
+              "maximum",
+              "meshgrid",
+              "multiply",
+              "range",
+              "real",
+              "sqrt",
+              "stack",
+              "str",
+              "strip",
+              "sum",
+              "warning",
+              "zeros",
+              "zeros_like"
+            ],
+            "returns": "complex field",
+            "side_effects": [
+              "class_definition",
+              "logging",
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::ETDRK4Solver@123-525",
+          "start_line": 123,
+          "type": "class"
+        },
+        {
+          "calls": [
+            "Get_rank",
+            "Get_size",
+            "RuntimeError",
+            "_as_bool",
+            "callable",
+            "get",
+            "get_rank",
+            "get_world_size",
+            "getattr",
+            "hasattr",
+            "info",
+            "init_process_group",
+            "int",
+            "is_initialized",
+            "lower",
+            "str",
+            "strip",
+            "warning"
+          ],
+          "code": " 259 |     def _init_distributed_backend(self):\n 260 |         distributed_requested = _as_bool(self.params.get('distributed_enabled', False)) or _as_bool(\n 261 |             self.params.get('domain_decomposed', False)\n 262 |         )\n 263 |         self.distributed_enabled = distributed_requested\n 264 |         if not distributed_requested:\n 265 |             return\n 266 | \n 267 |         backend_pref = str(self.params.get(\"distributed_backend\", \"auto\")).strip().lower()\n 268 | \n 269 |         if backend_pref in {\"auto\", \"cupyx\", \"nccl\"}:\n 270 |             try:\n 271 |                 import cupyx.distributed as cupyx_dist\n 272 | \n 273 |                 has_all_reduce = hasattr(cupyx_dist, \"all_reduce\") and callable(getattr(cupyx_dist, \"all_reduce\"))\n 274 |                 has_rank = hasattr(cupyx_dist, \"get_rank\") and callable(getattr(cupyx_dist, \"get_rank\"))\n 275 |                 has_world = hasattr(cupyx_dist, \"get_world_size\") and callable(getattr(cupyx_dist, \"get_world_size\"))\n 276 |                 has_init = hasattr(cupyx_dist, \"init_process_group\") and callable(getattr(cupyx_dist, \"init_process_group\"))\n 277 | \n 278 |                 if has_all_reduce and has_rank and has_world and has_init:\n 279 |                     if hasattr(cupyx_dist, \"is_initialized\") and callable(getattr(cupyx_dist, \"is_initialized\")):\n 280 |                         if not cupyx_dist.is_initialized():\n 281 |                             cupyx_dist.init_process_group(backend=\"nccl\")\n 282 |                     else:\n 283 |                         cupyx_dist.init_process_group(backend=\"nccl\")\n 284 | \n 285 |                     self._cupyx_dist = cupyx_dist\n 286 |                     self._dist_backend = \"cupyx\"\n 287 |                     self._dist_rank = int(cupyx_dist.get_rank())\n 288 |                     self._dist_world_size = int(cupyx_dist.get_world_size())\n 289 |                     logging.info(\n 290 |                         f\"Distributed backend initialized: cupyx(rank={self._dist_rank}, world={self._dist_world_size})\"\n 291 |                     )\n 292 |                     return\n 293 | \n 294 |                 logging.warning(\n 295 |                     \"cupyx.distributed detected but required process-group collectives are unavailable; \"\n 296 |                     \"falling back to mpi4py.\"\n 297 |                 )\n 298 |             except Exception as exc:\n 299 |                 logging.warning(f\"cupyx.distributed initialization failed ({exc}); falling back to mpi4py.\")\n 300 | \n 301 |         if backend_pref in {\"auto\", \"mpi\", \"mpi4py\", \"cupyx\", \"nccl\"}:\n 302 |             try:\n 303 |                 from mpi4py import MPI\n 304 | \n 305 |                 self._mpi_module = MPI\n 306 |                 self._mpi_comm = MPI.COMM_WORLD\n 307 |                 self._dist_backend = \"mpi4py\"\n 308 |                 self._dist_rank = int(self._mpi_comm.Get_rank())\n 309 |                 self._dist_world_size = int(self._mpi_comm.Get_size())\n 310 |                 logging.info(\n 311 |                     f\"Distributed backend initialized: mpi4py(rank={self._dist_rank}, world={self._dist_world_size})\"\n 312 |                 )\n 313 |                 return\n 314 |             except Exception as exc:\n 315 |                 raise RuntimeError(\n 316 |                     \"Distributed mode requested but no collective backend initialized. \"\n 317 |                     \"Install/configure cupyx.distributed (NCCL) or mpi4py.\"\n 318 |                 ) from exc\n 319 | \n 320 |         raise RuntimeError(\n 321 |             f\"Unsupported distributed_backend='{backend_pref}'. Use 'auto', 'cupyx', 'nccl', or 'mpi4py'.\"\n 322 |         )",
+          "end_line": 322,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "backend_pref",
+            "distributed_requested",
+            "has_all_reduce",
+            "has_init",
+            "has_rank",
+            "has_world",
+            "self._cupyx_dist",
+            "self._dist_backend",
+            "self._dist_rank",
+            "self._dist_world_size",
+            "self._mpi_comm",
+            "self._mpi_module",
+            "self.distributed_enabled"
+          ],
+          "name": "_init_distributed_backend",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "self"
+            ],
+            "calls": [
+              "Get_rank",
+              "Get_size",
+              "RuntimeError",
+              "_as_bool",
+              "callable",
+              "get",
+              "get_rank",
+              "get_world_size",
+              "getattr",
+              "hasattr",
+              "info",
+              "init_process_group",
+              "int",
+              "is_initialized",
+              "lower",
+              "str",
+              "strip",
+              "warning"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "logging",
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::_init_distributed_backend@259-322",
+          "start_line": 259,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "Allreduce",
+            "RuntimeError",
+            "all_reduce",
+            "asarray",
+            "asnumpy",
+            "astype",
+            "empty_like",
+            "maximum",
+            "sqrt",
+            "stack",
+            "sum"
+          ],
+          "code": " 324 |     def _compute_global_mu_sigma(self, rho_field):\n 325 |         local_sum = cp.sum(rho_field, dtype=cp.float64)\n 326 |         local_sq_sum = cp.sum(rho_field * rho_field, dtype=cp.float64)\n 327 |         local_count = cp.asarray(rho_field.size, dtype=cp.float64)\n 328 | \n 329 |         if not self.distributed_enabled or self._dist_world_size <= 1:\n 330 |             global_sum = local_sum\n 331 |             global_sq_sum = local_sq_sum\n 332 |             global_count = local_count\n 333 |         elif self._dist_backend == \"cupyx\":\n 334 |             payload = cp.stack((local_sum, local_sq_sum, local_count)).astype(cp.float64, copy=False)\n 335 |             reduced = None\n 336 |             try:\n 337 |                 reduced = self._cupyx_dist.all_reduce(payload)\n 338 |             except TypeError:\n 339 |                 try:\n 340 |                     reduced = self._cupyx_dist.all_reduce(payload, op=\"sum\")\n 341 |                 except TypeError:\n 342 |                     self._cupyx_dist.all_reduce(payload, \"sum\")\n 343 |                     reduced = payload\n 344 | \n 345 |             if reduced is None:\n 346 |                 reduced = payload\n 347 |             global_sum = reduced[0]\n 348 |             global_sq_sum = reduced[1]\n 349 |             global_count = reduced[2]\n 350 |         elif self._dist_backend == \"mpi4py\":\n 351 |             local_arr = cp.asnumpy(cp.stack((local_sum, local_sq_sum, local_count)).astype(cp.float64, copy=False))\n 352 |             global_arr = np.empty_like(local_arr)\n 353 |             self._mpi_comm.Allreduce(local_arr, global_arr, op=self._mpi_module.SUM)\n 354 |             global_sum = cp.asarray(global_arr[0], dtype=cp.float64)\n 355 |             global_sq_sum = cp.asarray(global_arr[1], dtype=cp.float64)\n 356 |             global_count = cp.asarray(global_arr[2], dtype=cp.float64)\n 357 |         else:\n 358 |             raise RuntimeError(\"Distributed mode active but no collective backend is available.\")\n 359 | \n 360 |         global_count = cp.maximum(global_count, cp.asarray(1.0, dtype=cp.float64))\n 361 |         global_mu = global_sum / global_count\n 362 |         variance = cp.maximum(\n 363 |             (global_sq_sum / global_count) - (global_mu * global_mu),\n 364 |             cp.asarray(self._global_stats_eps, dtype=cp.float64),\n 365 |         )\n 366 |         global_sigma = cp.sqrt(variance)\n 367 |         return global_mu, global_sigma",
+          "end_line": 367,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "global_arr",
+            "global_count",
+            "global_mu",
+            "global_sigma",
+            "global_sq_sum",
+            "global_sum",
+            "local_arr",
+            "local_count",
+            "local_sq_sum",
+            "local_sum",
+            "payload",
+            "reduced",
+            "variance"
+          ],
+          "name": "_compute_global_mu_sigma",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "self",
+              "rho_field"
+            ],
+            "calls": [
+              "Allreduce",
+              "RuntimeError",
+              "all_reduce",
+              "asarray",
+              "asnumpy",
+              "astype",
+              "empty_like",
+              "maximum",
+              "sqrt",
+              "stack",
+              "sum"
+            ],
+            "returns": "array",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::_compute_global_mu_sigma@324-367",
+          "start_line": 324,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "astype",
+            "fftn"
+          ],
+          "code": " 369 |     def fft_single(self, x):\n 370 |         x_safe = x.astype(self.N_real_buf.dtype, copy=False)\n 371 |         return cufft.fftn(x_safe, axes=(0,1,2), plan=self.single_plan)",
+          "end_line": 371,
+          "gpu_profile": {
+            "backend": "FFT",
+            "device": "GPU"
+          },
+          "mutations": [
+            "x_safe"
+          ],
+          "name": "fft_single",
+          "operator_type": "spectral differential operator",
+          "signature": {
+            "args": [
+              "self",
+              "x"
+            ],
+            "calls": [
+              "astype",
+              "fftn"
+            ],
+            "returns": "complex field",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::fft_single@369-371",
+          "start_line": 369,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "astype",
+            "ifftn"
+          ],
+          "code": " 373 |     def ifft_single(self, x_k):\n 374 |         x_k_safe = x_k.astype(self.batch_k.dtype, copy=False)\n 375 |         return cufft.ifftn(x_k_safe, axes=(0,1,2), plan=self.single_plan)",
+          "end_line": 375,
+          "gpu_profile": {
+            "backend": "FFT",
+            "device": "GPU"
+          },
+          "mutations": [
+            "x_k_safe"
+          ],
+          "name": "ifft_single",
+          "operator_type": "spectral differential operator",
+          "signature": {
+            "args": [
+              "self",
+              "x_k"
+            ],
+            "calls": [
+              "astype",
+              "ifftn"
+            ],
+            "returns": "complex field",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::ifft_single@373-375",
+          "start_line": 373,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "ifftn"
+          ],
+          "code": " 377 |     def ifft_batch(self, stack_k):\n 378 |         return cufft.ifftn(stack_k, axes=(1,2,3), plan=self.batch_plan)",
+          "end_line": 378,
+          "gpu_profile": {
+            "backend": "FFT",
+            "device": "GPU"
+          },
+          "mutations": [],
+          "name": "ifft_batch",
+          "operator_type": "spectral differential operator",
+          "signature": {
+            "args": [
+              "self",
+              "stack_k"
+            ],
+            "calls": [
+              "ifftn"
+            ],
+            "returns": "complex field",
+            "side_effects": [
+              "none"
+            ]
+          },
+          "slice_id": "worker_cupy.py::ifft_batch@377-378",
+          "start_line": 377,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "exp",
+            "float64",
+            "multiply"
+          ],
+          "code": " 380 |     def _update_derivative_filter(self, alpha_eff):\n 381 |         alpha_eff = cp.float64(alpha_eff)\n 382 |         cp.exp(-alpha_eff * self._filter_exp_base, out=self.derivative_filter)\n 383 |         cp.multiply(self.ikx, self.derivative_filter, out=self.ikx_filtered)\n 384 |         cp.multiply(self.iky, self.derivative_filter, out=self.iky_filtered)\n 385 |         cp.multiply(self.ikz, self.derivative_filter, out=self.ikz_filtered)\n 386 |         cp.multiply(self.minus_k_sq, self.derivative_filter, out=self.minus_k_sq_filtered)",
+          "end_line": 386,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "alpha_eff"
+          ],
+          "name": "_update_derivative_filter",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "self",
+              "alpha_eff"
+            ],
+            "calls": [
+              "exp",
+              "float64",
+              "multiply"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::_update_derivative_filter@380-386",
+          "start_line": 380,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "_compute_global_mu_sigma",
+            "astype",
+            "calculate_cov_laplacian_fused",
+            "calculate_nonlinear_rhs",
+            "copyto",
+            "derive_stable_conformal_factor_with_gradient",
+            "fft_single",
+            "fused_compute_rho",
+            "fused_process_omega",
+            "fused_scale_derivative",
+            "ifft_batch",
+            "multiply"
+          ],
+          "code": " 433 |     def N_op(self, psi_k):\n 434 |         \"\"\"\n 435 |         Calculates N(psi) directly from the spectral state.\n 436 |         Uses batched cuFFT transforms and single fused kernels to decimate overhead.\n 437 |         \"\"\"\n 438 |         # 1. Build derivative spectra in-place\n 439 |         cp.copyto(self.batch_k[0], psi_k)\n 440 |         cp.multiply(self.ikx_filtered, psi_k, out=self.batch_k[1])\n 441 |         cp.multiply(self.iky_filtered, psi_k, out=self.batch_k[2])\n 442 |         cp.multiply(self.ikz_filtered, psi_k, out=self.batch_k[3])\n 443 |         cp.multiply(self.minus_k_sq_filtered, psi_k, out=self.batch_k[4])\n 444 | \n 445 |         # 2. Batched Transform (1 invocation produces all 5 real-space arrays)\n 446 |         self.batch_real[:] = self.ifft_batch(self.batch_k)\n 447 |         \n 448 |         psi = self.batch_real[0]\n 449 |         grad_x = self.batch_real[1]\n 450 |         grad_y = self.batch_real[2]\n 451 |         grad_z = self.batch_real[3]\n 452 |         lap_flat = self.batch_real[4]\n 453 | \n 454 |         # 3. Algebraic Geometry Sub-Pipeline with Preallocated Buffers\n 455 |         self.rho[:] = fused_compute_rho(psi, self.rho_floor)\n 456 |         self._rho_has_state = True\n 457 | \n 458 |         geometry_params = self.params\n 459 |         if self.distributed_enabled:\n 460 |             global_mu, global_sigma = self._compute_global_mu_sigma(self.rho)\n 461 |             geometry_params = self._geometry_params\n 462 |             geometry_params[\"global_mu\"] = global_mu\n 463 |             geometry_params[\"global_sigma\"] = global_sigma\n 464 |         \n 465 |         omega_sq_tmp, d_omega_d_rho_tmp = derive_stable_conformal_factor_with_gradient(\n 466 |             self.A_real, geometry_params\n 467 |         )\n 468 |         self.omega_sq[:], self.omega[:] = fused_process_omega(\n 469 |             omega_sq_tmp,\n 470 |             self.omega_sq_min,\n 471 |             self.omega_sq_max,\n 472 |         )\n 473 | \n 474 |         # Derivative stability via smooth conformal window.\n 475 |         d_omega_d_rho = fused_scale_derivative(\n 476 |             self.omega_sq,\n 477 |             d_omega_d_rho_tmp,\n 478 |             self.omega_sq_min,\n 479 |             self.omega_sq_max,\n 480 |         )\n 481 | \n 482 |         # 4. Covariant Laplacian (Fully Fused)\n 483 |         lap_cov = calculate_cov_laplacian_fused(\n 484 |             psi, grad_x, grad_y, grad_z, lap_flat, \n 485 |             self.omega, self.omega_sq, d_omega_d_rho, self.D_spatial\n 486 |         )\n 487 | \n 488 |         # 5. Synthesize Non-linear Field Operator\n 489 |         self.N_real_buf[:] = calculate_nonlinear_rhs(\n 490 |             psi, self.rho, lap_cov, lap_flat,\n 491 |             self.D_diff, self.a, self.s, self.f\n 492 |         ).astype(self.N_real_buf.dtype, copy=False)\n 493 | \n 494 |         # 6. Single Spectral Transform & Dealiasing\n 495 |         N_k = self.fft_single(self.N_real_buf)\n 496 |         N_k *= self.dealias_mask\n 497 |         \n 498 |         return N_k",
+          "end_line": 498,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "N_k",
+            "d_omega_d_rho",
+            "geometry_params",
+            "geometry_params['global_mu']",
+            "geometry_params['global_sigma']",
+            "grad_x",
+            "grad_y",
+            "grad_z",
+            "lap_cov",
+            "lap_flat",
+            "psi",
+            "self.N_real_buf[:]",
+            "self._rho_has_state",
+            "self.batch_real[:]",
+            "self.rho[:]"
+          ],
+          "name": "N_op",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "self",
+              "psi_k"
+            ],
+            "calls": [
+              "_compute_global_mu_sigma",
+              "astype",
+              "calculate_cov_laplacian_fused",
+              "calculate_nonlinear_rhs",
+              "copyto",
+              "derive_stable_conformal_factor_with_gradient",
+              "fft_single",
+              "fused_compute_rho",
+              "fused_process_omega",
+              "fused_scale_derivative",
+              "ifft_batch",
+              "multiply"
+            ],
+            "returns": "unknown",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "worker_cupy.py::N_op@433-498",
+          "start_line": 433,
+          "type": "function"
+        }
+      ],
+      "syntax_valid": true
+    }
+  ],
+  "layer_3_full_files": [],
+  "meta": {
+    "agent_context": {
+      "role": null,
+      "target": "ETDRK4Solver",
+      "task": null
+    },
+    "bundle_schema_version": "aletheia_bundle_v5.2",
+    "deterministic": false,
+    "generated_at": "2026-03-20T15:12:54",
+    "project": "quantule_mapper",
+    "stats": {
+      "bundled": 1,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_by_ext": {},
+      "skipped_details": {
+        "binary_or_ext": 0,
+        "outside_base": 0,
+        "oversize": 0
+      }
+    },
+    "system_purpose": "This system simulates nonlinear complex field dynamics with geometry feedback to test the hypothesis that prime-log spectral locking emerges in a conformal scalar field system."
+  },
+  "numerical_guarantees": [
+    "if not self.distributed_enabled or self._dist_world_size <= 1:",
+    "if not np.isfinite(rho_sum_val) or rho_sum_val <= 0.0:",
+    "if entropy_max <= 0.0:",
+    "if (step > 0 and step % 100 == 0) or step == T_steps - 1:"
+  ],
+  "numerical_operators": {
+    "worker_cupy.py::ETDRK4Solver": {
+      "slice_id": "worker_cupy.py::ETDRK4Solver@123-525",
+      "type": "spectral differential operator"
+    },
+    "worker_cupy.py::N_op": {
+      "slice_id": "worker_cupy.py::N_op@433-498",
+      "type": "general operator"
+    },
+    "worker_cupy.py::__init__": {
+      "slice_id": "worker_cupy.py::__init__@124-257",
+      "type": "general operator"
+    },
+    "worker_cupy.py::_as_bool": {
+      "slice_id": "worker_cupy.py::_as_bool@39-44",
+      "type": "general operator"
+    },
+    "worker_cupy.py::_compute_global_mu_sigma": {
+      "slice_id": "worker_cupy.py::_compute_global_mu_sigma@324-367",
+      "type": "general operator"
+    },
+    "worker_cupy.py::_init_distributed_backend": {
+      "slice_id": "worker_cupy.py::_init_distributed_backend@259-322",
+      "type": "general operator"
+    },
+    "worker_cupy.py::_update_derivative_filter": {
+      "slice_id": "worker_cupy.py::_update_derivative_filter@380-386",
+      "type": "general operator"
+    },
+    "worker_cupy.py::calculate_cov_laplacian_fused": {
+      "slice_id": "worker_cupy.py::calculate_cov_laplacian_fused@47-61",
+      "type": "spectral differential operator"
+    },
+    "worker_cupy.py::calculate_nonlinear_rhs": {
+      "slice_id": "worker_cupy.py::calculate_nonlinear_rhs@64-67",
+      "type": "polynomial potential"
+    },
+    "worker_cupy.py::combine_kt_etdrk4": {
+      "slice_id": "worker_cupy.py::combine_kt_etdrk4@116-117",
+      "type": "general operator"
+    },
+    "worker_cupy.py::compute_kt_stage_base": {
+      "slice_id": "worker_cupy.py::compute_kt_stage_base@108-109",
+      "type": "general operator"
+    },
+    "worker_cupy.py::compute_kt_stage_c": {
+      "slice_id": "worker_cupy.py::compute_kt_stage_c@112-113",
+      "type": "general operator"
+    },
+    "worker_cupy.py::extract_params": {
+      "slice_id": "worker_cupy.py::extract_params@931-943",
+      "type": "general operator"
+    },
+    "worker_cupy.py::fft_single": {
+      "slice_id": "worker_cupy.py::fft_single@369-371",
+      "type": "spectral differential operator"
+    },
+    "worker_cupy.py::fused_compute_rho": {
+      "slice_id": "worker_cupy.py::fused_compute_rho@70-73",
+      "type": "general operator"
+    },
+    "worker_cupy.py::fused_process_omega": {
+      "slice_id": "worker_cupy.py::fused_process_omega@76-87",
+      "type": "geometry mapping"
+    },
+    "worker_cupy.py::fused_scale_derivative": {
+      "slice_id": "worker_cupy.py::fused_scale_derivative@90-105",
+      "type": "general operator"
+    },
+    "worker_cupy.py::ifft_batch": {
+      "slice_id": "worker_cupy.py::ifft_batch@377-378",
+      "type": "spectral differential operator"
+    },
+    "worker_cupy.py::ifft_single": {
+      "slice_id": "worker_cupy.py::ifft_single@373-375",
+      "type": "spectral differential operator"
+    },
+    "worker_cupy.py::initialize_psi": {
+      "slice_id": "worker_cupy.py::initialize_psi@531-539",
+      "type": "general operator"
+    },
+    "worker_cupy.py::run_simulation": {
+      "slice_id": "worker_cupy.py::run_simulation@541-863",
+      "type": "general operator"
+    },
+    "worker_cupy.py::step": {
+      "slice_id": "worker_cupy.py::step@500-525",
+      "type": "general operator"
+    },
+    "worker_cupy.py::update_dynamic_filters": {
+      "slice_id": "worker_cupy.py::update_dynamic_filters@388-416",
+      "type": "general operator"
+    },
+    "worker_cupy.py::update_field_of_affect": {
+      "slice_id": "worker_cupy.py::update_field_of_affect@418-431",
+      "type": "general operator"
+    }
+  },
+  "patch_safety": {
+    "worker_cupy.py::ETDRK4Solver@123-525": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "ETDRK4Solver"
+    },
+    "worker_cupy.py::N_op@433-498": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "N_op"
+    },
+    "worker_cupy.py::__init__@124-257": {
+      "file_path": "worker_cupy.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "__init__"
+    },
+    "worker_cupy.py::_as_bool@39-44": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "_as_bool"
+    },
+    "worker_cupy.py::_compute_global_mu_sigma@324-367": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "_compute_global_mu_sigma"
+    },
+    "worker_cupy.py::_init_distributed_backend@259-322": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "_init_distributed_backend"
+    },
+    "worker_cupy.py::_update_derivative_filter@380-386": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "_update_derivative_filter"
+    },
+    "worker_cupy.py::calculate_cov_laplacian_fused@47-61": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "calculate_cov_laplacian_fused"
+    },
+    "worker_cupy.py::calculate_nonlinear_rhs@64-67": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "calculate_nonlinear_rhs"
+    },
+    "worker_cupy.py::combine_kt_etdrk4@116-117": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "combine_kt_etdrk4"
+    },
+    "worker_cupy.py::compute_kt_stage_base@108-109": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "compute_kt_stage_base"
+    },
+    "worker_cupy.py::compute_kt_stage_c@112-113": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "compute_kt_stage_c"
+    },
+    "worker_cupy.py::extract_params@931-943": {
+      "file_path": "worker_cupy.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "extract_params"
+    },
+    "worker_cupy.py::fft_single@369-371": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "fft_single"
+    },
+    "worker_cupy.py::fused_compute_rho@70-73": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "fused_compute_rho"
+    },
+    "worker_cupy.py::fused_process_omega@76-87": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "fused_process_omega"
+    },
+    "worker_cupy.py::fused_scale_derivative@90-105": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "fused_scale_derivative"
+    },
+    "worker_cupy.py::ifft_batch@377-378": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "ifft_batch"
+    },
+    "worker_cupy.py::ifft_single@373-375": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "ifft_single"
+    },
+    "worker_cupy.py::initialize_psi@531-539": {
+      "file_path": "worker_cupy.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "initialize_psi"
+    },
+    "worker_cupy.py::run_simulation@541-863": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "run_simulation"
+    },
+    "worker_cupy.py::step@500-525": {
+      "file_path": "worker_cupy.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "step"
+    },
+    "worker_cupy.py::update_dynamic_filters@388-416": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "update_dynamic_filters"
+    },
+    "worker_cupy.py::update_field_of_affect@418-431": {
+      "file_path": "worker_cupy.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "update_field_of_affect"
+    }
+  },
+  "research_target": "Detect prime-log spectral locking in nonlinear PDE system",
+  "scientific_contracts": [
+    "self.params = params  # Retain params to pass to gravity module",
+    "if not self.distributed_enabled or self._dist_world_size <= 1:",
+    "if self._entropy_link == 0.0 or not self._rho_has_state:",
+    "if not np.isfinite(rho_sum_val) or rho_sum_val <= 0.0:",
+    "if entropy_max <= 0.0:",
+    "if step % 10 == 0 or step == T_steps - 1:",
+    "if step % 50 == 0:",
+    "if (step > 0 and step % 100 == 0) or step == T_steps - 1:",
+    "\"status\": \"FAIL\",",
+    "if energy_history.size == 0:",
+    "elif energy_history.size == 1:"
+  ],
+  "simulation_execution_model": [
+    "initialize solver",
+    "generate initial field",
+    "run ETDRK4 timesteps",
+    "write HDF5 artifact"
+  ],
+  "simulation_telemetry": {
+    "c_invariant": "collapse detection",
+    "energy": "global energy stability"
+  },
+  "solver_modification_rules": [
+    "Agents MUST NOT rewrite ETDRK4Solver class",
+    "Agents MUST NOT modify FFT planning logic",
+    "Agents MUST NOT modify geometry mapping in unified_omega"
+  ],
+  "state_mutation_map": {
+    "worker_cupy.py": {
+      "A_dot_final": [
+        "run_simulation()"
+      ],
+      "A_final": [
+        "run_simulation()"
+      ],
+      "M": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "N_a": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "N_b": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "N_c": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "N_k": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "N_n": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "Q_acc": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "R2": [
+        "initialize_psi()"
+      ],
+      "a_k": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "acceleration_k": [
+        "ETDRK4Solver()",
+        "update_field_of_affect()"
+      ],
+      "alpha_eff": [
+        "ETDRK4Solver()",
+        "_update_derivative_filter()",
+        "update_dynamic_filters()"
+      ],
+      "b_k": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "backend_pref": [
+        "ETDRK4Solver()",
+        "_init_distributed_backend()"
+      ],
+      "c_invariant": [
+        "run_simulation()"
+      ],
+      "c_k": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "center": [
+        "fused_process_omega()"
+      ],
+      "collapse_threshold": [
+        "run_simulation()"
+      ],
+      "cov_term": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "dV": [
+        "run_simulation()"
+      ],
+      "d_high": [
+        "fused_scale_derivative()"
+      ],
+      "d_low": [
+        "fused_scale_derivative()"
+      ],
+      "d_omega_d_rho": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "distributed_requested": [
+        "ETDRK4Solver()",
+        "_init_distributed_backend()"
+      ],
+      "dst_idx": [
+        "run_simulation()"
+      ],
+      "dt64": [
+        "ETDRK4Solver()",
+        "update_field_of_affect()"
+      ],
+      "dt_values": [
+        "run_simulation()"
+      ],
+      "energy": [
+        "run_simulation()"
+      ],
+      "energy_history": [
+        "run_simulation()"
+      ],
+      "energy_sparkline": [
+        "run_simulation()"
+      ],
+      "entropy": [
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "entropy_max": [
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "entropy_norm": [
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "entropy_val": [
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "exp_w": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "ext_grp": [
+        "run_simulation()"
+      ],
+      "extended_telemetry": [
+        "run_simulation()"
+      ],
+      "f": [
+        "run_simulation()"
+      ],
+      "f1_acc": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "f2_acc": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "f3_acc": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "fail_open_reason": [
+        "run_simulation()"
+      ],
+      "final_geometry_params": [
+        "run_simulation()"
+      ],
+      "final_geometry_params['distributed_enabled']": [
+        "run_simulation()"
+      ],
+      "final_geometry_params['global_mu']": [
+        "run_simulation()"
+      ],
+      "final_geometry_params['global_sigma']": [
+        "run_simulation()"
+      ],
+      "final_geometry_params['global_stats_enabled']": [
+        "run_simulation()"
+      ],
+      "final_geometry_params['use_global_stats']": [
+        "run_simulation()"
+      ],
+      "final_step": [
+        "run_simulation()"
+      ],
+      "force_nan_step": [
+        "run_simulation()"
+      ],
+      "force_nan_step_raw": [
+        "run_simulation()"
+      ],
+      "g_om_x": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "g_om_y": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "g_om_z": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "geometry_params": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "geometry_params['global_mu']": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "geometry_params['global_sigma']": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "global_arr": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "global_count": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "global_mu": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "global_sigma": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "global_sq_sum": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "global_sum": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "grad_omega_dot_grad_psi": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "grad_x": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "grad_y": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "grad_z": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "grid_values": [
+        "run_simulation()"
+      ],
+      "gx": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "gy": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "gz": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "half": [
+        "fused_process_omega()"
+      ],
+      "has_all_reduce": [
+        "ETDRK4Solver()",
+        "_init_distributed_backend()"
+      ],
+      "has_init": [
+        "ETDRK4Solver()",
+        "_init_distributed_backend()"
+      ],
+      "has_rank": [
+        "ETDRK4Solver()",
+        "_init_distributed_backend()"
+      ],
+      "has_world": [
+        "ETDRK4Solver()",
+        "_init_distributed_backend()"
+      ],
+      "hash_values": [
+        "run_simulation()"
+      ],
+      "hist_grp": [
+        "run_simulation()"
+      ],
+      "history": [
+        "run_simulation()"
+      ],
+      "im": [
+        "fused_compute_rho()"
+      ],
+      "k": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "k_mag": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "k_max": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "lap_cov": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "lap_flat": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "local_arr": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "local_count": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "local_sq_sum": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "local_sum": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "log_hi": [
+        "fused_process_omega()",
+        "fused_scale_derivative()"
+      ],
+      "log_lo": [
+        "fused_process_omega()",
+        "fused_scale_derivative()"
+      ],
+      "log_omega": [
+        "fused_process_omega()",
+        "fused_scale_derivative()"
+      ],
+      "max_amp": [
+        "run_simulation()"
+      ],
+      "mean_phase": [
+        "run_simulation()"
+      ],
+      "mean_psi": [
+        "run_simulation()"
+      ],
+      "noise": [
+        "initialize_psi()"
+      ],
+      "nonlin": [
+        "calculate_nonlinear_rhs()"
+      ],
+      "omega": [
+        "fused_process_omega()"
+      ],
+      "omega_safe": [
+        "fused_process_omega()"
+      ],
+      "omega_sq_final": [
+        "run_simulation()"
+      ],
+      "omega_sq_soft": [
+        "fused_process_omega()"
+      ],
+      "payload": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "psi": [
+        "ETDRK4Solver()",
+        "N_op()",
+        "initialize_psi()",
+        "run_simulation()"
+      ],
+      "psi_conj": [
+        "calculate_cov_laplacian_fused()"
+      ],
+      "psi_final": [
+        "run_simulation()"
+      ],
+      "psi_k": [
+        "run_simulation()"
+      ],
+      "psi_k[0, 0, 0]": [
+        "run_simulation()"
+      ],
+      "psi_next_k": [
+        "ETDRK4Solver()",
+        "step()"
+      ],
+      "psi_params_clean[k]": [
+        "extract_params()"
+      ],
+      "psi_real": [
+        "run_simulation()"
+      ],
+      "psi_real_step": [
+        "run_simulation()"
+      ],
+      "psi_snapshot": [
+        "run_simulation()"
+      ],
+      "r": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "re": [
+        "fused_compute_rho()"
+      ],
+      "reduced": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "rho": [
+        "run_simulation()",
+        "derived from: nonlin = a * psi * rho + s * psi * (rho**2) + f * psi * (rho**3)",
+        "derived from: rho_real = cp.maximum(cp.abs(psi_real_step)**2, cp.float64(1e-12))",
+        "derived from: rho = cp.maximum(cp.abs(psi_real)**2, cp.float64(1e-12))",
+        "derived from: rho_final = cp.abs(psi_final)**2"
+      ],
+      "rho_final": [
+        "run_simulation()"
+      ],
+      "rho_k": [
+        "run_simulation()"
+      ],
+      "rho_k_safe": [
+        "ETDRK4Solver()",
+        "update_field_of_affect()"
+      ],
+      "rho_prob": [
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "rho_real": [
+        "run_simulation()"
+      ],
+      "rho_sum": [
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "rho_sum_val": [
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "self.A_dot_k": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "update_field_of_affect()"
+      ],
+      "self.A_k": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "update_field_of_affect()"
+      ],
+      "self.A_real": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.A_real[:]": [
+        "ETDRK4Solver()",
+        "update_field_of_affect()"
+      ],
+      "self.D_diff": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.D_spatial": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.E": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.E2": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.L": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.L_k": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.N": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.N_real_buf": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.N_real_buf[:]": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "self.Q": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._cupyx_dist": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "_init_distributed_backend()"
+      ],
+      "self._dist_backend": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "_init_distributed_backend()"
+      ],
+      "self._dist_rank": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "_init_distributed_backend()"
+      ],
+      "self._dist_world_size": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "_init_distributed_backend()"
+      ],
+      "self._entropy_alpha_max": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._entropy_alpha_min": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._entropy_eps": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._entropy_link": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._filter_exp_base": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._filter_update_tol": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._geometry_params": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._geometry_params['distributed_enabled']": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._geometry_params['global_stats_enabled']": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._geometry_params['use_global_stats']": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._global_stats_eps": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self._last_alpha_eff": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "update_dynamic_filters()"
+      ],
+      "self._mpi_comm": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "_init_distributed_backend()"
+      ],
+      "self._mpi_module": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "_init_distributed_backend()"
+      ],
+      "self._rho_has_state": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "N_op()"
+      ],
+      "self.a": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.batch_k": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.batch_plan": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.batch_real": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.batch_real[:]": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "self.c_affect": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.c_sq_k_sq": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.dealias_mask": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.derivative_filter": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.distributed_enabled": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "_init_distributed_backend()"
+      ],
+      "self.dt": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.eta": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.f": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.f1": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.f2": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.f3": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.ikx": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.ikx_filtered": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.iky": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.iky_filtered": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.ikz": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.ikz_filtered": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.k_sq": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.last_N_a": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "step()"
+      ],
+      "self.last_N_b": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "step()"
+      ],
+      "self.last_N_c": [
+        "ETDRK4Solver()",
+        "__init__()",
+        "step()"
+      ],
+      "self.minus_k_sq": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.minus_k_sq_filtered": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.omega": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.omega_sq": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.omega_sq_max": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.omega_sq_min": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.params": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.rho": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.rho[:]": [
+        "ETDRK4Solver()",
+        "N_op()"
+      ],
+      "self.rho_floor": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.rho_vac": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.s": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "self.single_plan": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "sentinel_code": [
+        "run_simulation()"
+      ],
+      "shape": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "soft_decay": [
+        "fused_scale_derivative()"
+      ],
+      "solver": [
+        "run_simulation()"
+      ],
+      "span": [
+        "fused_scale_derivative()",
+        "ETDRK4Solver()",
+        "update_dynamic_filters()"
+      ],
+      "src_idx": [
+        "run_simulation()"
+      ],
+      "start_time": [
+        "run_simulation()"
+      ],
+      "step_values": [
+        "run_simulation()"
+      ],
+      "temp_path": [
+        "run_simulation()"
+      ],
+      "theta": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "time_values": [
+        "run_simulation()"
+      ],
+      "tiny": [
+        "fused_process_omega()",
+        "fused_scale_derivative()"
+      ],
+      "total_time": [
+        "run_simulation()"
+      ],
+      "variance": [
+        "ETDRK4Solver()",
+        "_compute_global_mu_sigma()"
+      ],
+      "w": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "w_exp": [
+        "ETDRK4Solver()",
+        "__init__()"
+      ],
+      "x": [
+        "initialize_psi()"
+      ],
+      "x_k_safe": [
+        "ETDRK4Solver()",
+        "ifft_single()"
+      ],
+      "x_safe": [
+        "ETDRK4Solver()",
+        "fft_single()"
+      ],
+      "xi": [
+        "fused_scale_derivative()"
+      ],
+      "z": [
+        "fused_process_omega()",
+        "ETDRK4Solver()",
+        "__init__()"
+      ]
+    }
+  },
+  "system_architecture_graph": {
+    "worker_cupy.py": [
+      "ETDRK4Solver",
+      "ETDRK4Solver.Allreduce()",
+      "ETDRK4Solver.Get_rank()",
+      "ETDRK4Solver.Get_size()",
+      "ETDRK4Solver.N_op()",
+      "ETDRK4Solver.RuntimeError()",
+      "ETDRK4Solver._as_bool()",
+      "ETDRK4Solver._compute_global_mu_sigma()",
+      "ETDRK4Solver._init_distributed_backend()",
+      "N_op()",
+      "__init__()",
+      "_as_bool()",
+      "_compute_global_mu_sigma()",
+      "_init_distributed_backend()",
+      "_update_derivative_filter()",
+      "calculate_cov_laplacian_fused()",
+      "calculate_nonlinear_rhs()",
+      "combine_kt_etdrk4()",
+      "compute_kt_stage_base()",
+      "compute_kt_stage_c()",
+      "extract_params()",
+      "fft_single()",
+      "fused_compute_rho()",
+      "fused_process_omega()",
+      "fused_scale_derivative()",
+      "ifft_batch()",
+      "ifft_single()",
+      "initialize_psi()",
+      "run_simulation()"
+    ]
+  },
+  "system_purpose": "This system simulates nonlinear complex field dynamics with geometry feedback to test the hypothesis that prime-log spectral locking emerges in a conformal scalar field system.",
+  "validation_pipeline": [],
+  "verification": {
+    "bundle_hash": "269fdc07136d",
+    "estimated_tokens": 30471,
+    "files_with_syntax_issues": 0,
+    "syntax_errors": []
+  }
+}

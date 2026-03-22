@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "session_name": "test_4_74429038",
+  "hunt_name": "test_4",
+  "run_id": "74429038",
+  "session_dir": "G:\\quantule_mapper\\Run_combined_data\\test_4_74429038",
+  "db_file": "G:\\quantule_mapper\\Run_combined_data\\test_4_74429038\\simulation_ledger.db",
+  "created_at": "2026-03-21T18:16:14.231169+00:00",
+  "generations": []
+}

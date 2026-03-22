@@ -63,8 +63,8 @@ def calculate_cov_laplacian_fused(psi, dx, dy, dz, lap_flat, omega, omega_sq, d_
 @cp.fuse()
 def calculate_nonlinear_rhs(psi, rho, lap_cov, lap_flat, D_diff, a, s, f):
     nonlin = a * psi * rho + s * psi * (rho**2) + f * psi * (rho**3)
-    # Exact PDE split: geometry perturbation isolates the difference between flat and covariant diffusion
-    return D_diff * (lap_cov - lap_flat) + nonlin
+    # [ALETHEIA V4.4] Direct Covariant Computation (No Subtractive Approximation)
+    return D_diff * lap_cov + nonlin
 
 @cp.fuse()
 def fused_compute_rho(psi, epsilon):
@@ -125,8 +125,8 @@ class ETDRK4Solver:
         self.N = N_grid
         self.L = L_domain
         self.dt = dt
-        self.D_spatial = 3.0  # 3D Space Geometry Correction
-        self.params = params  # Retain params to pass to gravity module
+        self.D_spatial = 3.0
+        self.params = params
         self._geometry_params = dict(params)
         self._global_stats_eps = float(params.get("global_stats_epsilon", 1e-16))
         self._dist_backend = "none"
@@ -142,7 +142,6 @@ class ETDRK4Solver:
             self._geometry_params["use_global_stats"] = True
             self._geometry_params["distributed_enabled"] = True
 
-        # Extract PDE Physics parameters
         self.D_diff = params.get('param_D', 1.0)
         self.eta = params.get('param_eta', 0.1)
         self.rho_vac = params.get('param_rho_vac', 0.0)
@@ -150,66 +149,46 @@ class ETDRK4Solver:
         self.s = params.get('param_s', 0.0)
         self.f = params.get('param_f', 0.0)
 
-        # ---------------------------------------------------------
-        # Precompute Spectral Space & Operators
-        # ---------------------------------------------------------
         k = cp.fft.fftfreq(N_grid, d=L_domain / N_grid).astype(cp.float64) * (2.0 * np.float64(np.pi))
         self.kx, self.ky, self.kz = cp.meshgrid(k, k, k, indexing='ij')
         self.k_sq = self.kx**2 + self.ky**2 + self.kz**2
 
-        # Pre-calculated derivative factors for in-place batch generation
         self.ikx = 1j * self.kx
         self.iky = 1j * self.ky
         self.ikz = 1j * self.kz
         self.minus_k_sq = -self.k_sq
 
-        # Causal Field of Affect wave operator in spectral space.
         self.c_affect = cp.float64(params.get('param_c_affect', 1.0))
         self.c_sq_k_sq = (self.c_affect ** 2) * self.k_sq
 
-        # Mild derivative-stage high-k damping to suppress Gibbs ringing in covariant gradients
-        k_mag = cp.sqrt(self.k_sq)
-        k_max = cp.max(k_mag) + cp.float64(1e-12)
-        self._filter_exp_base = ((k_mag / k_max) ** 4).astype(cp.float64)
-        self._entropy_link = float(params.get('param_spectral_entropy_link', 1.0))
-        self._entropy_alpha_min = float(params.get('param_entropy_alpha_min', 0.002))
-        self._entropy_alpha_max = float(params.get('param_entropy_alpha_max', 0.15))
-        if self._entropy_alpha_max < self._entropy_alpha_min:
-            self._entropy_alpha_max = self._entropy_alpha_min
-        self._entropy_eps = float(params.get('param_entropy_eps', 1e-40))
-        self._filter_update_tol = float(params.get('param_filter_update_tol', 1e-4))
-        self._last_alpha_eff = None
-        self.derivative_filter = cp.empty_like(self._filter_exp_base, dtype=cp.float64)
-        self.ikx_filtered = cp.empty_like(self.ikx, dtype=cp.complex128)
-        self.iky_filtered = cp.empty_like(self.iky, dtype=cp.complex128)
-        self.ikz_filtered = cp.empty_like(self.ikz, dtype=cp.complex128)
-        self.minus_k_sq_filtered = cp.empty_like(self.minus_k_sq, dtype=cp.float64)
-        self._update_derivative_filter(self._entropy_alpha_min)
+        # [ALETHEIA V4.4] Directive 6: Remove Artificial Damping
+        self.derivative_filter = cp.ones_like(self.k_sq, dtype=cp.float64)
+        self.ikx_filtered = self.ikx.copy()
+        self.iky_filtered = self.iky.copy()
+        self.ikz_filtered = self.ikz.copy()
+        self.minus_k_sq_filtered = self.minus_k_sq.copy()
+        self._rho_has_state = False
+        self._entropy_link = 0.0 # Disable dynamic entropy filter
 
-        # Linear Operator: Incorporates the flat Laplacian for exponential stiff integration
-        self.L_k = -self.D_diff * self.k_sq - self.eta + 1j * self.rho_vac
-        
-        # True Kassam-Trefethen ETDRK4 Coefficient integration per-mode (VRAM-safe)
-        M = 32
+        # [ALETHEIA V4.4] Directive 7: Pure Geometric Linear Operator
+        self.L_k = cp.full_like(self.k_sq, -self.eta + 1j * self.rho_vac, dtype=cp.complex128)
+
+        # [ALETHEIA V4.4] Directive 4: Adaptive ETDRK4 Contour (M >= 64)
+        M = 64
         theta = cp.exp(1j * cp.pi * (cp.arange(1, M + 1, dtype=cp.float64) - 0.5) / M).astype(cp.complex128)
         r = cp.float64(1.0)
 
         w = (self.L_k * dt).astype(cp.complex128, copy=False)
 
-        # Preallocate accumulators to avoid 4D broadcast allocation (M x N x N x N)
         Q_acc = cp.zeros_like(w, dtype=cp.complex128)
         f1_acc = cp.zeros_like(w, dtype=cp.complex128)
         f2_acc = cp.zeros_like(w, dtype=cp.complex128)
         f3_acc = cp.zeros_like(w, dtype=cp.complex128)
 
-        # Correct Kassam-Trefethen Contour Integration (FP64 precision loop)
         for i in range(M):
             z = r * theta[i]
             w_exp = w + z
-
-            # ALL components MUST use w_exp, because the Cauchy contour is centered at w!
             Q_acc += (cp.exp(w_exp / 2.0) - 1.0) / w_exp
-
             exp_w = cp.exp(w_exp)
             f1_acc += (-4.0 - w_exp + exp_w * (4.0 - 3.0 * w_exp + w_exp**2)) / (w_exp**3)
             f2_acc += (2.0 + w_exp + exp_w * (w_exp - 2.0)) / (w_exp**3)
@@ -219,40 +198,30 @@ class ETDRK4Solver:
         self.f1 = dt * cp.real(f1_acc / M)
         self.f2 = dt * cp.real(f2_acc / M)
         self.f3 = dt * cp.real(f3_acc / M)
-        
+
         self.E = cp.exp(w)
         self.E2 = cp.exp(w / 2.0)
 
-        # Aggressive 1/2 Dealiasing Mask for Rational Geometry Coupling (Ω^-2)
         self.dealias_mask = (cp.sqrt(self.k_sq) <= (0.5 * cp.max(cp.sqrt(self.k_sq)))).astype(cp.float64)
 
-        # ---------------------------------------------------------
-        # Buffer Pre-allocation (Batched Transforms)
-        # ---------------------------------------------------------
         shape = (N_grid, N_grid, N_grid)
         self.N_real_buf = cp.empty(shape, dtype=cp.complex128)
-        
-        # We batch Psi and its 4 derivatives into one contiguous memory block
         self.batch_k = cp.empty((5, N_grid, N_grid, N_grid), dtype=cp.complex128)
         self.batch_real = cp.empty((5, N_grid, N_grid, N_grid), dtype=cp.complex128)
-        
-        # Geometry Pre-allocations: FP64 for conformal factor and derivative-scale sensitivity
         self.rho = cp.empty(shape, dtype=cp.float64)
         self.omega = cp.empty(shape, dtype=cp.float64)
         self.omega_sq = cp.empty(shape, dtype=cp.float64)
         self.A_real = cp.zeros(shape, dtype=cp.float64)
         self.A_k = cp.zeros(shape, dtype=cp.complex128)
         self.A_dot_k = cp.zeros(shape, dtype=cp.complex128)
-        self.rho_floor = cp.float64(1e-12)
+        self.rho_floor = cp.float64(1e-7)
         self.omega_sq_min = cp.float64(1e-9)
         self.omega_sq_max = cp.float64(1e6)
         self._rho_has_state = False
-        # Stage reference slots for zero-copy ETDRK4 telemetry capture
         self.last_N_a = None
         self.last_N_b = None
         self.last_N_c = None
 
-        # Reusable FFT Plans
         self.single_plan = get_fft_plan(self.N_real_buf, axes=(0,1,2))
         self.batch_plan = get_fft_plan(self.batch_k, axes=(1,2,3))
 
@@ -457,11 +426,11 @@ class ETDRK4Solver:
 
         geometry_params = self.params
         if self.distributed_enabled:
-            global_mu, global_sigma = self._compute_global_mu_sigma(self.rho)
+            # [ALETHEIA V4.4] Use lagged stats computed once per timestep to prevent all_reduce bottlenecks
             geometry_params = self._geometry_params
-            geometry_params["global_mu"] = global_mu
-            geometry_params["global_sigma"] = global_sigma
-        
+            geometry_params["global_mu"] = getattr(self, "_lagged_global_mu", 1.0)
+            geometry_params["global_sigma"] = getattr(self, "_lagged_global_sigma", 0.0)
+
         omega_sq_tmp, d_omega_d_rho_tmp = derive_stable_conformal_factor_with_gradient(
             self.A_real, geometry_params
         )
@@ -574,14 +543,19 @@ def run_simulation(
     
     start_time = time.time()
     
+
     for step in range(T_steps):
         final_step = step
         # 1. Causal field update (must run once per dt step)
         psi_real_step = solver.ifft_single(psi_k)
-        rho_real = cp.maximum(cp.abs(psi_real_step)**2, cp.float64(1e-12))
+        rho_real = cp.maximum(cp.abs(psi_real_step)**2, cp.float64(1e-7))
         rho_k = solver.fft_single(rho_real)
         rho_k *= solver.dealias_mask
         solver.update_field_of_affect(rho_k, dt)
+
+        # --- [ALETHEIA V4.4] Update Lagged Global Stats ONCE per timestep ---
+        if getattr(solver, 'distributed_enabled', False):
+            solver._lagged_global_mu, solver._lagged_global_sigma = solver._compute_global_mu_sigma(solver.rho)
 
         # 2. Core Evolution (in Spectral Space)
         psi_k = solver.step(psi_k)
@@ -590,7 +564,7 @@ def run_simulation(
         if force_nan_step is not None and step >= force_nan_step:
             psi_k[0, 0, 0] = cp.complex128(cp.nan + 0j)
 
-        # 1.5 Dynamic filter update on telemetry cadence (outside ETDRK4 hot loop)
+        # 1.5 Dynamic filter update on telemetry cadence
         if step % 10 == 0 or step == T_steps - 1:
             solver.update_dynamic_filters()
         
@@ -599,7 +573,7 @@ def run_simulation(
             mean_psi = psi_k[0, 0, 0] / (N_grid**3)
             mean_phase = cp.angle(mean_psi)
             psi_k *= cp.exp(-1j * mean_phase)
-            
+        
         # 4. Lightweight Telemetry & Pure Math Termination Guards
         if step % 10 == 0 or step == T_steps - 1:
             psi_real = solver.ifft_single(psi_k)
@@ -619,23 +593,33 @@ def run_simulation(
                 sentinel_code = cp.nan
                 break
 
-            rho = cp.maximum(cp.abs(psi_real)**2, cp.float64(1e-12))
+            rho = cp.maximum(cp.abs(psi_real)**2, cp.float64(1e-7))
+
+            # --- Invariant Monitoring: Amortized to step % 50, No asnumpy! ---
+            if step > 0 and step % 50 == 0:
+                mean_rho = float(cp.mean(rho))
+                mean_phase = float(cp.mean(cp.angle(psi_real))) # [ALETHEIA V4.4] Phase Extraction
+                if mean_rho < 1e-5:
+                    logging.error(f"Silent Physics Drift: Rho Collapse detected at step {step}.")
+                    fail_open_reason = "physics_drift"
+                    sentinel_code = cp.nan
+                    break
+                
+                mean_omega = float(cp.mean(solver.omega_sq))
+                range_omega = float(cp.max(solver.omega_sq) - cp.min(solver.omega_sq))
+                if not (0.1 < mean_omega < 1e6) or range_omega < 1e-8:
+                    logging.error(f"Geometry Sanity Check Failed: omega_sq out of expected range at step {step}.")
+                    fail_open_reason = "geometry_sanity"
+                    sentinel_code = cp.nan
+                    break
+
             energy = float(cp.sum(rho, dtype=cp.float64)) * dV
             c_invariant = float(cp.sum(rho * rho, dtype=cp.float64)) * dV
             history.append({
                 'step': step,
                 'energy': energy,
                 'C_invariant': c_invariant,
-            })
-
-        # Operational Extended Telemetry (Strictly physical parameters)
-        if (step > 0 and step % 100 == 0) or step == T_steps - 1:
-            extended_telemetry.append({
-                'step': step,
-                'sim_time': float(step * dt),
-                'dt': dt,
-                'grid_shape': N_grid,
-                'params_hash': config_hash
+                'mean_phase': mean_phase if 'mean_phase' in locals() else 0.0 # Telemetry upgrade
             })
 
     total_time = time.time() - start_time
@@ -843,6 +827,7 @@ def run_simulation(
     finally:
         f.close()
 
+
     os.replace(temp_path, output_path)
 
     # ASTE D.6: Force NFS metadata sync and explicitly release VRAM for daemon safety
@@ -882,12 +867,8 @@ if __name__ == '__main__':
     manifest_config_hash = None
     manifest_generation = None
 
-    # --- DMZ Setup ---
-    # Use current working directory or a configured data_dir
-    data_dir = os.getcwd()
-    dmz_dir = os.path.join(data_dir, "pending_validation")
-    os.makedirs(dmz_dir, exist_ok=True)
-    output_path = None
+
+    output_path = args.output
 
     # 1. Distributed Manifest Parsing
     if args.manifest:
@@ -899,7 +880,8 @@ if __name__ == '__main__':
         config_hash = manifest_data.get("config_hash")
         if not config_hash:
             parser.error("Manifest is missing config_hash")
-        output_path = os.path.join(dmz_dir, f"rho_history_{config_hash}.h5")
+        if not output_path:
+            output_path = f"rho_history_{config_hash}.h5"
             
     # 2. Legacy Raw Params Parsing
     elif args.params:
@@ -908,7 +890,12 @@ if __name__ == '__main__':
         config_hash = params.get("config_hash")
         if not config_hash:
             parser.error("Params missing config_hash")
-        output_path = os.path.join(dmz_dir, f"rho_history_{config_hash}.h5")
+        if not output_path:
+            output_path = f"rho_history_{config_hash}.h5"
+    
+    # Ensure output directory exists
+    if output_path:
+        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
 
     # Extract simulation geometry & time parameters from manifest/config payload.
     # Aggressive key extraction to prevent casing drift

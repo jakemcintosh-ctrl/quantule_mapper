@@ -299,6 +299,10 @@ class ControlStartRequest(BaseModel):
     backlog_source: str | None = None
     worker_count: int | None = None
     workerCount: int | None = None
+    param_D: float = 1.0
+    param_eta: float = 0.1
+    param_a: float = 0.0
+    param_rho_vac: float = 0.0
 
 
 class ControlStageRequest(BaseModel):
@@ -328,6 +332,10 @@ class ControlStageRequest(BaseModel):
     max_queue_depth: int | None = None
     mode: str | None = None          # "evolution" (default) | "backlog"
     backlog_source: str | None = None  # path to backlog queue file; defaults to backlog_queue.json
+    param_D: float = 1.0
+    param_eta: float = 0.1
+    param_a: float = 0.0
+    param_rho_vac: float = 0.0
 
 
 class DebugTestRunRequest(BaseModel):
@@ -724,33 +732,11 @@ def _validate_control_payload(payload: dict) -> tuple[bool, str | None]:
 
 
 def _build_control_payload_from_request(req: ControlStageRequest) -> dict:
-    return {
-        "hunt_name": req.hunt_name,
-        "generations": req.generations,
-        "batch_size": req.batch_size,
-        "origin": req.origin,
-        "population_size": req.population_size,
-        "seeds_per_candidate": req.seeds_per_candidate,
-        "n_grid": req.n_grid,
-        "t_steps": req.t_steps,
-        "dt": req.dt,
-        "l_domain": req.l_domain,
-        "collapse_threshold": req.collapse_threshold,
-        "mutation_rate": req.mutation_rate,
-        "crossover_rate": req.crossover_rate,
-        "survival_fraction": req.survival_fraction,
-        "predator_sweep_frequency": req.predator_sweep_frequency,
-        "min_queue_depth": req.min_queue_depth,
-        "poll_interval": req.poll_interval,
-        "bleed_workers": req.bleed_workers,
-        "artifact_gc_min_age_seconds": req.artifact_gc_min_age_seconds,
-        "job_lease_timeout_seconds": req.job_lease_timeout_seconds,
-        "result_lease_timeout_seconds": req.result_lease_timeout_seconds,
-        "worker_heartbeat_ttl_seconds": req.worker_heartbeat_ttl_seconds,
-        "max_queue_depth": req.max_queue_depth,
-        "mode": req.mode,
-        "backlog_source": req.backlog_source,
-    }
+    # Dump all fields directly from the request
+    payload = req.dict(exclude_none=True)
+    # Inject the required orchestrator system path
+    payload["system"] = {"archive_dir": str(RUNS_ROOT_DIR)}
+    return payload
 
 
 def _resolve_control_payload(req: ControlStageRequest) -> tuple[dict | None, str | None]:
@@ -1217,6 +1203,11 @@ async def control_stage(req: ControlStageRequest):
                 staged_payload[key] = float(value)
             else:
                 staged_payload[key] = int(value)
+        # --- [ALETHEIA V4.4] Propagate Physics & System Dials ---
+        for key in ["param_D", "param_eta", "param_a", "param_rho_vac", "system"]:
+            if key in source_payload:
+                staged_payload[key] = source_payload[key]
+        # --------------------------------------------------------
         if not staged_payload["hunt_name"]:
             return {"status": "error", "message": "hunt_name is required for session workspace naming"}
 
@@ -1392,8 +1383,14 @@ async def control_start(req: ControlStartRequest):
             evolution_payload["survival_fraction"] = float(staged_payload["survival_fraction"])
         if staged_payload.get("predator_sweep_frequency") is not None:
             evolution_payload["predator_sweep_frequency"] = int(staged_payload["predator_sweep_frequency"])
+
         if evolution_payload:
             params["evolution"] = evolution_payload
+        # --- [ALETHEIA V4.4] Propagate Physics & System Dials to Engine ---
+        for key in ["param_D", "param_eta", "param_a", "param_rho_vac", "system"]:
+            if key in staged_payload:
+                params[key] = staged_payload[key]
+        # ------------------------------------------------------------------
 
         manifest = None
         queued_count = 0
@@ -1476,6 +1473,8 @@ async def control_start(req: ControlStartRequest):
         except Exception as e:
             logging.warning(f"Ghost purge failed: {e}")
 
+        RUNTIME_LOGS_DIR.mkdir(parents=True, exist_ok=True)
+
         # 2. Launch orchestrator process
         if state["orchestrator_process"] is None or getattr(state["orchestrator_process"], "returncode", None) is not None:
             orchestrator_env = os.environ.copy()
@@ -1487,17 +1486,17 @@ async def control_start(req: ControlStartRequest):
                 "-m", "orchestrator.orchestrator_service", 
                 "--config", str(staged_path)
             ]
-            state["orchestrator_process"] = await asyncio.create_subprocess_exec(
-                *orchestrator_cmd,
+            orch_log = open(RUNTIME_LOGS_DIR / "orchestrator.log", "a", encoding="utf-8")
+            state["orchestrator_process"] = subprocess.Popen(
+                orchestrator_cmd,
                 env=orchestrator_env,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE
+                stdout=orch_log,
+                stderr=subprocess.STDOUT,
+                cwd=str(Path(__file__).parent.resolve()),
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == 'nt' else 0
             )
-            t_o1 = asyncio.create_task(_stream_subprocess_output(state["orchestrator_process"].stdout, "orchestrator", "INFO"))
-            t_o2 = asyncio.create_task(_stream_subprocess_output(state["orchestrator_process"].stderr, "orchestrator", "ERROR"))
-            state["stream_tasks"].extend([t_o1, t_o2])
 
-        # 3. Launch worker daemons with terminal pipes
+        # 3. Launch worker daemons
         worker_count = req.worker_count or req.workerCount or 1
 
         for proc in state["worker_processes"]:
@@ -1518,21 +1517,21 @@ async def control_start(req: ControlStartRequest):
             env["PYTHONPATH"] = str(Path(__file__).parent.resolve())
             
             worker_cmd = [sys.executable, "-u", "worker_daemon.py"]
-            proc = await asyncio.create_subprocess_exec(
-                *worker_cmd,
+            w_log = open(RUNTIME_LOGS_DIR / f"worker_gpu{i}.log", "a", encoding="utf-8")
+            proc = subprocess.Popen(
+                worker_cmd,
                 env=env,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE
+                stdout=w_log,
+                stderr=subprocess.STDOUT,
+                cwd=str(Path(__file__).parent.resolve()),
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == 'nt' else 0
             )
             state["worker_processes"].append(proc)
-            t_w1 = asyncio.create_task(_stream_subprocess_output(proc.stdout, worker_id, "INFO"))
-            t_w2 = asyncio.create_task(_stream_subprocess_output(proc.stderr, worker_id, "ERROR"))
-            state["stream_tasks"].extend([t_w1, t_w2])
 
         # Track PIDs locally to manage state crashes
         _save_pids()
 
-        _emit_terminal_debug("backend", f"Cluster Online: {worker_count} GPU Workers Booted.", "INFO")
+        _emit_terminal_debug("backend", f"Cluster Online: {worker_count} GPU Workers Booted via Popen.", "INFO")
         # --- End Auto-Booter ---
         if params["mode"] == "backlog":
             return {
@@ -1575,6 +1574,8 @@ async def control_stop():
     """
     Request graceful orchestrator stop and clear active pointer.
     """
+    from orchestrator.storage.artifact_gc import purge_old_artifacts
+    
     # Cancel dangling stream tasks
     for task in state.get("stream_tasks", []):
         task.cancel()
@@ -1595,6 +1596,16 @@ async def control_stop():
         state["orchestrator_process"] = None
         
     _save_pids()
+
+    # --- [ALETHEIA V4.4] GC Sweep for Aborted Backlog ---
+    try:
+        db_file, session_dir, prov_dir = resolve_active_session_paths()
+        if session_dir and session_dir.exists():
+            purged = purge_old_artifacts(session_dir, min_age_seconds=0)
+            _emit_terminal_debug("backend", f"Aborted: Purged {purged} orphaned artifacts.", "INFO")
+    except Exception:
+        pass
+        
     stop_file = Path("stop_after_gen.txt")
     try:
         stop_file.write_text(
@@ -2500,6 +2511,7 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     global observer_instance, telemetry_ticker_task, log_tailer_task_instance
+    from orchestrator.storage.artifact_gc import purge_old_artifacts
 
     # Cancel dangling stream tasks
     for task in state.get("stream_tasks", []):
@@ -2519,6 +2531,15 @@ async def shutdown_event():
         except Exception:
             pass
         state["orchestrator_process"] = None
+
+    # --- [ALETHEIA V4.4] GC Sweep for Shutdown ---
+    try:
+        db_file, session_dir, prov_dir = resolve_active_session_paths()
+        if session_dir and session_dir.exists():
+            purged = purge_old_artifacts(session_dir, min_age_seconds=0)
+            _emit_terminal_debug("backend", f"Shutdown: Purged {purged} orphaned artifacts.", "INFO")
+    except Exception:
+        pass
 
     # 2. Stop Background Tasks
     if observer_instance is not None:

@@ -1,0 +1,15 @@
+{
+  "hunt_name": "phase_1_v4",
+  "generations": 1,
+  "batch_size": 1,
+  "origin": "UI_CONTROL",
+  "population_size": 20,
+  "seeds_per_candidate": 1,
+  "n_grid": 128,
+  "t_steps": 1200,
+  "dt": 5e-05,
+  "mode": "backlog",
+  "backlog_source": "G:/quantule_mapper/elite_128_payload.json",
+  "staged_at": "2026-03-21T10:36:54.701764+00:00",
+  "initiating_config": true
+}

@@ -136,7 +136,7 @@ class JobResult(BaseModel):
     generation: int
     config_hash: str
     artifact_url: str
-    status: Literal["SUCCESS", "FAIL"]
+    status: Literal["SUCCESS", "FAIL", "PENDING_VALIDATION"]
     config: Dict[str, Any] = Field(default_factory=dict)
     provenance_path: str | None = None
     origin: str | None = None

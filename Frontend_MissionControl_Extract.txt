@@ -1,0 +1,320 @@
+# Workspace Bundle: quantule_mapper
+# Estimated Tokens: ~2,531 tokens
+# Bundle Hash: d911307cd306
+# Bundle Schema Version: aletheia_bundle_v5.2
+# Compliance: Phase 1 - Verifiable context bundles
+
+# AGENT_CONTEXT
+# ROLE: architecture
+# TASK: Extract Mission Control form and API fetch logic for physics parameter injection
+# TARGET: handleInitiate,fetch,payload,ControlStageRequest,ControlStartRequest
+
+# FOCUS MODE: Target 'handleInitiate,fetch,payload,ControlStageRequest,ControlStartRequest' (Depth: 2)
+
+# Layer 3 (full files) omitted in focus mode
+
+==================================================================
+FILE FINGERPRINTS (for stale bundle detection)
+==================================================================
+
+UI/components/src/Dashboard.tsx
+  SHA1: 2ee8affb
+  Modified: 2026-03-21T16:55:15.713765
+  Size: 56,206 bytes
+
+UI/components/src/components/AnalystLog.tsx
+  SHA1: ad626ca2
+  Modified: 2026-02-13T17:26:16.010444
+  Size: 3,233 bytes
+
+UI/components/src/components/BacklogProgressWidget.tsx
+  SHA1: eb4c455a
+  Modified: 2026-03-16T21:57:27.358627
+  Size: 5,188 bytes
+
+UI/components/src/components/FleetTelemetry.tsx
+  SHA1: 79f84057
+  Modified: 2026-03-18T12:19:26.677563
+  Size: 7,262 bytes
+
+UI/components/src/components/LedgerExplorer.tsx
+  SHA1: 92cecdbe
+  Modified: 2026-03-15T16:41:59.848347
+  Size: 11,882 bytes
+
+UI/components/src/components/TensorPointCloud.tsx
+  SHA1: abc52bef
+  Modified: 2026-03-15T00:34:45.484032
+  Size: 1,832 bytes
+
+UI/components/src/components/TerminalMatrix.tsx
+  SHA1: 179f965b
+  Modified: 2026-03-19T22:57:22.475393
+  Size: 8,060 bytes
+
+UI/components/src/components/TopologicalExplorer.tsx
+  SHA1: 49c866e1
+  Modified: 2026-03-15T17:10:36.501955
+  Size: 13,922 bytes
+
+UI/components/src/components/WebGLViewer.tsx
+  SHA1: 852d0bb3
+  Modified: 2026-03-15T00:34:45.479989
+  Size: 4,157 bytes
+
+UI/components/src/index.css
+  SHA1: 93df77bc
+  Modified: 2026-02-12T19:54:23.568532
+  Size: 264 bytes
+
+UI/components/src/index.tsx
+  SHA1: 63c593b4
+  Modified: 2026-02-16T18:57:20.567438
+  Size: 462 bytes
+
+==================================================================
+LAYER 1: TOPOLOGY MAP
+==================================================================
+quantule_mapper/
+  |-- UI/
+    |-- components/
+      |-- src/
+        |-- components/
+          |-- AnalystLog.tsx
+          |-- BacklogProgressWidget.tsx
+          |-- FleetTelemetry.tsx
+          |-- LedgerExplorer.tsx
+          |-- TensorPointCloud.tsx
+          |-- TerminalMatrix.tsx
+          |-- TopologicalExplorer.tsx
+          |-- WebGLViewer.tsx
+        |-- Dashboard.tsx
+        |-- index.css
+        |-- index.tsx
+
+==================================================================
+LAYER 1.5: ARCHITECTURE MAP
+==================================================================
+System topology and external module calls (Limited to top 15 calls per file):
+
+(No AST call graphs detected in scanned files)
+
+==================================================================
+LAYER 1.7: IMPORT GRAPH
+==================================================================
+Module-level dependencies resolved from Python imports:
+
+(No import graph data detected in scanned files)
+
+==================================================================
+SYSTEM EXECUTION GRAPH
+==================================================================
+High-level runtime structure inferred from solver/validation modules:
+
+(No system execution graph candidates detected)
+
+==================================================================
+SIMULATION EXECUTION MODEL
+==================================================================
+High-level runtime sequence:
+
+initialize solver
+   ↓
+generate initial field
+   ↓
+run ETDRK4 timesteps
+   ↓
+write HDF5 artifact
+
+==================================================================
+CRITICAL PHYSICS MODULES
+==================================================================
+High-risk edit zones for numerical and scientific integrity:
+
+(No critical module hints detected)
+
+==================================================================
+SCIENTIFIC CONTRACTS
+==================================================================
+Contracts and invariants that must not be violated by patches:
+
+  - (No explicit scientific contracts detected)
+
+==================================================================
+NUMERICAL GUARANTEES
+==================================================================
+Stability guardrails and numerical bounds observed in code:
+
+  - (No explicit numerical guarantees detected)
+
+==================================================================
+SIMULATION TELEMETRY
+==================================================================
+Telemetry metrics and operational meaning:
+
+  - (No telemetry map inferred)
+
+==================================================================
+VALIDATION PIPELINE
+==================================================================
+Artifact flow through validation engines:
+
+(No validation pipeline stages detected)
+
+==================================================================
+SOLVER MODIFICATION RULES
+==================================================================
+Non-negotiable restrictions for solver patch proposals:
+
+  - Agents MUST NOT rewrite ETDRK4Solver class
+  - Agents MUST NOT modify FFT planning logic
+  - Agents MUST NOT modify geometry mapping in unified_omega
+
+==================================================================
+FAILURE CONDITIONS
+==================================================================
+Heuristics and triggers associated with unstable or invalid runs:
+
+  - (No explicit failure conditions detected)
+
+==================================================================
+GPU OPTIMIZATION CONSTRAINTS
+==================================================================
+Performance-sensitive implementation constraints:
+
+  - (No explicit GPU optimization constraints detected)
+
+==================================================================
+RESEARCH TARGET
+==================================================================
+Detect prime-log spectral locking in nonlinear PDE system
+
+==================================================================
+SYSTEM PURPOSE
+==================================================================
+This system simulates nonlinear complex field dynamics with geometry feedback to test the hypothesis that prime-log spectral locking emerges in a conformal scalar field system.
+
+==================================================================
+CODE CLASSIFICATION
+==================================================================
+Production vs validation vs exploratory roles:
+
+UI/components/src/Dashboard.tsx
+    role: general infrastructure
+
+UI/components/src/components/AnalystLog.tsx
+    role: general infrastructure
+
+UI/components/src/components/BacklogProgressWidget.tsx
+    role: general infrastructure
+
+UI/components/src/components/FleetTelemetry.tsx
+    role: general infrastructure
+
+UI/components/src/components/LedgerExplorer.tsx
+    role: general infrastructure
+
+UI/components/src/components/TensorPointCloud.tsx
+    role: general infrastructure
+
+UI/components/src/components/TerminalMatrix.tsx
+    role: general infrastructure
+
+UI/components/src/components/TopologicalExplorer.tsx
+    role: general infrastructure
+
+UI/components/src/components/WebGLViewer.tsx
+    role: general infrastructure
+
+UI/components/src/index.css
+    role: general infrastructure
+
+UI/components/src/index.tsx
+    role: general infrastructure
+
+==================================================================
+LAYER 1.8: ENTRY POINTS
+==================================================================
+Detected files containing if __name__ == "__main__":
+
+(No entry points detected)
+
+==================================================================
+LAYER 1.6: CHANGE RISK ANALYSIS (IMPACT)
+==================================================================
+Target: 'handleInitiate,fetch,payload,ControlStageRequest,ControlStartRequest'
+Called by / Affects:
+  └── (No internal callers found within the scanned files)
+
+==================================================================
+LAYER 2: CODE INTELLIGENCE (SLICES & CALL GRAPHS)
+==================================================================
+Agents: Use these slices to understand logic and call chains without reading full files.
+
+
+==================================================================
+LAYER 2.5: SLICE DEPENDENCY GRAPH
+==================================================================
+Cross-slice dependencies inferred from call sites:
+
+(No slice dependency edges resolved)
+
+==================================================================
+STATE MUTATION MAP
+==================================================================
+Mutation and derivation hotspots per file:
+
+(No state mutation signals detected)
+
+==================================================================
+NUMERICAL OPERATORS
+==================================================================
+Operator roles inferred from slice semantics:
+
+(No numerical operators detected)
+
+==================================================================
+GPU KERNEL REGISTRY
+==================================================================
+GPU-critical execution paths:
+
+(No GPU kernel registry entries detected)
+
+==================================================================
+LAYER 2.7: PATCH COLLISION & RISK METADATA
+==================================================================
+Use SLICE_ID in patch proposals to prevent multi-agent collisions:
+
+(No slice risk metadata available)
+
+==================================================================
+LAYER 2.8: PATCH TARGET VALIDATION
+==================================================================
+SLICE_ID REGISTRY
+
+(No patch target registry entries)
+
+==================================================================
+PATCH SAFETY
+==================================================================
+Recommended change scope by slice risk:
+
+(No patch safety guidance available)
+
+==================================================================
+LAYER 2.6: EXECUTION FLOW
+==================================================================
+Entry-point seeded flow reconstruction:
+
+(No execution flow reconstructed; no entry points found)
+
+==================================================================
+AGENT REASONING CHECKLIST
+==================================================================
+Before proposing a patch:
+
+1. Verify SLICE_ID exists
+2. Check slice risk level
+3. Verify no scientific contract violation
+4. Verify GPU constraints preserved
+5. Verify solver modification rules

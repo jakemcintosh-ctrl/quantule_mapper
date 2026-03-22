@@ -1,0 +1,4922 @@
+{
+  "agent_reasoning_checklist": [
+    "Verify SLICE_ID exists",
+    "Check slice risk level",
+    "Verify no scientific contract violation",
+    "Verify GPU constraints preserved",
+    "Verify solver modification rules"
+  ],
+  "code_classification": {
+    "app.py": {
+      "role": "general infrastructure"
+    },
+    "orchestrator/schema_utils.py": {
+      "role": "general infrastructure"
+    }
+  },
+  "critical_physics_modules": [],
+  "failure_conditions": [],
+  "gpu_kernel_registry": {},
+  "gpu_optimization_constraints": [],
+  "layer_1_7_import_graph": [
+    {
+      "imports": [
+        "json",
+        "os",
+        "random",
+        "sqlite3",
+        "time",
+        "typing.Dict",
+        "typing.Iterable",
+        "typing.Optional",
+        "typing.Set",
+        "typing.Tuple"
+      ],
+      "path": "orchestrator/schema_utils.py"
+    },
+    {
+      "imports": [
+        "asyncio",
+        "config_utils.ActiveRunPointerError",
+        "config_utils.RUNS_ROOT_DIR",
+        "config_utils.SESSION_DB_BASENAME",
+        "config_utils.clear_active_run_pointer",
+        "config_utils.create_session_workspace",
+        "config_utils.ensure_generation_dir",
+        "config_utils.init_run_manifest",
+        "config_utils.normalize_run_mode",
+        "config_utils.read_active_run_pointer",
+        "config_utils.resolve_active_session_paths",
+        "config_utils.resolve_backlog_source_path",
+        "config_utils.resolve_generation_dir",
+        "config_utils.run_manifest_path",
+        "config_utils.update_run_manifest_generation",
+        "config_utils.write_active_run_pointer_atomic",
+        "datetime.datetime",
+        "datetime.timezone",
+        "fastapi.FastAPI",
+        "fastapi.HTTPException",
+        "fastapi.Response",
+        "fastapi.WebSocket",
+        "fastapi.WebSocketDisconnect",
+        "fastapi.concurrency.run_in_threadpool",
+        "fastapi.middleware.cors.CORSMiddleware",
+        "fastapi.responses.FileResponse",
+        "fastapi.responses.HTMLResponse",
+        "fastapi.responses.JSONResponse",
+        "fastapi.responses.StreamingResponse",
+        "fastapi.staticfiles.StaticFiles",
+        "h5py",
+        "hashlib",
+        "json",
+        "logging",
+        "numpy",
+        "orchestrator.job_manifest.JobManifest",
+        "orchestrator.scheduling.queue_manager.QueueManager",
+        "orchestrator.schema_utils.initialize_ledger_schema",
+        "orchestrator.storage.artifact_gc.purge_old_artifacts",
+        "os",
+        "pathlib.Path",
+        "psutil",
+        "pydantic.BaseModel",
+        "pydantic.Field",
+        "re",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "time",
+        "traceback",
+        "typing.Any",
+        "typing.Dict",
+        "watchdog.events.FileSystemEventHandler",
+        "watchdog.observers.Observer"
+      ],
+      "path": "app.py"
+    }
+  ],
+  "layer_1_8_entry_points": [],
+  "layer_1_topology": "quantule_mapper/\n  |-- app.py\n  |-- orchestrator/\n    |-- schema_utils.py",
+  "layer_2_5_slice_dependency_graph": {
+    "app.py::AsyncDebouncer@2424-2437": [],
+    "app.py::ControlStageRequest@304-330": [],
+    "app.py::ControlStartRequest@292-301": [],
+    "app.py::DebugTestRunRequest@333-334": [],
+    "app.py::FleetTelemetryResponse@368-378": [],
+    "app.py::FleetWorkerStatus@360-365": [],
+    "app.py::GifWatcherHandler@2440-2494": [
+      "app.py::AsyncDebouncer@2424-2437",
+      "app.py::_enqueue_telemetry_event@398-402",
+      "app.py::_load_pde_history_from_h5@542-578",
+      "app.py::call@2431-2437"
+    ],
+    "app.py::LedgerRowsResponse@350-357": [],
+    "app.py::LedgerRunsResponse@345-347": [],
+    "app.py::PluginExecuteRequest@337-342": [],
+    "app.py::__init__@2425-2429": [],
+    "app.py::__init__@2441-2443": [
+      "app.py::AsyncDebouncer@2424-2437"
+    ],
+    "app.py::_active_paths_or_error@784-790": [],
+    "app.py::_artifact_hit@906-915": [],
+    "app.py::_broadcast_payload@385-395": [
+      "app.py::send_msg@388-392"
+    ],
+    "app.py::_build_control_payload_from_request@726-753": [],
+    "app.py::_build_plugin_command@865-896": [
+      "app.py::_resolve_safe_artifact_path@610-638"
+    ],
+    "app.py::_canonicalize_control_payload@651-658": [],
+    "app.py::_coerce_pagination@926-929": [],
+    "app.py::_collect_plugin_registry@811-847": [
+      "app.py::_load_plugin_manifest@793-808"
+    ],
+    "app.py::_emit_terminal_debug@405-421": [
+      "app.py::_enqueue_telemetry_event@398-402"
+    ],
+    "app.py::_enqueue_telemetry_event@398-402": [],
+    "app.py::_extract_pointcloud_sync@1120-1140": [],
+    "app.py::_extract_tensor_binary_sync@1104-1118": [],
+    "app.py::_fetch_ledger_rows@1044-1084": [],
+    "app.py::_find_artifact_for_config_hash@2126-2148": [],
+    "app.py::_get_dlq_count@1780-1793": [],
+    "app.py::_initialize_log_tail_positions@450-467": [
+      "app.py::_emit_terminal_debug@405-421"
+    ],
+    "app.py::_is_valid_config_hash@922-923": [],
+    "app.py::_is_valid_run_id@918-919": [],
+    "app.py::_kill_saved_pids@187-209": [],
+    "app.py::_list_known_runs@958-996": [
+      "app.py::_is_valid_run_id@918-919",
+      "app.py::_session_metadata_from_dir@932-955"
+    ],
+    "app.py::_load_pde_history_from_h5@542-578": [],
+    "app.py::_load_plugin_manifest@793-808": [],
+    "app.py::_plugin_allowed_roots@580-607": [],
+    "app.py::_purge_ghost_workers@223-235": [],
+    "app.py::_record_plugin_execution_event@899-903": [],
+    "app.py::_resolve_control_payload@756-781": [
+      "app.py::_build_control_payload_from_request@726-753",
+      "app.py::_canonicalize_control_payload@651-658",
+      "app.py::_resolve_safe_artifact_path@610-638"
+    ],
+    "app.py::_resolve_frontend_build_dir@111-115": [],
+    "app.py::_resolve_ledger_run_or_error@999-1041": [
+      "app.py::_is_valid_run_id@918-919",
+      "app.py::_session_metadata_from_dir@932-955"
+    ],
+    "app.py::_resolve_safe_artifact_path@610-638": [
+      "app.py::_plugin_allowed_roots@580-607"
+    ],
+    "app.py::_save_pids@173-185": [],
+    "app.py::_search_artifact_root@1087-1102": [
+      "app.py::_artifact_hit@906-915"
+    ],
+    "app.py::_session_metadata_from_dir@932-955": [],
+    "app.py::_stream_subprocess_output@211-221": [
+      "app.py::_emit_terminal_debug@405-421"
+    ],
+    "app.py::_tail_file_lines@531-539": [],
+    "app.py::_tail_logs_once@470-520": [
+      "app.py::_emit_terminal_debug@405-421",
+      "app.py::_enqueue_telemetry_event@398-402"
+    ],
+    "app.py::_validate_control_payload@661-723": [],
+    "app.py::_validate_plugin_args@850-862": [],
+    "app.py::broadcast_gif_update@2449-2494": [
+      "app.py::_enqueue_telemetry_event@398-402",
+      "app.py::_load_pde_history_from_h5@542-578"
+    ],
+    "app.py::call@2431-2437": [],
+    "app.py::control_stage@1144-1264": [
+      "app.py::_broadcast_payload@385-395",
+      "app.py::_emit_terminal_debug@405-421",
+      "app.py::_resolve_control_payload@756-781",
+      "app.py::_validate_control_payload@661-723"
+    ],
+    "app.py::control_start@1268-1573": [
+      "app.py::_canonicalize_control_payload@651-658",
+      "app.py::_emit_terminal_debug@405-421",
+      "app.py::_kill_saved_pids@187-209",
+      "app.py::_purge_ghost_workers@223-235",
+      "app.py::_save_pids@173-185",
+      "app.py::_validate_control_payload@661-723",
+      "orchestrator/schema_utils.py::initialize_ledger_schema@64-294"
+    ],
+    "app.py::control_stop@1576-1633": [
+      "app.py::_emit_terminal_debug@405-421",
+      "app.py::_save_pids@173-185"
+    ],
+    "app.py::debug_run_tests@1687-1747": [],
+    "app.py::debug_terminals@1637-1660": [
+      "app.py::_tail_file_lines@531-539"
+    ],
+    "app.py::debug_test_suites@1664-1683": [],
+    "app.py::download_data_file@1921-1937": [
+      "app.py::_active_paths_or_error@784-790"
+    ],
+    "app.py::event_gen@2321-2329": [],
+    "app.py::execute_plugin@1976-2090": [
+      "app.py::_build_plugin_command@865-896",
+      "app.py::_collect_plugin_registry@811-847",
+      "app.py::_record_plugin_execution_event@899-903",
+      "app.py::_validate_plugin_args@850-862"
+    ],
+    "app.py::get_active_run@2252-2311": [],
+    "app.py::get_ledger_rows@1881-1918": [
+      "app.py::LedgerRowsResponse@350-357",
+      "app.py::_coerce_pagination@926-929",
+      "app.py::_resolve_ledger_run_or_error@999-1041"
+    ],
+    "app.py::get_pointcloud@2214-2248": [
+      "app.py::_resolve_safe_artifact_path@610-638"
+    ],
+    "app.py::get_pointcloud_by_hash@2174-2207": [
+      "app.py::_find_artifact_for_config_hash@2126-2148",
+      "app.py::_is_valid_config_hash@922-923",
+      "app.py::_resolve_safe_artifact_path@610-638"
+    ],
+    "app.py::get_system_telemetry@1751-1840": [
+      "app.py::FleetTelemetryResponse@368-378",
+      "app.py::FleetWorkerStatus@360-365",
+      "app.py::_emit_terminal_debug@405-421"
+    ],
+    "app.py::get_tensor_binary@2152-2170": [
+      "app.py::_find_artifact_for_config_hash@2126-2148",
+      "app.py::_resolve_safe_artifact_path@610-638"
+    ],
+    "app.py::kill_cluster@241-276": [
+      "app.py::_emit_terminal_debug@405-421",
+      "app.py::_kill_saved_pids@187-209",
+      "app.py::_purge_ghost_workers@223-235",
+      "app.py::_save_pids@173-185"
+    ],
+    "app.py::kill_worker@279-288": [
+      "app.py::_emit_terminal_debug@405-421"
+    ],
+    "app.py::list_data_files@1844-1868": [
+      "app.py::_active_paths_or_error@784-790"
+    ],
+    "app.py::list_ledger_runs@1872-1877": [
+      "app.py::LedgerRunsResponse@345-347",
+      "app.py::_list_known_runs@958-996"
+    ],
+    "app.py::list_tool_plugins@1959-1972": [
+      "app.py::_load_plugin_manifest@793-808"
+    ],
+    "app.py::list_visualizer_plugins@1941-1955": [
+      "app.py::_load_plugin_manifest@793-808"
+    ],
+    "app.py::log_tailer_task@523-528": [
+      "app.py::_initialize_log_tail_positions@450-467",
+      "app.py::_tail_logs_once@470-520"
+    ],
+    "app.py::on_modified@2445-2447": [
+      "app.py::call@2431-2437"
+    ],
+    "app.py::search_artifacts@2094-2123": [
+      "app.py::_search_artifact_root@1087-1102"
+    ],
+    "app.py::send_msg@388-392": [],
+    "app.py::serve_react_catch_all@2402-2421": [],
+    "app.py::serve_react_root@2382-2399": [],
+    "app.py::shutdown_event@2515-2567": [
+      "app.py::_emit_terminal_debug@405-421",
+      "app.py::_save_pids@173-185"
+    ],
+    "app.py::startup_event@2497-2511": [
+      "app.py::GifWatcherHandler@2440-2494",
+      "app.py::_emit_terminal_debug@405-421",
+      "app.py::_kill_saved_pids@187-209",
+      "app.py::log_tailer_task@523-528",
+      "app.py::telemetry_ticker@424-447"
+    ],
+    "app.py::stream_status_compat@2315-2335": [
+      "app.py::event_gen@2321-2329"
+    ],
+    "app.py::telemetry_ticker@424-447": [],
+    "app.py::websocket_telemetry@2339-2363": [],
+    "orchestrator/schema_utils.py::_read_json@451-458": [],
+    "orchestrator/schema_utils.py::_safe_add_columns@10-15": [],
+    "orchestrator/schema_utils.py::ensure_ledger_ready@31-61": [],
+    "orchestrator/schema_utils.py::get_column_set@18-28": [],
+    "orchestrator/schema_utils.py::initialize_ledger_schema@64-294": [
+      "orchestrator/schema_utils.py::_safe_add_columns@10-15"
+    ],
+    "orchestrator/schema_utils.py::initialize_queue_schema@297-412": [
+      "orchestrator/schema_utils.py::_safe_add_columns@10-15"
+    ],
+    "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540": [
+      "orchestrator/schema_utils.py::_read_json@451-458",
+      "orchestrator/schema_utils.py::initialize_queue_schema@297-412"
+    ]
+  },
+  "layer_2_6_execution_flow": {},
+  "layer_2_7_patch_collision_risk": {
+    "app.py::AsyncDebouncer@2424-2437": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::GifWatcherHandler@2440-2494",
+        "app.py::__init__@2441-2443"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::AsyncDebouncer@2424-2437",
+      "slice_name": "AsyncDebouncer"
+    },
+    "app.py::ControlStageRequest@304-330": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::ControlStageRequest@304-330",
+      "slice_name": "ControlStageRequest"
+    },
+    "app.py::ControlStartRequest@292-301": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::ControlStartRequest@292-301",
+      "slice_name": "ControlStartRequest"
+    },
+    "app.py::DebugTestRunRequest@333-334": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::DebugTestRunRequest@333-334",
+      "slice_name": "DebugTestRunRequest"
+    },
+    "app.py::FleetTelemetryResponse@368-378": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::get_system_telemetry@1751-1840"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::FleetTelemetryResponse@368-378",
+      "slice_name": "FleetTelemetryResponse"
+    },
+    "app.py::FleetWorkerStatus@360-365": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::get_system_telemetry@1751-1840"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::FleetWorkerStatus@360-365",
+      "slice_name": "FleetWorkerStatus"
+    },
+    "app.py::GifWatcherHandler@2440-2494": {
+      "callees": [
+        "app.py::AsyncDebouncer@2424-2437",
+        "app.py::_enqueue_telemetry_event@398-402",
+        "app.py::_load_pde_history_from_h5@542-578",
+        "app.py::call@2431-2437"
+      ],
+      "callees_count": 4,
+      "callers": [
+        "app.py::startup_event@2497-2511"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 85,
+      "slice_id": "app.py::GifWatcherHandler@2440-2494",
+      "slice_name": "GifWatcherHandler"
+    },
+    "app.py::LedgerRowsResponse@350-357": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::get_ledger_rows@1881-1918"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::LedgerRowsResponse@350-357",
+      "slice_name": "LedgerRowsResponse"
+    },
+    "app.py::LedgerRunsResponse@345-347": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::list_ledger_runs@1872-1877"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::LedgerRunsResponse@345-347",
+      "slice_name": "LedgerRunsResponse"
+    },
+    "app.py::PluginExecuteRequest@337-342": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::PluginExecuteRequest@337-342",
+      "slice_name": "PluginExecuteRequest"
+    },
+    "app.py::__init__@2425-2429": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::__init__@2425-2429",
+      "slice_name": "__init__"
+    },
+    "app.py::__init__@2441-2443": {
+      "callees": [
+        "app.py::AsyncDebouncer@2424-2437"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::__init__@2441-2443",
+      "slice_name": "__init__"
+    },
+    "app.py::_active_paths_or_error@784-790": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::download_data_file@1921-1937",
+        "app.py::list_data_files@1844-1868"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_active_paths_or_error@784-790",
+      "slice_name": "_active_paths_or_error"
+    },
+    "app.py::_artifact_hit@906-915": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_search_artifact_root@1087-1102"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_artifact_hit@906-915",
+      "slice_name": "_artifact_hit"
+    },
+    "app.py::_broadcast_payload@385-395": {
+      "callees": [
+        "app.py::send_msg@388-392"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::control_stage@1144-1264"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 40,
+      "slice_id": "app.py::_broadcast_payload@385-395",
+      "slice_name": "_broadcast_payload"
+    },
+    "app.py::_build_control_payload_from_request@726-753": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_resolve_control_payload@756-781"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_build_control_payload_from_request@726-753",
+      "slice_name": "_build_control_payload_from_request"
+    },
+    "app.py::_build_plugin_command@865-896": {
+      "callees": [
+        "app.py::_resolve_safe_artifact_path@610-638"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::execute_plugin@1976-2090"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 40,
+      "slice_id": "app.py::_build_plugin_command@865-896",
+      "slice_name": "_build_plugin_command"
+    },
+    "app.py::_canonicalize_control_payload@651-658": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_resolve_control_payload@756-781",
+        "app.py::control_start@1268-1573"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_canonicalize_control_payload@651-658",
+      "slice_name": "_canonicalize_control_payload"
+    },
+    "app.py::_coerce_pagination@926-929": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::get_ledger_rows@1881-1918"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_coerce_pagination@926-929",
+      "slice_name": "_coerce_pagination"
+    },
+    "app.py::_collect_plugin_registry@811-847": {
+      "callees": [
+        "app.py::_load_plugin_manifest@793-808"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::execute_plugin@1976-2090"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 40,
+      "slice_id": "app.py::_collect_plugin_registry@811-847",
+      "slice_name": "_collect_plugin_registry"
+    },
+    "app.py::_emit_terminal_debug@405-421": {
+      "callees": [
+        "app.py::_enqueue_telemetry_event@398-402"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::_initialize_log_tail_positions@450-467",
+        "app.py::_stream_subprocess_output@211-221",
+        "app.py::_tail_logs_once@470-520",
+        "app.py::control_stage@1144-1264",
+        "app.py::control_start@1268-1573",
+        "app.py::control_stop@1576-1633",
+        "app.py::get_system_telemetry@1751-1840",
+        "app.py::kill_cluster@241-276",
+        "app.py::kill_worker@279-288",
+        "app.py::shutdown_event@2515-2567",
+        "app.py::startup_event@2497-2511"
+      ],
+      "callers_count": 11,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "app.py::_emit_terminal_debug@405-421",
+      "slice_name": "_emit_terminal_debug"
+    },
+    "app.py::_enqueue_telemetry_event@398-402": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::GifWatcherHandler@2440-2494",
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_tail_logs_once@470-520",
+        "app.py::broadcast_gif_update@2449-2494"
+      ],
+      "callers_count": 4,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "app.py::_enqueue_telemetry_event@398-402",
+      "slice_name": "_enqueue_telemetry_event"
+    },
+    "app.py::_extract_pointcloud_sync@1120-1140": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::_extract_pointcloud_sync@1120-1140",
+      "slice_name": "_extract_pointcloud_sync"
+    },
+    "app.py::_extract_tensor_binary_sync@1104-1118": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::_extract_tensor_binary_sync@1104-1118",
+      "slice_name": "_extract_tensor_binary_sync"
+    },
+    "app.py::_fetch_ledger_rows@1044-1084": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::_fetch_ledger_rows@1044-1084",
+      "slice_name": "_fetch_ledger_rows"
+    },
+    "app.py::_find_artifact_for_config_hash@2126-2148": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::get_pointcloud_by_hash@2174-2207",
+        "app.py::get_tensor_binary@2152-2170"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_find_artifact_for_config_hash@2126-2148",
+      "slice_name": "_find_artifact_for_config_hash"
+    },
+    "app.py::_get_dlq_count@1780-1793": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::_get_dlq_count@1780-1793",
+      "slice_name": "_get_dlq_count"
+    },
+    "app.py::_initialize_log_tail_positions@450-467": {
+      "callees": [
+        "app.py::_emit_terminal_debug@405-421"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::log_tailer_task@523-528"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 40,
+      "slice_id": "app.py::_initialize_log_tail_positions@450-467",
+      "slice_name": "_initialize_log_tail_positions"
+    },
+    "app.py::_is_valid_config_hash@922-923": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::get_pointcloud_by_hash@2174-2207"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_is_valid_config_hash@922-923",
+      "slice_name": "_is_valid_config_hash"
+    },
+    "app.py::_is_valid_run_id@918-919": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_list_known_runs@958-996",
+        "app.py::_resolve_ledger_run_or_error@999-1041"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_is_valid_run_id@918-919",
+      "slice_name": "_is_valid_run_id"
+    },
+    "app.py::_kill_saved_pids@187-209": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::control_start@1268-1573",
+        "app.py::kill_cluster@241-276",
+        "app.py::startup_event@2497-2511"
+      ],
+      "callers_count": 3,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "HIGH",
+      "risk_score": 75,
+      "slice_id": "app.py::_kill_saved_pids@187-209",
+      "slice_name": "_kill_saved_pids"
+    },
+    "app.py::_list_known_runs@958-996": {
+      "callees": [
+        "app.py::_is_valid_run_id@918-919",
+        "app.py::_session_metadata_from_dir@932-955"
+      ],
+      "callees_count": 2,
+      "callers": [
+        "app.py::list_ledger_runs@1872-1877"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 55,
+      "slice_id": "app.py::_list_known_runs@958-996",
+      "slice_name": "_list_known_runs"
+    },
+    "app.py::_load_pde_history_from_h5@542-578": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::GifWatcherHandler@2440-2494",
+        "app.py::broadcast_gif_update@2449-2494"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_load_pde_history_from_h5@542-578",
+      "slice_name": "_load_pde_history_from_h5"
+    },
+    "app.py::_load_plugin_manifest@793-808": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_collect_plugin_registry@811-847",
+        "app.py::list_tool_plugins@1959-1972",
+        "app.py::list_visualizer_plugins@1941-1955"
+      ],
+      "callers_count": 3,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "HIGH",
+      "risk_score": 75,
+      "slice_id": "app.py::_load_plugin_manifest@793-808",
+      "slice_name": "_load_plugin_manifest"
+    },
+    "app.py::_plugin_allowed_roots@580-607": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_resolve_safe_artifact_path@610-638"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_plugin_allowed_roots@580-607",
+      "slice_name": "_plugin_allowed_roots"
+    },
+    "app.py::_purge_ghost_workers@223-235": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::control_start@1268-1573",
+        "app.py::kill_cluster@241-276"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_purge_ghost_workers@223-235",
+      "slice_name": "_purge_ghost_workers"
+    },
+    "app.py::_record_plugin_execution_event@899-903": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::execute_plugin@1976-2090"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_record_plugin_execution_event@899-903",
+      "slice_name": "_record_plugin_execution_event"
+    },
+    "app.py::_resolve_control_payload@756-781": {
+      "callees": [
+        "app.py::_build_control_payload_from_request@726-753",
+        "app.py::_canonicalize_control_payload@651-658",
+        "app.py::_resolve_safe_artifact_path@610-638"
+      ],
+      "callees_count": 3,
+      "callers": [
+        "app.py::control_stage@1144-1264"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "HIGH",
+      "risk_score": 70,
+      "slice_id": "app.py::_resolve_control_payload@756-781",
+      "slice_name": "_resolve_control_payload"
+    },
+    "app.py::_resolve_frontend_build_dir@111-115": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::_resolve_frontend_build_dir@111-115",
+      "slice_name": "_resolve_frontend_build_dir"
+    },
+    "app.py::_resolve_ledger_run_or_error@999-1041": {
+      "callees": [
+        "app.py::_is_valid_run_id@918-919",
+        "app.py::_session_metadata_from_dir@932-955"
+      ],
+      "callees_count": 2,
+      "callers": [
+        "app.py::get_ledger_rows@1881-1918"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 55,
+      "slice_id": "app.py::_resolve_ledger_run_or_error@999-1041",
+      "slice_name": "_resolve_ledger_run_or_error"
+    },
+    "app.py::_resolve_safe_artifact_path@610-638": {
+      "callees": [
+        "app.py::_plugin_allowed_roots@580-607"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::_build_plugin_command@865-896",
+        "app.py::_resolve_control_payload@756-781",
+        "app.py::get_pointcloud@2214-2248",
+        "app.py::get_pointcloud_by_hash@2174-2207",
+        "app.py::get_tensor_binary@2152-2170"
+      ],
+      "callers_count": 5,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "app.py::_resolve_safe_artifact_path@610-638",
+      "slice_name": "_resolve_safe_artifact_path"
+    },
+    "app.py::_save_pids@173-185": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::control_start@1268-1573",
+        "app.py::control_stop@1576-1633",
+        "app.py::kill_cluster@241-276",
+        "app.py::shutdown_event@2515-2567"
+      ],
+      "callers_count": 4,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "app.py::_save_pids@173-185",
+      "slice_name": "_save_pids"
+    },
+    "app.py::_search_artifact_root@1087-1102": {
+      "callees": [
+        "app.py::_artifact_hit@906-915"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::search_artifacts@2094-2123"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 40,
+      "slice_id": "app.py::_search_artifact_root@1087-1102",
+      "slice_name": "_search_artifact_root"
+    },
+    "app.py::_session_metadata_from_dir@932-955": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_list_known_runs@958-996",
+        "app.py::_resolve_ledger_run_or_error@999-1041"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_session_metadata_from_dir@932-955",
+      "slice_name": "_session_metadata_from_dir"
+    },
+    "app.py::_stream_subprocess_output@211-221": {
+      "callees": [
+        "app.py::_emit_terminal_debug@405-421"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::_stream_subprocess_output@211-221",
+      "slice_name": "_stream_subprocess_output"
+    },
+    "app.py::_tail_file_lines@531-539": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::debug_terminals@1637-1660"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_tail_file_lines@531-539",
+      "slice_name": "_tail_file_lines"
+    },
+    "app.py::_tail_logs_once@470-520": {
+      "callees": [
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_enqueue_telemetry_event@398-402"
+      ],
+      "callees_count": 2,
+      "callers": [
+        "app.py::log_tailer_task@523-528"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 55,
+      "slice_id": "app.py::_tail_logs_once@470-520",
+      "slice_name": "_tail_logs_once"
+    },
+    "app.py::_validate_control_payload@661-723": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::control_stage@1144-1264",
+        "app.py::control_start@1268-1573"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::_validate_control_payload@661-723",
+      "slice_name": "_validate_control_payload"
+    },
+    "app.py::_validate_plugin_args@850-862": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::execute_plugin@1976-2090"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::_validate_plugin_args@850-862",
+      "slice_name": "_validate_plugin_args"
+    },
+    "app.py::broadcast_gif_update@2449-2494": {
+      "callees": [
+        "app.py::_enqueue_telemetry_event@398-402",
+        "app.py::_load_pde_history_from_h5@542-578"
+      ],
+      "callees_count": 2,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 30,
+      "slice_id": "app.py::broadcast_gif_update@2449-2494",
+      "slice_name": "broadcast_gif_update"
+    },
+    "app.py::call@2431-2437": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::GifWatcherHandler@2440-2494",
+        "app.py::on_modified@2445-2447"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "app.py::call@2431-2437",
+      "slice_name": "call"
+    },
+    "app.py::control_stage@1144-1264": {
+      "callees": [
+        "app.py::_broadcast_payload@385-395",
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_resolve_control_payload@756-781",
+        "app.py::_validate_control_payload@661-723"
+      ],
+      "callees_count": 4,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "HIGH",
+      "risk_score": 60,
+      "slice_id": "app.py::control_stage@1144-1264",
+      "slice_name": "control_stage"
+    },
+    "app.py::control_start@1268-1573": {
+      "callees": [
+        "app.py::_canonicalize_control_payload@651-658",
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_kill_saved_pids@187-209",
+        "app.py::_purge_ghost_workers@223-235",
+        "app.py::_save_pids@173-185",
+        "app.py::_validate_control_payload@661-723",
+        "orchestrator/schema_utils.py::initialize_ledger_schema@64-294"
+      ],
+      "callees_count": 7,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "CRITICAL",
+      "risk_score": 100,
+      "slice_id": "app.py::control_start@1268-1573",
+      "slice_name": "control_start"
+    },
+    "app.py::control_stop@1576-1633": {
+      "callees": [
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_save_pids@173-185"
+      ],
+      "callees_count": 2,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 30,
+      "slice_id": "app.py::control_stop@1576-1633",
+      "slice_name": "control_stop"
+    },
+    "app.py::debug_run_tests@1687-1747": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::debug_run_tests@1687-1747",
+      "slice_name": "debug_run_tests"
+    },
+    "app.py::debug_terminals@1637-1660": {
+      "callees": [
+        "app.py::_tail_file_lines@531-539"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::debug_terminals@1637-1660",
+      "slice_name": "debug_terminals"
+    },
+    "app.py::debug_test_suites@1664-1683": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::debug_test_suites@1664-1683",
+      "slice_name": "debug_test_suites"
+    },
+    "app.py::download_data_file@1921-1937": {
+      "callees": [
+        "app.py::_active_paths_or_error@784-790"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::download_data_file@1921-1937",
+      "slice_name": "download_data_file"
+    },
+    "app.py::event_gen@2321-2329": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::stream_status_compat@2315-2335"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::event_gen@2321-2329",
+      "slice_name": "event_gen"
+    },
+    "app.py::execute_plugin@1976-2090": {
+      "callees": [
+        "app.py::_build_plugin_command@865-896",
+        "app.py::_collect_plugin_registry@811-847",
+        "app.py::_record_plugin_execution_event@899-903",
+        "app.py::_validate_plugin_args@850-862"
+      ],
+      "callees_count": 4,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "HIGH",
+      "risk_score": 60,
+      "slice_id": "app.py::execute_plugin@1976-2090",
+      "slice_name": "execute_plugin"
+    },
+    "app.py::get_active_run@2252-2311": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::get_active_run@2252-2311",
+      "slice_name": "get_active_run"
+    },
+    "app.py::get_ledger_rows@1881-1918": {
+      "callees": [
+        "app.py::LedgerRowsResponse@350-357",
+        "app.py::_coerce_pagination@926-929",
+        "app.py::_resolve_ledger_run_or_error@999-1041"
+      ],
+      "callees_count": 3,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 45,
+      "slice_id": "app.py::get_ledger_rows@1881-1918",
+      "slice_name": "get_ledger_rows"
+    },
+    "app.py::get_pointcloud@2214-2248": {
+      "callees": [
+        "app.py::_resolve_safe_artifact_path@610-638"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::get_pointcloud@2214-2248",
+      "slice_name": "get_pointcloud"
+    },
+    "app.py::get_pointcloud_by_hash@2174-2207": {
+      "callees": [
+        "app.py::_find_artifact_for_config_hash@2126-2148",
+        "app.py::_is_valid_config_hash@922-923",
+        "app.py::_resolve_safe_artifact_path@610-638"
+      ],
+      "callees_count": 3,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 45,
+      "slice_id": "app.py::get_pointcloud_by_hash@2174-2207",
+      "slice_name": "get_pointcloud_by_hash"
+    },
+    "app.py::get_system_telemetry@1751-1840": {
+      "callees": [
+        "app.py::FleetTelemetryResponse@368-378",
+        "app.py::FleetWorkerStatus@360-365",
+        "app.py::_emit_terminal_debug@405-421"
+      ],
+      "callees_count": 3,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 45,
+      "slice_id": "app.py::get_system_telemetry@1751-1840",
+      "slice_name": "get_system_telemetry"
+    },
+    "app.py::get_tensor_binary@2152-2170": {
+      "callees": [
+        "app.py::_find_artifact_for_config_hash@2126-2148",
+        "app.py::_resolve_safe_artifact_path@610-638"
+      ],
+      "callees_count": 2,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 30,
+      "slice_id": "app.py::get_tensor_binary@2152-2170",
+      "slice_name": "get_tensor_binary"
+    },
+    "app.py::kill_cluster@241-276": {
+      "callees": [
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_kill_saved_pids@187-209",
+        "app.py::_purge_ghost_workers@223-235",
+        "app.py::_save_pids@173-185"
+      ],
+      "callees_count": 4,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "HIGH",
+      "risk_score": 60,
+      "slice_id": "app.py::kill_cluster@241-276",
+      "slice_name": "kill_cluster"
+    },
+    "app.py::kill_worker@279-288": {
+      "callees": [
+        "app.py::_emit_terminal_debug@405-421"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::kill_worker@279-288",
+      "slice_name": "kill_worker"
+    },
+    "app.py::list_data_files@1844-1868": {
+      "callees": [
+        "app.py::_active_paths_or_error@784-790"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::list_data_files@1844-1868",
+      "slice_name": "list_data_files"
+    },
+    "app.py::list_ledger_runs@1872-1877": {
+      "callees": [
+        "app.py::LedgerRunsResponse@345-347",
+        "app.py::_list_known_runs@958-996"
+      ],
+      "callees_count": 2,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 30,
+      "slice_id": "app.py::list_ledger_runs@1872-1877",
+      "slice_name": "list_ledger_runs"
+    },
+    "app.py::list_tool_plugins@1959-1972": {
+      "callees": [
+        "app.py::_load_plugin_manifest@793-808"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::list_tool_plugins@1959-1972",
+      "slice_name": "list_tool_plugins"
+    },
+    "app.py::list_visualizer_plugins@1941-1955": {
+      "callees": [
+        "app.py::_load_plugin_manifest@793-808"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::list_visualizer_plugins@1941-1955",
+      "slice_name": "list_visualizer_plugins"
+    },
+    "app.py::log_tailer_task@523-528": {
+      "callees": [
+        "app.py::_initialize_log_tail_positions@450-467",
+        "app.py::_tail_logs_once@470-520"
+      ],
+      "callees_count": 2,
+      "callers": [
+        "app.py::startup_event@2497-2511"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 55,
+      "slice_id": "app.py::log_tailer_task@523-528",
+      "slice_name": "log_tailer_task"
+    },
+    "app.py::on_modified@2445-2447": {
+      "callees": [
+        "app.py::call@2431-2437"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::on_modified@2445-2447",
+      "slice_name": "on_modified"
+    },
+    "app.py::search_artifacts@2094-2123": {
+      "callees": [
+        "app.py::_search_artifact_root@1087-1102"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::search_artifacts@2094-2123",
+      "slice_name": "search_artifacts"
+    },
+    "app.py::send_msg@388-392": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::_broadcast_payload@385-395"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::send_msg@388-392",
+      "slice_name": "send_msg"
+    },
+    "app.py::serve_react_catch_all@2402-2421": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::serve_react_catch_all@2402-2421",
+      "slice_name": "serve_react_catch_all"
+    },
+    "app.py::serve_react_root@2382-2399": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::serve_react_root@2382-2399",
+      "slice_name": "serve_react_root"
+    },
+    "app.py::shutdown_event@2515-2567": {
+      "callees": [
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_save_pids@173-185"
+      ],
+      "callees_count": 2,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 30,
+      "slice_id": "app.py::shutdown_event@2515-2567",
+      "slice_name": "shutdown_event"
+    },
+    "app.py::startup_event@2497-2511": {
+      "callees": [
+        "app.py::GifWatcherHandler@2440-2494",
+        "app.py::_emit_terminal_debug@405-421",
+        "app.py::_kill_saved_pids@187-209",
+        "app.py::log_tailer_task@523-528",
+        "app.py::telemetry_ticker@424-447"
+      ],
+      "callees_count": 5,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "HIGH",
+      "risk_score": 75,
+      "slice_id": "app.py::startup_event@2497-2511",
+      "slice_name": "startup_event"
+    },
+    "app.py::stream_status_compat@2315-2335": {
+      "callees": [
+        "app.py::event_gen@2321-2329"
+      ],
+      "callees_count": 1,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "slice_id": "app.py::stream_status_compat@2315-2335",
+      "slice_name": "stream_status_compat"
+    },
+    "app.py::telemetry_ticker@424-447": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "app.py::startup_event@2497-2511"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "app.py::telemetry_ticker@424-447",
+      "slice_name": "telemetry_ticker"
+    },
+    "app.py::websocket_telemetry@2339-2363": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "app.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "app.py::websocket_telemetry@2339-2363",
+      "slice_name": "websocket_telemetry"
+    },
+    "orchestrator/schema_utils.py::_read_json@451-458": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "orchestrator/schema_utils.py",
+      "risk_level": "LOW",
+      "risk_score": 25,
+      "slice_id": "orchestrator/schema_utils.py::_read_json@451-458",
+      "slice_name": "_read_json"
+    },
+    "orchestrator/schema_utils.py::_safe_add_columns@10-15": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [
+        "orchestrator/schema_utils.py::initialize_ledger_schema@64-294",
+        "orchestrator/schema_utils.py::initialize_queue_schema@297-412"
+      ],
+      "callers_count": 2,
+      "entrypoint_context": false,
+      "file_path": "orchestrator/schema_utils.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 50,
+      "slice_id": "orchestrator/schema_utils.py::_safe_add_columns@10-15",
+      "slice_name": "_safe_add_columns"
+    },
+    "orchestrator/schema_utils.py::ensure_ledger_ready@31-61": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "orchestrator/schema_utils.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "orchestrator/schema_utils.py::ensure_ledger_ready@31-61",
+      "slice_name": "ensure_ledger_ready"
+    },
+    "orchestrator/schema_utils.py::get_column_set@18-28": {
+      "callees": [],
+      "callees_count": 0,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "orchestrator/schema_utils.py",
+      "risk_level": "LOW",
+      "risk_score": 0,
+      "slice_id": "orchestrator/schema_utils.py::get_column_set@18-28",
+      "slice_name": "get_column_set"
+    },
+    "orchestrator/schema_utils.py::initialize_ledger_schema@64-294": {
+      "callees": [
+        "orchestrator/schema_utils.py::_safe_add_columns@10-15"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "app.py::control_start@1268-1573"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "orchestrator/schema_utils.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 40,
+      "slice_id": "orchestrator/schema_utils.py::initialize_ledger_schema@64-294",
+      "slice_name": "initialize_ledger_schema"
+    },
+    "orchestrator/schema_utils.py::initialize_queue_schema@297-412": {
+      "callees": [
+        "orchestrator/schema_utils.py::_safe_add_columns@10-15"
+      ],
+      "callees_count": 1,
+      "callers": [
+        "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540"
+      ],
+      "callers_count": 1,
+      "entrypoint_context": false,
+      "file_path": "orchestrator/schema_utils.py",
+      "risk_level": "MEDIUM",
+      "risk_score": 40,
+      "slice_id": "orchestrator/schema_utils.py::initialize_queue_schema@297-412",
+      "slice_name": "initialize_queue_schema"
+    },
+    "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540": {
+      "callees": [
+        "orchestrator/schema_utils.py::_read_json@451-458",
+        "orchestrator/schema_utils.py::initialize_queue_schema@297-412"
+      ],
+      "callees_count": 2,
+      "callers": [],
+      "callers_count": 0,
+      "entrypoint_context": false,
+      "file_path": "orchestrator/schema_utils.py",
+      "risk_level": "LOW",
+      "risk_score": 30,
+      "slice_id": "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540",
+      "slice_name": "migrate_json_queue_to_sqlite"
+    }
+  },
+  "layer_2_8_patch_target_validation": [
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2437,
+        "start": 2424
+      },
+      "slice_id": "app.py::AsyncDebouncer@2424-2437"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 330,
+        "start": 304
+      },
+      "slice_id": "app.py::ControlStageRequest@304-330"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 301,
+        "start": 292
+      },
+      "slice_id": "app.py::ControlStartRequest@292-301"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 334,
+        "start": 333
+      },
+      "slice_id": "app.py::DebugTestRunRequest@333-334"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 378,
+        "start": 368
+      },
+      "slice_id": "app.py::FleetTelemetryResponse@368-378"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 365,
+        "start": 360
+      },
+      "slice_id": "app.py::FleetWorkerStatus@360-365"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2494,
+        "start": 2440
+      },
+      "slice_id": "app.py::GifWatcherHandler@2440-2494"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 357,
+        "start": 350
+      },
+      "slice_id": "app.py::LedgerRowsResponse@350-357"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 347,
+        "start": 345
+      },
+      "slice_id": "app.py::LedgerRunsResponse@345-347"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 342,
+        "start": 337
+      },
+      "slice_id": "app.py::PluginExecuteRequest@337-342"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2429,
+        "start": 2425
+      },
+      "slice_id": "app.py::__init__@2425-2429"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2443,
+        "start": 2441
+      },
+      "slice_id": "app.py::__init__@2441-2443"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 790,
+        "start": 784
+      },
+      "slice_id": "app.py::_active_paths_or_error@784-790"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 915,
+        "start": 906
+      },
+      "slice_id": "app.py::_artifact_hit@906-915"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 395,
+        "start": 385
+      },
+      "slice_id": "app.py::_broadcast_payload@385-395"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 753,
+        "start": 726
+      },
+      "slice_id": "app.py::_build_control_payload_from_request@726-753"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 896,
+        "start": 865
+      },
+      "slice_id": "app.py::_build_plugin_command@865-896"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 658,
+        "start": 651
+      },
+      "slice_id": "app.py::_canonicalize_control_payload@651-658"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 929,
+        "start": 926
+      },
+      "slice_id": "app.py::_coerce_pagination@926-929"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 847,
+        "start": 811
+      },
+      "slice_id": "app.py::_collect_plugin_registry@811-847"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 421,
+        "start": 405
+      },
+      "slice_id": "app.py::_emit_terminal_debug@405-421"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 402,
+        "start": 398
+      },
+      "slice_id": "app.py::_enqueue_telemetry_event@398-402"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1140,
+        "start": 1120
+      },
+      "slice_id": "app.py::_extract_pointcloud_sync@1120-1140"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1118,
+        "start": 1104
+      },
+      "slice_id": "app.py::_extract_tensor_binary_sync@1104-1118"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1084,
+        "start": 1044
+      },
+      "slice_id": "app.py::_fetch_ledger_rows@1044-1084"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2148,
+        "start": 2126
+      },
+      "slice_id": "app.py::_find_artifact_for_config_hash@2126-2148"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1793,
+        "start": 1780
+      },
+      "slice_id": "app.py::_get_dlq_count@1780-1793"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 467,
+        "start": 450
+      },
+      "slice_id": "app.py::_initialize_log_tail_positions@450-467"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 923,
+        "start": 922
+      },
+      "slice_id": "app.py::_is_valid_config_hash@922-923"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 919,
+        "start": 918
+      },
+      "slice_id": "app.py::_is_valid_run_id@918-919"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 209,
+        "start": 187
+      },
+      "slice_id": "app.py::_kill_saved_pids@187-209"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 996,
+        "start": 958
+      },
+      "slice_id": "app.py::_list_known_runs@958-996"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 578,
+        "start": 542
+      },
+      "slice_id": "app.py::_load_pde_history_from_h5@542-578"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 808,
+        "start": 793
+      },
+      "slice_id": "app.py::_load_plugin_manifest@793-808"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 607,
+        "start": 580
+      },
+      "slice_id": "app.py::_plugin_allowed_roots@580-607"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 235,
+        "start": 223
+      },
+      "slice_id": "app.py::_purge_ghost_workers@223-235"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 903,
+        "start": 899
+      },
+      "slice_id": "app.py::_record_plugin_execution_event@899-903"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 781,
+        "start": 756
+      },
+      "slice_id": "app.py::_resolve_control_payload@756-781"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 115,
+        "start": 111
+      },
+      "slice_id": "app.py::_resolve_frontend_build_dir@111-115"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1041,
+        "start": 999
+      },
+      "slice_id": "app.py::_resolve_ledger_run_or_error@999-1041"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 638,
+        "start": 610
+      },
+      "slice_id": "app.py::_resolve_safe_artifact_path@610-638"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 185,
+        "start": 173
+      },
+      "slice_id": "app.py::_save_pids@173-185"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1102,
+        "start": 1087
+      },
+      "slice_id": "app.py::_search_artifact_root@1087-1102"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 955,
+        "start": 932
+      },
+      "slice_id": "app.py::_session_metadata_from_dir@932-955"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 221,
+        "start": 211
+      },
+      "slice_id": "app.py::_stream_subprocess_output@211-221"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 539,
+        "start": 531
+      },
+      "slice_id": "app.py::_tail_file_lines@531-539"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 520,
+        "start": 470
+      },
+      "slice_id": "app.py::_tail_logs_once@470-520"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 723,
+        "start": 661
+      },
+      "slice_id": "app.py::_validate_control_payload@661-723"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 862,
+        "start": 850
+      },
+      "slice_id": "app.py::_validate_plugin_args@850-862"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2494,
+        "start": 2449
+      },
+      "slice_id": "app.py::broadcast_gif_update@2449-2494"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2437,
+        "start": 2431
+      },
+      "slice_id": "app.py::call@2431-2437"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1264,
+        "start": 1144
+      },
+      "slice_id": "app.py::control_stage@1144-1264"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1573,
+        "start": 1268
+      },
+      "slice_id": "app.py::control_start@1268-1573"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1633,
+        "start": 1576
+      },
+      "slice_id": "app.py::control_stop@1576-1633"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1747,
+        "start": 1687
+      },
+      "slice_id": "app.py::debug_run_tests@1687-1747"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1660,
+        "start": 1637
+      },
+      "slice_id": "app.py::debug_terminals@1637-1660"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1683,
+        "start": 1664
+      },
+      "slice_id": "app.py::debug_test_suites@1664-1683"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1937,
+        "start": 1921
+      },
+      "slice_id": "app.py::download_data_file@1921-1937"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2329,
+        "start": 2321
+      },
+      "slice_id": "app.py::event_gen@2321-2329"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2090,
+        "start": 1976
+      },
+      "slice_id": "app.py::execute_plugin@1976-2090"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2311,
+        "start": 2252
+      },
+      "slice_id": "app.py::get_active_run@2252-2311"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1918,
+        "start": 1881
+      },
+      "slice_id": "app.py::get_ledger_rows@1881-1918"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2248,
+        "start": 2214
+      },
+      "slice_id": "app.py::get_pointcloud@2214-2248"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2207,
+        "start": 2174
+      },
+      "slice_id": "app.py::get_pointcloud_by_hash@2174-2207"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1840,
+        "start": 1751
+      },
+      "slice_id": "app.py::get_system_telemetry@1751-1840"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2170,
+        "start": 2152
+      },
+      "slice_id": "app.py::get_tensor_binary@2152-2170"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 276,
+        "start": 241
+      },
+      "slice_id": "app.py::kill_cluster@241-276"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 288,
+        "start": 279
+      },
+      "slice_id": "app.py::kill_worker@279-288"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1868,
+        "start": 1844
+      },
+      "slice_id": "app.py::list_data_files@1844-1868"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1877,
+        "start": 1872
+      },
+      "slice_id": "app.py::list_ledger_runs@1872-1877"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1972,
+        "start": 1959
+      },
+      "slice_id": "app.py::list_tool_plugins@1959-1972"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 1955,
+        "start": 1941
+      },
+      "slice_id": "app.py::list_visualizer_plugins@1941-1955"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 528,
+        "start": 523
+      },
+      "slice_id": "app.py::log_tailer_task@523-528"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2447,
+        "start": 2445
+      },
+      "slice_id": "app.py::on_modified@2445-2447"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2123,
+        "start": 2094
+      },
+      "slice_id": "app.py::search_artifacts@2094-2123"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 392,
+        "start": 388
+      },
+      "slice_id": "app.py::send_msg@388-392"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2421,
+        "start": 2402
+      },
+      "slice_id": "app.py::serve_react_catch_all@2402-2421"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2399,
+        "start": 2382
+      },
+      "slice_id": "app.py::serve_react_root@2382-2399"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2567,
+        "start": 2515
+      },
+      "slice_id": "app.py::shutdown_event@2515-2567"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2511,
+        "start": 2497
+      },
+      "slice_id": "app.py::startup_event@2497-2511"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2335,
+        "start": 2315
+      },
+      "slice_id": "app.py::stream_status_compat@2315-2335"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 447,
+        "start": 424
+      },
+      "slice_id": "app.py::telemetry_ticker@424-447"
+    },
+    {
+      "file": "app.py",
+      "fingerprint": "c177b28f",
+      "lines": {
+        "end": 2363,
+        "start": 2339
+      },
+      "slice_id": "app.py::websocket_telemetry@2339-2363"
+    },
+    {
+      "file": "orchestrator/schema_utils.py",
+      "fingerprint": "87375fa7",
+      "lines": {
+        "end": 458,
+        "start": 451
+      },
+      "slice_id": "orchestrator/schema_utils.py::_read_json@451-458"
+    },
+    {
+      "file": "orchestrator/schema_utils.py",
+      "fingerprint": "87375fa7",
+      "lines": {
+        "end": 15,
+        "start": 10
+      },
+      "slice_id": "orchestrator/schema_utils.py::_safe_add_columns@10-15"
+    },
+    {
+      "file": "orchestrator/schema_utils.py",
+      "fingerprint": "87375fa7",
+      "lines": {
+        "end": 61,
+        "start": 31
+      },
+      "slice_id": "orchestrator/schema_utils.py::ensure_ledger_ready@31-61"
+    },
+    {
+      "file": "orchestrator/schema_utils.py",
+      "fingerprint": "87375fa7",
+      "lines": {
+        "end": 28,
+        "start": 18
+      },
+      "slice_id": "orchestrator/schema_utils.py::get_column_set@18-28"
+    },
+    {
+      "file": "orchestrator/schema_utils.py",
+      "fingerprint": "87375fa7",
+      "lines": {
+        "end": 294,
+        "start": 64
+      },
+      "slice_id": "orchestrator/schema_utils.py::initialize_ledger_schema@64-294"
+    },
+    {
+      "file": "orchestrator/schema_utils.py",
+      "fingerprint": "87375fa7",
+      "lines": {
+        "end": 412,
+        "start": 297
+      },
+      "slice_id": "orchestrator/schema_utils.py::initialize_queue_schema@297-412"
+    },
+    {
+      "file": "orchestrator/schema_utils.py",
+      "fingerprint": "87375fa7",
+      "lines": {
+        "end": 540,
+        "start": 415
+      },
+      "slice_id": "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540"
+    }
+  ],
+  "layer_2_intelligence": [
+    {
+      "call_graph": [
+        "RuntimeError",
+        "_read_json",
+        "_safe_add_columns",
+        "abspath",
+        "close",
+        "commit",
+        "connect",
+        "cursor",
+        "dirname",
+        "dumps",
+        "execute",
+        "exists",
+        "fetchall",
+        "fetchone",
+        "float",
+        "get",
+        "initialize_ledger_schema",
+        "initialize_queue_schema",
+        "int",
+        "isinstance",
+        "issubset",
+        "items",
+        "load",
+        "lower",
+        "makedirs",
+        "open",
+        "set",
+        "sleep",
+        "str",
+        "time",
+        "uniform"
+      ],
+      "fingerprint": {
+        "mtime_iso": "2026-03-21T09:35:33.049492",
+        "sha1": "87375fa7",
+        "size_bytes": 19914
+      },
+      "import_graph": [
+        "json",
+        "os",
+        "random",
+        "sqlite3",
+        "time",
+        "typing.Dict",
+        "typing.Iterable",
+        "typing.Optional",
+        "typing.Set",
+        "typing.Tuple"
+      ],
+      "is_entry_point": false,
+      "metadata": null,
+      "path": "orchestrator/schema_utils.py",
+      "slices": [
+        {
+          "calls": [
+            "execute",
+            "fetchall"
+          ],
+          "code": "  10 | def _safe_add_columns(cursor: sqlite3.Cursor, table_name: str, columns: Iterable[Tuple[str, str]]) -> None:\n  11 |     cursor.execute(f\"PRAGMA table_info({table_name})\")\n  12 |     existing = {row[1] for row in cursor.fetchall()}\n  13 |     for column_name, column_spec in columns:\n  14 |         if column_name not in existing:\n  15 |             cursor.execute(f\"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_spec}\")",
+          "end_line": 15,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "existing"
+          ],
+          "name": "_safe_add_columns",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "cursor",
+              "table_name",
+              "columns"
+            ],
+            "calls": [
+              "execute",
+              "fetchall"
+            ],
+            "returns": "None",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "orchestrator/schema_utils.py::_safe_add_columns@10-15",
+          "start_line": 10,
+          "type": "function"
+        },
+        {
+          "calls": [
+            "RuntimeError",
+            "_safe_add_columns",
+            "close",
+            "commit",
+            "connect",
+            "cursor",
+            "execute",
+            "initialize_ledger_schema",
+            "lower",
+            "sleep",
+            "str",
+            "uniform"
+          ],
+          "code": "  64 | def initialize_ledger_schema(db_path: str, _retries: int = 3) -> bool:\n  65 |     \"\"\"\n  66 |     Initialize simulation ledger schema if it doesn't exist.\n  67 |     Creates and migrates all ASTE tables used by orchestrator and hunter modules.\n  68 |     Returns True if successful, raises RuntimeError on failure.\n  69 |     Retries up to 3 times on 'database is locked' (safe under concurrent init).\n  70 |     \"\"\"\n  71 |     conn = None\n  72 |     try:\n  73 |         conn = sqlite3.connect(db_path, timeout=30.0, check_same_thread=False)\n  74 |         conn.execute(\"PRAGMA journal_mode=WAL;\")\n  75 |         conn.execute(\"PRAGMA synchronous=NORMAL;\")\n  76 |         conn.execute(\"PRAGMA busy_timeout=30000;\")\n  77 |         cursor = conn.cursor()\n  78 |         \n  79 |         # Create runs table\n  80 |         cursor.execute(\n  81 |             '''\n  82 |             CREATE TABLE IF NOT EXISTS runs (\n  83 |                 config_hash TEXT PRIMARY KEY,\n  84 |                 generation INTEGER,\n  85 |                 status TEXT,\n  86 |                 fitness REAL,\n  87 |                 origin TEXT DEFAULT 'NATURAL',\n  88 |                 parent_1 TEXT,\n  89 |                 parent_2 TEXT,\n  90 |                 staged_path TEXT,\n  91 |                 staged_at TEXT,\n  92 |                 staged_config_hash TEXT,\n  93 |                 timestamp DATETIME DEFAULT CURRENT_TIMESTAMP\n  94 |             )\n  95 |             '''\n  96 |         )\n  97 |         \n  98 |         # Create parameters table\n  99 |         cursor.execute(\n 100 |             '''\n 101 |             CREATE TABLE IF NOT EXISTS parameters (\n 102 |                 config_hash TEXT PRIMARY KEY,\n 103 |                 param_D REAL,\n 104 |                 param_eta REAL,\n 105 |                 param_rho_vac REAL,\n 106 |                 param_a_coupling REAL,\n 107 |                 param_splash_coupling REAL,\n 108 |                 param_splash_fraction REAL\n 109 |             )\n 110 |             '''\n 111 |         )\n 112 |         \n 113 |         # Create metrics table (superset schema)\n 114 |         cursor.execute(\n 115 |             '''\n 116 |             CREATE TABLE IF NOT EXISTS metrics (\n 117 |                 config_hash TEXT PRIMARY KEY,\n 118 |                 log_prime_sse REAL,\n 119 |                 bragg_peaks_detected INTEGER,\n 120 |                 n_bragg_peaks INTEGER,\n 121 |                 bragg_prime_sse REAL,\n 122 |                 collapse_event_count INTEGER,\n 123 |                 pcs REAL,\n 124 |                 primary_harmonic_error REAL,\n 125 |                 missing_peak_penalty REAL,\n 126 |                 noise_penalty REAL,\n 127 |                 sse_null_phase_scramble REAL,\n 128 |                 sse_null_target_shuffle REAL,\n 129 |                 pli REAL,\n 130 |                 ic REAL,\n 131 |                 c4_contrast REAL,\n 132 |                 ablated_c4_contrast REAL,\n 133 |                 j_info_mean REAL,\n 134 |                 grad_phase_var REAL,\n 135 |                 max_amp_peak REAL,\n 136 |                 clamp_fraction_mean REAL,\n 137 |                 omega_sat_mean REAL,\n 138 |                 dominant_peak_k REAL,\n 139 |                 secondary_peak_k REAL,\n 140 |                 stage4_early_reject INTEGER DEFAULT 0,\n 141 |                 basin_id INTEGER DEFAULT -1,\n 142 |                 origin TEXT DEFAULT 'NATURAL'\n 143 |             )\n 144 |             '''\n 145 |         )\n 146 | \n 147 |         cursor.execute(\n 148 |             '''\n 149 |             CREATE TABLE IF NOT EXISTS results (\n 150 |                 config_hash TEXT PRIMARY KEY,\n 151 |                 generation INTEGER,\n 152 |                 param_D REAL,\n 153 |                 param_eta REAL,\n 154 |                 param_rho_vac REAL,\n 155 |                 param_a_coupling REAL,\n 156 |                 param_splash_coupling REAL,\n 157 |                 param_splash_fraction REAL,\n 158 |                 log_prime_sse REAL,\n 159 |                 fitness REAL,\n 160 |                 parent_1 TEXT,\n 161 |                 parent_2 TEXT\n 162 |             )\n 163 |             '''\n 164 |         )\n 165 | \n 166 |         cursor.execute(\n 167 |             '''\n 168 |             CREATE TABLE IF NOT EXISTS pareto_archive (\n 169 |                 config_hash TEXT PRIMARY KEY,\n 170 |                 generation INTEGER,\n 171 |                 log_prime_sse REAL,\n 172 |                 fitness REAL\n 173 |             )\n 174 |             '''\n 175 |         )\n 176 | \n 177 |         cursor.execute(\n 178 |             '''\n 179 |             CREATE TABLE IF NOT EXISTS spectral_basins (\n 180 |                 basin_id INTEGER PRIMARY KEY AUTOINCREMENT,\n 181 |                 k1_mean REAL,\n 182 |                 k2_mean REAL,\n 183 |                 pcs_mean REAL,\n 184 |                 best_error REAL,\n 185 |                 population_size INTEGER,\n 186 |                 generation_first_seen INTEGER,\n 187 |                 generation_last_seen INTEGER,\n 188 |                 stagnant_generations INTEGER DEFAULT 0\n 189 |             )\n 190 |             '''\n 191 |         )\n 192 | \n 193 |         cursor.execute(\n 194 |             '''\n 195 |             CREATE TABLE IF NOT EXISTS dead_letter_queue (\n 196 |                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n 197 |                 claim_token TEXT,\n 198 |                 worker_id TEXT,\n 199 |                 retry_count INTEGER DEFAULT 0,\n 200 |                 payload TEXT NOT NULL,\n 201 |                 failed_at REAL,\n 202 |                 reason TEXT,\n 203 |                 job_id TEXT,\n 204 |                 config_hash TEXT,\n 205 |                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP\n 206 |             )\n 207 |             '''\n 208 |         )\n 209 | \n 210 |         cursor.execute(\"CREATE INDEX IF NOT EXISTS idx_generation ON runs(generation)\")\n 211 |         cursor.execute(\"CREATE INDEX IF NOT EXISTS idx_metrics_sse ON metrics(log_prime_sse ASC)\")\n 212 |         cursor.execute(\"CREATE INDEX IF NOT EXISTS idx_runs_generation ON runs(generation DESC)\")\n 213 |         \n 214 |         _safe_add_columns(\n 215 |             cursor,\n 216 |             \"runs\",\n 217 |             (\n 218 |                 (\"origin\", \"TEXT DEFAULT 'NATURAL'\"),\n 219 |                 (\"timestamp\", \"DATETIME\"),\n 220 |                 (\"parent_1\", \"TEXT\"),\n 221 |                 (\"parent_2\", \"TEXT\"),\n 222 |                 (\"staged_path\", \"TEXT\"),\n 223 |                 (\"staged_at\", \"TEXT\"),\n 224 |                 (\"staged_config_hash\", \"TEXT\"),\n 225 |                 (\"status\", \"TEXT\"), # <-- ADDED BY PATCH\n 226 |                 (\"fitness\", \"REAL\") # <-- ADDED BY PATCH\n 227 |             ),\n 228 |         )\n 229 | \n 230 |         _safe_add_columns(\n 231 |             cursor,\n 232 |             \"parameters\",\n 233 |             (\n 234 |                 (\"param_D\", \"REAL\"),\n 235 |                 (\"param_eta\", \"REAL\"),\n 236 |                 (\"param_a\", \"REAL\"),\n 237 |                 (\"param_rho_vac\", \"REAL\"),\n 238 |             ),\n 239 |         )\n 240 | \n 241 |         _safe_add_columns(\n 242 |             cursor,\n 243 |             \"metrics\",\n 244 |             (\n 245 |                 (\"bragg_peaks_detected\", \"INTEGER\"),\n 246 |                 (\"n_bragg_peaks\", \"INTEGER\"),\n 247 |                 (\"bragg_prime_sse\", \"REAL\"),\n 248 |                 (\"collapse_event_count\", \"INTEGER DEFAULT 0\"),\n 249 |                 (\"pcs\", \"REAL\"),\n 250 |                 (\"primary_harmonic_error\", \"REAL DEFAULT 999.0\"),\n 251 |                 (\"missing_peak_penalty\", \"REAL DEFAULT 0.0\"),\n 252 |                 (\"noise_penalty\", \"REAL DEFAULT 0.0\"),\n 253 |                 (\"sse_null_phase_scramble\", \"REAL\"),\n 254 |                 (\"sse_null_target_shuffle\", \"REAL\"),\n 255 |                 (\"pli\", \"REAL\"),\n 256 |                 (\"ic\", \"REAL\"),\n 257 |                 (\"c4_contrast\", \"REAL\"),\n 258 |                 (\"ablated_c4_contrast\", \"REAL\"),\n 259 |                 (\"j_info_mean\", \"REAL\"),\n 260 |                 (\"grad_phase_var\", \"REAL\"),\n 261 |                 (\"max_amp_peak\", \"REAL\"),\n 262 |                 (\"clamp_fraction_mean\", \"REAL\"),\n 263 |                 (\"omega_sat_mean\", \"REAL\"),\n 264 |                 (\"dominant_peak_k\", \"REAL DEFAULT 0.0\"),\n 265 |                 (\"secondary_peak_k\", \"REAL DEFAULT 0.0\"),\n 266 |                 (\"stage4_early_reject\", \"INTEGER DEFAULT 0\"),\n 267 |                 (\"basin_id\", \"INTEGER DEFAULT -1\"),\n 268 |                 (\"origin\", \"TEXT DEFAULT 'NATURAL'\"),\n 269 |                 (\"fitness\", \"REAL DEFAULT 0.0\"),\n 270 |                 (\"quantum_falsifiability\", \"REAL\"), # <-- ADDED BY PATCH\n 271 |             ),\n 272 |         )\n 273 |         \n 274 |         conn.commit()\n 275 |         conn.close()\n 276 |         return True\n 277 |     except sqlite3.OperationalError as e:\n 278 |         if conn is not None:\n 279 |             try:\n 280 |                 conn.close()\n 281 |             except Exception:\n 282 |                 pass\n 283 |         if \"database is locked\" in str(e).lower() and _retries > 0:\n 284 |             sleep_s = 0.2 * (2 ** (3 - _retries)) + random.uniform(0.0, 0.1)\n 285 |             time.sleep(sleep_s)\n 286 |             return initialize_ledger_schema(db_path, _retries=_retries - 1)\n 287 |         raise RuntimeError(f\"Failed to initialize ledger schema: {e}\")\n 288 |     except Exception as e:\n 289 |         if conn is not None:\n 290 |             try:\n 291 |                 conn.close()\n 292 |             except Exception:\n 293 |                 pass\n 294 |         raise RuntimeError(f\"Failed to initialize ledger schema: {e}\")",
+          "end_line": 294,
+          "gpu_profile": {
+            "backend": "generic",
+            "device": "CPU/Unknown"
+          },
+          "mutations": [
+            "conn",
+            "cursor",
+            "sleep_s"
+          ],
+          "name": "initialize_ledger_schema",
+          "operator_type": "general operator",
+          "signature": {
+            "args": [
+              "db_path",
+              "_retries"
+            ],
+            "calls": [
+              "RuntimeError",
+              "_safe_add_columns",
+              "close",
+              "commit",
+              "connect",
+              "cursor",
+              "execute",
+              "initialize_ledger_schema",
+              "lower",
+              "sleep",
+              "str",
+              "uniform"
+            ],
+            "returns": "bool",
+            "side_effects": [
+              "state_mutation"
+            ]
+          },
+          "slice_id": "orchestrator/schema_utils.py::initialize_ledger_schema@64-294",
+          "start_line": 64,
+          "type": "function"
+        }
+      ],
+      "syntax_valid": true
+    },
+    {
+      "call_graph": [
+        "AsyncDebouncer",
+        "FastAPI",
+        "Field",
+        "File",
+        "FileResponse",
+        "FleetTelemetryResponse",
+        "FleetWorkerStatus",
+        "GifWatcherHandler",
+        "HTMLResponse",
+        "HTTPException",
+        "JSONResponse",
+        "KeyError",
+        "LedgerRowsResponse",
+        "LedgerRunsResponse",
+        "Observer",
+        "Path",
+        "Popen",
+        "Process",
+        "Queue",
+        "QueueManager",
+        "Response",
+        "StaticFiles",
+        "StreamingResponse",
+        "ValueError",
+        "WindowsProactorEventLoopPolicy",
+        "_active_paths_or_error",
+        "_artifact_hit",
+        "_broadcast_payload",
+        "_build_control_payload_from_request",
+        "_build_plugin_command",
+        "_canonicalize_control_payload",
+        "_coerce_pagination",
+        "_collect_plugin_registry",
+        "_emit_terminal_debug",
+        "_enqueue_telemetry_event",
+        "_find_artifact_for_config_hash",
+        "_initialize_log_tail_positions",
+        "_is_valid_config_hash",
+        "_is_valid_run_id",
+        "_kill_saved_pids",
+        "_list_known_runs",
+        "_load_pde_history_from_h5",
+        "_load_plugin_manifest",
+        "_plugin_allowed_roots",
+        "_purge_ghost_workers",
+        "_record_plugin_execution_event",
+        "_resolve_control_payload",
+        "_resolve_frontend_build_dir",
+        "_resolve_ledger_run_or_error",
+        "_resolve_safe_artifact_path",
+        "_save_pids",
+        "_search_artifact_root",
+        "_session_metadata_from_dir",
+        "_tail_file_lines",
+        "_tail_logs_once",
+        "_validate_control_payload",
+        "_validate_plugin_args",
+        "abs",
+        "accept",
+        "add",
+        "add_middleware",
+        "any",
+        "append",
+        "as_posix",
+        "asarray",
+        "astype",
+        "bool",
+        "call",
+        "call_later",
+        "callback",
+        "cancel",
+        "clear_active_run_pointer",
+        "clear_all_workers",
+        "clear_worker",
+        "clip",
+        "close",
+        "column_stack",
+        "connect",
+        "copy",
+        "create_session_workspace",
+        "create_task",
+        "cursor",
+        "cwd",
+        "decode",
+        "dict",
+        "discard",
+        "dump",
+        "dumps",
+        "empty",
+        "encode",
+        "endswith",
+        "error",
+        "event_gen",
+        "execute",
+        "exists",
+        "expanduser",
+        "extend",
+        "fetchall",
+        "fetchone",
+        "flatten",
+        "float",
+        "format_exc",
+        "from_params",
+        "fromtimestamp",
+        "frozenset",
+        "fullmatch",
+        "gather",
+        "get",
+        "get_claim_counts_by_worker",
+        "get_nowait",
+        "get_running_loop",
+        "get_telemetry_counters",
+        "get_worker_heartbeats",
+        "getattr",
+        "getenv",
+        "glob",
+        "hexdigest",
+        "info",
+        "init_run_manifest",
+        "initialize_ledger_schema",
+        "int",
+        "is_absolute",
+        "is_dir",
+        "is_file",
+        "iscomplexobj",
+        "isinstance",
+        "isoformat",
+        "items",
+        "iterdir",
+        "join",
+        "keys",
+        "kill",
+        "len",
+        "list",
+        "list_active_workers",
+        "list_stale_workers",
+        "load",
+        "loads",
+        "log_tailer_task",
+        "lower",
+        "max",
+        "min",
+        "mkdir",
+        "mount",
+        "normalize_run_mode",
+        "now",
+        "on_event",
+        "open",
+        "pop",
+        "post",
+        "print",
+        "process_iter",
+        "purge_old_artifacts",
+        "push_job",
+        "push_jobs_batch",
+        "put_nowait",
+        "range",
+        "ravel",
+        "read",
+        "read_active_run_pointer",
+        "read_text",
+        "readline",
+        "receive_text",
+        "relative_to",
+        "replace",
+        "resolve",
+        "resolve_active_session_paths",
+        "resolve_backlog_source_path",
+        "resolve_generation_dir",
+        "reversed",
+        "rglob",
+        "rsplit",
+        "rstrip",
+        "run",
+        "run_in_threadpool",
+        "run_manifest_path",
+        "schedule",
+        "seek",
+        "send_msg",
+        "send_text",
+        "set",
+        "set_event_loop_policy",
+        "sha256",
+        "size",
+        "sleep",
+        "sort",
+        "sorted",
+        "splitlines",
+        "start",
+        "startswith",
+        "stat",
+        "stop",
+        "str",
+        "strip",
+        "telemetry_ticker",
+        "tell",
+        "terminate",
+        "time",
+        "to_json",
+        "tobytes",
+        "total_seconds",
+        "unlink",
+        "upper",
+        "wait",
+        "wait_for",
+        "warning",
+        "websocket",
+        "where",
+        "write",
+        "write_active_run_pointer_atomic",
+        "write_text"
+      ],
+      "fingerprint": {
+        "mtime_iso": "2026-03-21T09:22:30.506874",
+        "sha1": "c177b28f",
+        "size_bytes": 102396
+      },
+      "import_graph": [
+        "asyncio",
+        "config_utils.ActiveRunPointerError",
+        "config_utils.RUNS_ROOT_DIR",
+        "config_utils.SESSION_DB_BASENAME",
+        "config_utils.clear_active_run_pointer",
+        "config_utils.create_session_workspace",
+        "config_utils.ensure_generation_dir",
+        "config_utils.init_run_manifest",
+        "config_utils.normalize_run_mode",
+        "config_utils.read_active_run_pointer",
+        "config_utils.resolve_active_session_paths",
+        "config_utils.resolve_backlog_source_path",
+        "config_utils.resolve_generation_dir",
+        "config_utils.run_manifest_path",
+        "config_utils.update_run_manifest_generation",
+        "config_utils.write_active_run_pointer_atomic",
+        "datetime.datetime",
+        "datetime.timezone",
+        "fastapi.FastAPI",
+        "fastapi.HTTPException",
+        "fastapi.Response",
+        "fastapi.WebSocket",
+        "fastapi.WebSocketDisconnect",
+        "fastapi.concurrency.run_in_threadpool",
+        "fastapi.middleware.cors.CORSMiddleware",
+        "fastapi.responses.FileResponse",
+        "fastapi.responses.HTMLResponse",
+        "fastapi.responses.JSONResponse",
+        "fastapi.responses.StreamingResponse",
+        "fastapi.staticfiles.StaticFiles",
+        "h5py",
+        "hashlib",
+        "json",
+        "logging",
+        "numpy",
+        "orchestrator.job_manifest.JobManifest",
+        "orchestrator.scheduling.queue_manager.QueueManager",
+        "orchestrator.schema_utils.initialize_ledger_schema",
+        "orchestrator.storage.artifact_gc.purge_old_artifacts",
+        "os",
+        "pathlib.Path",
+        "psutil",
+        "pydantic.BaseModel",
+        "pydantic.Field",
+        "re",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "time",
+        "traceback",
+        "typing.Any",
+        "typing.Dict",
+        "watchdog.events.FileSystemEventHandler",
+        "watchdog.observers.Observer"
+      ],
+      "is_entry_point": false,
+      "metadata": null,
+      "path": "app.py",
+      "slices": [],
+      "syntax_valid": true
+    }
+  ],
+  "layer_3_full_files": [],
+  "meta": {
+    "agent_context": {
+      "role": "architecture",
+      "target": "initialize_ledger_schema",
+      "task": "Audit SQLite schema migration, table initialization, and missing column handling"
+    },
+    "bundle_schema_version": "aletheia_bundle_v5.2",
+    "deterministic": true,
+    "generated_at": null,
+    "project": "quantule_mapper",
+    "stats": {
+      "bundled": 2,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_by_ext": {},
+      "skipped_details": {
+        "binary_or_ext": 0,
+        "outside_base": 0,
+        "oversize": 0
+      }
+    },
+    "system_purpose": "This system simulates nonlinear complex field dynamics with geometry feedback to test the hypothesis that prime-log spectral locking emerges in a conformal scalar field system."
+  },
+  "numerical_guarantees": [],
+  "numerical_operators": {
+    "app.py::AsyncDebouncer": {
+      "slice_id": "app.py::AsyncDebouncer@2424-2437",
+      "type": "general operator"
+    },
+    "app.py::ControlStageRequest": {
+      "slice_id": "app.py::ControlStageRequest@304-330",
+      "type": "general operator"
+    },
+    "app.py::ControlStartRequest": {
+      "slice_id": "app.py::ControlStartRequest@292-301",
+      "type": "general operator"
+    },
+    "app.py::DebugTestRunRequest": {
+      "slice_id": "app.py::DebugTestRunRequest@333-334",
+      "type": "general operator"
+    },
+    "app.py::FleetTelemetryResponse": {
+      "slice_id": "app.py::FleetTelemetryResponse@368-378",
+      "type": "general operator"
+    },
+    "app.py::FleetWorkerStatus": {
+      "slice_id": "app.py::FleetWorkerStatus@360-365",
+      "type": "general operator"
+    },
+    "app.py::GifWatcherHandler": {
+      "slice_id": "app.py::GifWatcherHandler@2440-2494",
+      "type": "general operator"
+    },
+    "app.py::LedgerRowsResponse": {
+      "slice_id": "app.py::LedgerRowsResponse@350-357",
+      "type": "general operator"
+    },
+    "app.py::LedgerRunsResponse": {
+      "slice_id": "app.py::LedgerRunsResponse@345-347",
+      "type": "general operator"
+    },
+    "app.py::PluginExecuteRequest": {
+      "slice_id": "app.py::PluginExecuteRequest@337-342",
+      "type": "general operator"
+    },
+    "app.py::__init__": {
+      "slice_id": "app.py::__init__@2441-2443",
+      "type": "general operator"
+    },
+    "app.py::_active_paths_or_error": {
+      "slice_id": "app.py::_active_paths_or_error@784-790",
+      "type": "general operator"
+    },
+    "app.py::_artifact_hit": {
+      "slice_id": "app.py::_artifact_hit@906-915",
+      "type": "general operator"
+    },
+    "app.py::_broadcast_payload": {
+      "slice_id": "app.py::_broadcast_payload@385-395",
+      "type": "general operator"
+    },
+    "app.py::_build_control_payload_from_request": {
+      "slice_id": "app.py::_build_control_payload_from_request@726-753",
+      "type": "general operator"
+    },
+    "app.py::_build_plugin_command": {
+      "slice_id": "app.py::_build_plugin_command@865-896",
+      "type": "general operator"
+    },
+    "app.py::_canonicalize_control_payload": {
+      "slice_id": "app.py::_canonicalize_control_payload@651-658",
+      "type": "general operator"
+    },
+    "app.py::_coerce_pagination": {
+      "slice_id": "app.py::_coerce_pagination@926-929",
+      "type": "general operator"
+    },
+    "app.py::_collect_plugin_registry": {
+      "slice_id": "app.py::_collect_plugin_registry@811-847",
+      "type": "general operator"
+    },
+    "app.py::_emit_terminal_debug": {
+      "slice_id": "app.py::_emit_terminal_debug@405-421",
+      "type": "general operator"
+    },
+    "app.py::_enqueue_telemetry_event": {
+      "slice_id": "app.py::_enqueue_telemetry_event@398-402",
+      "type": "general operator"
+    },
+    "app.py::_extract_pointcloud_sync": {
+      "slice_id": "app.py::_extract_pointcloud_sync@1120-1140",
+      "type": "general operator"
+    },
+    "app.py::_extract_tensor_binary_sync": {
+      "slice_id": "app.py::_extract_tensor_binary_sync@1104-1118",
+      "type": "geometry mapping"
+    },
+    "app.py::_fetch_ledger_rows": {
+      "slice_id": "app.py::_fetch_ledger_rows@1044-1084",
+      "type": "general operator"
+    },
+    "app.py::_find_artifact_for_config_hash": {
+      "slice_id": "app.py::_find_artifact_for_config_hash@2126-2148",
+      "type": "general operator"
+    },
+    "app.py::_get_dlq_count": {
+      "slice_id": "app.py::_get_dlq_count@1780-1793",
+      "type": "general operator"
+    },
+    "app.py::_initialize_log_tail_positions": {
+      "slice_id": "app.py::_initialize_log_tail_positions@450-467",
+      "type": "general operator"
+    },
+    "app.py::_is_valid_config_hash": {
+      "slice_id": "app.py::_is_valid_config_hash@922-923",
+      "type": "general operator"
+    },
+    "app.py::_is_valid_run_id": {
+      "slice_id": "app.py::_is_valid_run_id@918-919",
+      "type": "general operator"
+    },
+    "app.py::_kill_saved_pids": {
+      "slice_id": "app.py::_kill_saved_pids@187-209",
+      "type": "general operator"
+    },
+    "app.py::_list_known_runs": {
+      "slice_id": "app.py::_list_known_runs@958-996",
+      "type": "general operator"
+    },
+    "app.py::_load_pde_history_from_h5": {
+      "slice_id": "app.py::_load_pde_history_from_h5@542-578",
+      "type": "general operator"
+    },
+    "app.py::_load_plugin_manifest": {
+      "slice_id": "app.py::_load_plugin_manifest@793-808",
+      "type": "general operator"
+    },
+    "app.py::_plugin_allowed_roots": {
+      "slice_id": "app.py::_plugin_allowed_roots@580-607",
+      "type": "general operator"
+    },
+    "app.py::_purge_ghost_workers": {
+      "slice_id": "app.py::_purge_ghost_workers@223-235",
+      "type": "general operator"
+    },
+    "app.py::_record_plugin_execution_event": {
+      "slice_id": "app.py::_record_plugin_execution_event@899-903",
+      "type": "general operator"
+    },
+    "app.py::_resolve_control_payload": {
+      "slice_id": "app.py::_resolve_control_payload@756-781",
+      "type": "general operator"
+    },
+    "app.py::_resolve_frontend_build_dir": {
+      "slice_id": "app.py::_resolve_frontend_build_dir@111-115",
+      "type": "general operator"
+    },
+    "app.py::_resolve_ledger_run_or_error": {
+      "slice_id": "app.py::_resolve_ledger_run_or_error@999-1041",
+      "type": "general operator"
+    },
+    "app.py::_resolve_safe_artifact_path": {
+      "slice_id": "app.py::_resolve_safe_artifact_path@610-638",
+      "type": "general operator"
+    },
+    "app.py::_save_pids": {
+      "slice_id": "app.py::_save_pids@173-185",
+      "type": "general operator"
+    },
+    "app.py::_search_artifact_root": {
+      "slice_id": "app.py::_search_artifact_root@1087-1102",
+      "type": "general operator"
+    },
+    "app.py::_session_metadata_from_dir": {
+      "slice_id": "app.py::_session_metadata_from_dir@932-955",
+      "type": "general operator"
+    },
+    "app.py::_stream_subprocess_output": {
+      "slice_id": "app.py::_stream_subprocess_output@211-221",
+      "type": "general operator"
+    },
+    "app.py::_tail_file_lines": {
+      "slice_id": "app.py::_tail_file_lines@531-539",
+      "type": "general operator"
+    },
+    "app.py::_tail_logs_once": {
+      "slice_id": "app.py::_tail_logs_once@470-520",
+      "type": "general operator"
+    },
+    "app.py::_validate_control_payload": {
+      "slice_id": "app.py::_validate_control_payload@661-723",
+      "type": "validation operator"
+    },
+    "app.py::_validate_plugin_args": {
+      "slice_id": "app.py::_validate_plugin_args@850-862",
+      "type": "validation operator"
+    },
+    "app.py::broadcast_gif_update": {
+      "slice_id": "app.py::broadcast_gif_update@2449-2494",
+      "type": "general operator"
+    },
+    "app.py::call": {
+      "slice_id": "app.py::call@2431-2437",
+      "type": "general operator"
+    },
+    "app.py::control_stage": {
+      "slice_id": "app.py::control_stage@1144-1264",
+      "type": "general operator"
+    },
+    "app.py::control_start": {
+      "slice_id": "app.py::control_start@1268-1573",
+      "type": "general operator"
+    },
+    "app.py::control_stop": {
+      "slice_id": "app.py::control_stop@1576-1633",
+      "type": "general operator"
+    },
+    "app.py::debug_run_tests": {
+      "slice_id": "app.py::debug_run_tests@1687-1747",
+      "type": "general operator"
+    },
+    "app.py::debug_terminals": {
+      "slice_id": "app.py::debug_terminals@1637-1660",
+      "type": "general operator"
+    },
+    "app.py::debug_test_suites": {
+      "slice_id": "app.py::debug_test_suites@1664-1683",
+      "type": "general operator"
+    },
+    "app.py::download_data_file": {
+      "slice_id": "app.py::download_data_file@1921-1937",
+      "type": "general operator"
+    },
+    "app.py::event_gen": {
+      "slice_id": "app.py::event_gen@2321-2329",
+      "type": "general operator"
+    },
+    "app.py::execute_plugin": {
+      "slice_id": "app.py::execute_plugin@1976-2090",
+      "type": "general operator"
+    },
+    "app.py::get_active_run": {
+      "slice_id": "app.py::get_active_run@2252-2311",
+      "type": "general operator"
+    },
+    "app.py::get_ledger_rows": {
+      "slice_id": "app.py::get_ledger_rows@1881-1918",
+      "type": "general operator"
+    },
+    "app.py::get_pointcloud": {
+      "slice_id": "app.py::get_pointcloud@2214-2248",
+      "type": "general operator"
+    },
+    "app.py::get_pointcloud_by_hash": {
+      "slice_id": "app.py::get_pointcloud_by_hash@2174-2207",
+      "type": "general operator"
+    },
+    "app.py::get_system_telemetry": {
+      "slice_id": "app.py::get_system_telemetry@1751-1840",
+      "type": "general operator"
+    },
+    "app.py::get_tensor_binary": {
+      "slice_id": "app.py::get_tensor_binary@2152-2170",
+      "type": "geometry mapping"
+    },
+    "app.py::kill_cluster": {
+      "slice_id": "app.py::kill_cluster@241-276",
+      "type": "general operator"
+    },
+    "app.py::kill_worker": {
+      "slice_id": "app.py::kill_worker@279-288",
+      "type": "general operator"
+    },
+    "app.py::list_data_files": {
+      "slice_id": "app.py::list_data_files@1844-1868",
+      "type": "general operator"
+    },
+    "app.py::list_ledger_runs": {
+      "slice_id": "app.py::list_ledger_runs@1872-1877",
+      "type": "general operator"
+    },
+    "app.py::list_tool_plugins": {
+      "slice_id": "app.py::list_tool_plugins@1959-1972",
+      "type": "general operator"
+    },
+    "app.py::list_visualizer_plugins": {
+      "slice_id": "app.py::list_visualizer_plugins@1941-1955",
+      "type": "general operator"
+    },
+    "app.py::log_tailer_task": {
+      "slice_id": "app.py::log_tailer_task@523-528",
+      "type": "general operator"
+    },
+    "app.py::on_modified": {
+      "slice_id": "app.py::on_modified@2445-2447",
+      "type": "general operator"
+    },
+    "app.py::search_artifacts": {
+      "slice_id": "app.py::search_artifacts@2094-2123",
+      "type": "general operator"
+    },
+    "app.py::send_msg": {
+      "slice_id": "app.py::send_msg@388-392",
+      "type": "general operator"
+    },
+    "app.py::serve_react_catch_all": {
+      "slice_id": "app.py::serve_react_catch_all@2402-2421",
+      "type": "general operator"
+    },
+    "app.py::serve_react_root": {
+      "slice_id": "app.py::serve_react_root@2382-2399",
+      "type": "general operator"
+    },
+    "app.py::shutdown_event": {
+      "slice_id": "app.py::shutdown_event@2515-2567",
+      "type": "general operator"
+    },
+    "app.py::startup_event": {
+      "slice_id": "app.py::startup_event@2497-2511",
+      "type": "general operator"
+    },
+    "app.py::stream_status_compat": {
+      "slice_id": "app.py::stream_status_compat@2315-2335",
+      "type": "general operator"
+    },
+    "app.py::telemetry_ticker": {
+      "slice_id": "app.py::telemetry_ticker@424-447",
+      "type": "general operator"
+    },
+    "app.py::websocket_telemetry": {
+      "slice_id": "app.py::websocket_telemetry@2339-2363",
+      "type": "general operator"
+    },
+    "orchestrator/schema_utils.py::_read_json": {
+      "slice_id": "orchestrator/schema_utils.py::_read_json@451-458",
+      "type": "general operator"
+    },
+    "orchestrator/schema_utils.py::_safe_add_columns": {
+      "slice_id": "orchestrator/schema_utils.py::_safe_add_columns@10-15",
+      "type": "general operator"
+    },
+    "orchestrator/schema_utils.py::ensure_ledger_ready": {
+      "slice_id": "orchestrator/schema_utils.py::ensure_ledger_ready@31-61",
+      "type": "general operator"
+    },
+    "orchestrator/schema_utils.py::get_column_set": {
+      "slice_id": "orchestrator/schema_utils.py::get_column_set@18-28",
+      "type": "general operator"
+    },
+    "orchestrator/schema_utils.py::initialize_ledger_schema": {
+      "slice_id": "orchestrator/schema_utils.py::initialize_ledger_schema@64-294",
+      "type": "general operator"
+    },
+    "orchestrator/schema_utils.py::initialize_queue_schema": {
+      "slice_id": "orchestrator/schema_utils.py::initialize_queue_schema@297-412",
+      "type": "general operator"
+    },
+    "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite": {
+      "slice_id": "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540",
+      "type": "general operator"
+    }
+  },
+  "patch_safety": {
+    "app.py::AsyncDebouncer@2424-2437": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "AsyncDebouncer"
+    },
+    "app.py::ControlStageRequest@304-330": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "ControlStageRequest"
+    },
+    "app.py::ControlStartRequest@292-301": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "ControlStartRequest"
+    },
+    "app.py::DebugTestRunRequest@333-334": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "DebugTestRunRequest"
+    },
+    "app.py::FleetTelemetryResponse@368-378": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "FleetTelemetryResponse"
+    },
+    "app.py::FleetWorkerStatus@360-365": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "FleetWorkerStatus"
+    },
+    "app.py::GifWatcherHandler@2440-2494": {
+      "file_path": "app.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "GifWatcherHandler"
+    },
+    "app.py::LedgerRowsResponse@350-357": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "LedgerRowsResponse"
+    },
+    "app.py::LedgerRunsResponse@345-347": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "LedgerRunsResponse"
+    },
+    "app.py::PluginExecuteRequest@337-342": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "PluginExecuteRequest"
+    },
+    "app.py::__init__@2425-2429": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "__init__"
+    },
+    "app.py::__init__@2441-2443": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "__init__"
+    },
+    "app.py::_active_paths_or_error@784-790": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_active_paths_or_error"
+    },
+    "app.py::_artifact_hit@906-915": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_artifact_hit"
+    },
+    "app.py::_broadcast_payload@385-395": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_broadcast_payload"
+    },
+    "app.py::_build_control_payload_from_request@726-753": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_build_control_payload_from_request"
+    },
+    "app.py::_build_plugin_command@865-896": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_build_plugin_command"
+    },
+    "app.py::_canonicalize_control_payload@651-658": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_canonicalize_control_payload"
+    },
+    "app.py::_coerce_pagination@926-929": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_coerce_pagination"
+    },
+    "app.py::_collect_plugin_registry@811-847": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_collect_plugin_registry"
+    },
+    "app.py::_emit_terminal_debug@405-421": {
+      "file_path": "app.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "_emit_terminal_debug"
+    },
+    "app.py::_enqueue_telemetry_event@398-402": {
+      "file_path": "app.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "_enqueue_telemetry_event"
+    },
+    "app.py::_extract_pointcloud_sync@1120-1140": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_extract_pointcloud_sync"
+    },
+    "app.py::_extract_tensor_binary_sync@1104-1118": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_extract_tensor_binary_sync"
+    },
+    "app.py::_fetch_ledger_rows@1044-1084": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_fetch_ledger_rows"
+    },
+    "app.py::_find_artifact_for_config_hash@2126-2148": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_find_artifact_for_config_hash"
+    },
+    "app.py::_get_dlq_count@1780-1793": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_get_dlq_count"
+    },
+    "app.py::_initialize_log_tail_positions@450-467": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_initialize_log_tail_positions"
+    },
+    "app.py::_is_valid_config_hash@922-923": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_is_valid_config_hash"
+    },
+    "app.py::_is_valid_run_id@918-919": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_is_valid_run_id"
+    },
+    "app.py::_kill_saved_pids@187-209": {
+      "file_path": "app.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "_kill_saved_pids"
+    },
+    "app.py::_list_known_runs@958-996": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_list_known_runs"
+    },
+    "app.py::_load_pde_history_from_h5@542-578": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_load_pde_history_from_h5"
+    },
+    "app.py::_load_plugin_manifest@793-808": {
+      "file_path": "app.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "_load_plugin_manifest"
+    },
+    "app.py::_plugin_allowed_roots@580-607": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_plugin_allowed_roots"
+    },
+    "app.py::_purge_ghost_workers@223-235": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_purge_ghost_workers"
+    },
+    "app.py::_record_plugin_execution_event@899-903": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_record_plugin_execution_event"
+    },
+    "app.py::_resolve_control_payload@756-781": {
+      "file_path": "app.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "_resolve_control_payload"
+    },
+    "app.py::_resolve_frontend_build_dir@111-115": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_resolve_frontend_build_dir"
+    },
+    "app.py::_resolve_ledger_run_or_error@999-1041": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_resolve_ledger_run_or_error"
+    },
+    "app.py::_resolve_safe_artifact_path@610-638": {
+      "file_path": "app.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "_resolve_safe_artifact_path"
+    },
+    "app.py::_save_pids@173-185": {
+      "file_path": "app.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "_save_pids"
+    },
+    "app.py::_search_artifact_root@1087-1102": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_search_artifact_root"
+    },
+    "app.py::_session_metadata_from_dir@932-955": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_session_metadata_from_dir"
+    },
+    "app.py::_stream_subprocess_output@211-221": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_stream_subprocess_output"
+    },
+    "app.py::_tail_file_lines@531-539": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_tail_file_lines"
+    },
+    "app.py::_tail_logs_once@470-520": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_tail_logs_once"
+    },
+    "app.py::_validate_control_payload@661-723": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_validate_control_payload"
+    },
+    "app.py::_validate_plugin_args@850-862": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_validate_plugin_args"
+    },
+    "app.py::broadcast_gif_update@2449-2494": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "broadcast_gif_update"
+    },
+    "app.py::call@2431-2437": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "call"
+    },
+    "app.py::control_stage@1144-1264": {
+      "file_path": "app.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "control_stage"
+    },
+    "app.py::control_start@1268-1573": {
+      "file_path": "app.py",
+      "recommended": "review only",
+      "risk": "CRITICAL",
+      "slice_name": "control_start"
+    },
+    "app.py::control_stop@1576-1633": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "control_stop"
+    },
+    "app.py::debug_run_tests@1687-1747": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "debug_run_tests"
+    },
+    "app.py::debug_terminals@1637-1660": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "debug_terminals"
+    },
+    "app.py::debug_test_suites@1664-1683": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "debug_test_suites"
+    },
+    "app.py::download_data_file@1921-1937": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "download_data_file"
+    },
+    "app.py::event_gen@2321-2329": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "event_gen"
+    },
+    "app.py::execute_plugin@1976-2090": {
+      "file_path": "app.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "execute_plugin"
+    },
+    "app.py::get_active_run@2252-2311": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "get_active_run"
+    },
+    "app.py::get_ledger_rows@1881-1918": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "get_ledger_rows"
+    },
+    "app.py::get_pointcloud@2214-2248": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "get_pointcloud"
+    },
+    "app.py::get_pointcloud_by_hash@2174-2207": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "get_pointcloud_by_hash"
+    },
+    "app.py::get_system_telemetry@1751-1840": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "get_system_telemetry"
+    },
+    "app.py::get_tensor_binary@2152-2170": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "get_tensor_binary"
+    },
+    "app.py::kill_cluster@241-276": {
+      "file_path": "app.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "kill_cluster"
+    },
+    "app.py::kill_worker@279-288": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "kill_worker"
+    },
+    "app.py::list_data_files@1844-1868": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "list_data_files"
+    },
+    "app.py::list_ledger_runs@1872-1877": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "list_ledger_runs"
+    },
+    "app.py::list_tool_plugins@1959-1972": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "list_tool_plugins"
+    },
+    "app.py::list_visualizer_plugins@1941-1955": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "list_visualizer_plugins"
+    },
+    "app.py::log_tailer_task@523-528": {
+      "file_path": "app.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "log_tailer_task"
+    },
+    "app.py::on_modified@2445-2447": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "on_modified"
+    },
+    "app.py::search_artifacts@2094-2123": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "search_artifacts"
+    },
+    "app.py::send_msg@388-392": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "send_msg"
+    },
+    "app.py::serve_react_catch_all@2402-2421": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "serve_react_catch_all"
+    },
+    "app.py::serve_react_root@2382-2399": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "serve_react_root"
+    },
+    "app.py::shutdown_event@2515-2567": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "shutdown_event"
+    },
+    "app.py::startup_event@2497-2511": {
+      "file_path": "app.py",
+      "recommended": "minimal patch only",
+      "risk": "HIGH",
+      "slice_name": "startup_event"
+    },
+    "app.py::stream_status_compat@2315-2335": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "stream_status_compat"
+    },
+    "app.py::telemetry_ticker@424-447": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "telemetry_ticker"
+    },
+    "app.py::websocket_telemetry@2339-2363": {
+      "file_path": "app.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "websocket_telemetry"
+    },
+    "orchestrator/schema_utils.py::_read_json@451-458": {
+      "file_path": "orchestrator/schema_utils.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "_read_json"
+    },
+    "orchestrator/schema_utils.py::_safe_add_columns@10-15": {
+      "file_path": "orchestrator/schema_utils.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "_safe_add_columns"
+    },
+    "orchestrator/schema_utils.py::ensure_ledger_ready@31-61": {
+      "file_path": "orchestrator/schema_utils.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "ensure_ledger_ready"
+    },
+    "orchestrator/schema_utils.py::get_column_set@18-28": {
+      "file_path": "orchestrator/schema_utils.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "get_column_set"
+    },
+    "orchestrator/schema_utils.py::initialize_ledger_schema@64-294": {
+      "file_path": "orchestrator/schema_utils.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "initialize_ledger_schema"
+    },
+    "orchestrator/schema_utils.py::initialize_queue_schema@297-412": {
+      "file_path": "orchestrator/schema_utils.py",
+      "recommended": "bounded surgical edit",
+      "risk": "MEDIUM",
+      "slice_name": "initialize_queue_schema"
+    },
+    "orchestrator/schema_utils.py::migrate_json_queue_to_sqlite@415-540": {
+      "file_path": "orchestrator/schema_utils.py",
+      "recommended": "safe to refactor",
+      "risk": "LOW",
+      "slice_name": "migrate_json_queue_to_sqlite"
+    }
+  },
+  "research_target": "Detect prime-log spectral locking in nonlinear PDE system",
+  "scientific_contracts": [],
+  "simulation_execution_model": [
+    "initialize solver",
+    "generate initial field",
+    "run ETDRK4 timesteps",
+    "write HDF5 artifact"
+  ],
+  "simulation_telemetry": {},
+  "solver_modification_rules": [
+    "Agents MUST NOT rewrite ETDRK4Solver class",
+    "Agents MUST NOT modify FFT planning logic",
+    "Agents MUST NOT modify geometry mapping in unified_omega"
+  ],
+  "state_mutation_map": {
+    "app.py": {
+      "_backlog_path": [
+        "control_stage()",
+        "get_active_run()"
+      ],
+      "_backlog_source": [
+        "control_stage()"
+      ],
+      "_bl_data": [
+        "get_active_run()"
+      ],
+      "_raw_mode": [
+        "control_stage()"
+      ],
+      "active_entry": [
+        "_list_known_runs()"
+      ],
+      "active_entry['is_active']": [
+        "_list_known_runs()"
+      ],
+      "active_entry['session_name']": [
+        "_list_known_runs()"
+      ],
+      "active_paths": [
+        "_plugin_allowed_roots()",
+        "_resolve_ledger_run_or_error()",
+        "get_system_telemetry()",
+        "search_artifacts()",
+        "_find_artifact_for_config_hash()"
+      ],
+      "active_payload": [
+        "_list_known_runs()",
+        "_resolve_ledger_run_or_error()"
+      ],
+      "active_workers": [
+        "FleetTelemetryResponse()",
+        "get_system_telemetry()"
+      ],
+      "advanced_passthrough_keys": [
+        "control_start()"
+      ],
+      "age_seconds": [
+        "FleetWorkerStatus()",
+        "get_system_telemetry()"
+      ],
+      "allowed": [
+        "_search_artifact_root()"
+      ],
+      "allowed_ids": [
+        "execute_plugin()"
+      ],
+      "archive_dir": [
+        "_plugin_allowed_roots()",
+        "search_artifacts()",
+        "_find_artifact_for_config_hash()"
+      ],
+      "archive_hits": [
+        "search_artifacts()"
+      ],
+      "arg": [
+        "_validate_plugin_args()"
+      ],
+      "args": [
+        "PluginExecuteRequest()"
+      ],
+      "artifact": [
+        "_build_plugin_command()"
+      ],
+      "artifact_gc_min_age_seconds": [
+        "ControlStageRequest()"
+      ],
+      "artifact_path": [
+        "PluginExecuteRequest()",
+        "execute_plugin()",
+        "get_tensor_binary()",
+        "get_pointcloud_by_hash()",
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "artifact_path_raw": [
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "backlog_entries": [
+        "get_active_run()"
+      ],
+      "backlog_path": [
+        "control_start()"
+      ],
+      "backlog_size": [
+        "_validate_control_payload()"
+      ],
+      "backlog_source": [
+        "ControlStartRequest()",
+        "ControlStageRequest()",
+        "get_active_run()"
+      ],
+      "backlog_source_path": [
+        "_validate_control_payload()",
+        "control_start()"
+      ],
+      "batch": [
+        "telemetry_ticker()"
+      ],
+      "batch_size": [
+        "ControlStageRequest()"
+      ],
+      "binary_buffer": [
+        "get_pointcloud_by_hash()",
+        "get_pointcloud()"
+      ],
+      "bleed_workers": [
+        "ControlStageRequest()"
+      ],
+      "c_invariant": [
+        "_load_pde_history_from_h5()"
+      ],
+      "candidate": [
+        "_resolve_safe_artifact_path()",
+        "debug_run_tests()",
+        "download_data_file()"
+      ],
+      "candidate_raw": [
+        "_resolve_safe_artifact_path()"
+      ],
+      "canonical": [
+        "_resolve_control_payload()",
+        "control_stage()",
+        "control_start()"
+      ],
+      "canonical['origin']": [
+        "_resolve_control_payload()"
+      ],
+      "capped_limit": [
+        "search_artifacts()"
+      ],
+      "center": [
+        "_extract_pointcloud_sync()"
+      ],
+      "chunks_completed": [
+        "get_active_run()"
+      ],
+      "claims_by_worker": [
+        "get_system_telemetry()"
+      ],
+      "clean_feed": [
+        "_emit_terminal_debug()"
+      ],
+      "clean_level": [
+        "_emit_terminal_debug()"
+      ],
+      "clean_line": [
+        "_emit_terminal_debug()"
+      ],
+      "cmd": [
+        "debug_run_tests()",
+        "execute_plugin()"
+      ],
+      "cmdline": [
+        "_purge_ghost_workers()"
+      ],
+      "collapse_threshold": [
+        "ControlStageRequest()"
+      ],
+      "combined": [
+        "debug_terminals()"
+      ],
+      "completed": [
+        "debug_run_tests()"
+      ],
+      "config_dir": [
+        "control_stage()"
+      ],
+      "config_hash": [
+        "control_stage()"
+      ],
+      "config_path": [
+        "ControlStageRequest()"
+      ],
+      "conn": [
+        "_fetch_ledger_rows()",
+        "get_system_telemetry()",
+        "_get_dlq_count()"
+      ],
+      "conn.row_factory": [
+        "_fetch_ledger_rows()"
+      ],
+      "content": [
+        "_tail_file_lines()"
+      ],
+      "contract": [
+        "_build_plugin_command()"
+      ],
+      "counters": [
+        "get_system_telemetry()"
+      ],
+      "created_at": [
+        "_session_metadata_from_dir()"
+      ],
+      "crossover_rate": [
+        "ControlStageRequest()"
+      ],
+      "cur": [
+        "get_system_telemetry()",
+        "_get_dlq_count()"
+      ],
+      "current_size": [
+        "_tail_logs_once()"
+      ],
+      "cursor": [
+        "_fetch_ledger_rows()"
+      ],
+      "data": [
+        "_extract_pointcloud_sync()",
+        "control_start()",
+        "websocket_telemetry()"
+      ],
+      "data_dir": [
+        "_plugin_allowed_roots()",
+        "_find_artifact_for_config_hash()"
+      ],
+      "data_path": [
+        "list_data_files()"
+      ],
+      "db_file": [
+        "LedgerRowsResponse()",
+        "_session_metadata_from_dir()",
+        "_resolve_ledger_run_or_error()",
+        "get_ledger_rows()"
+      ],
+      "db_path": [
+        "get_system_telemetry()"
+      ],
+      "direct_path": [
+        "_find_artifact_for_config_hash()"
+      ],
+      "dlq_count": [
+        "FleetTelemetryResponse()",
+        "get_system_telemetry()"
+      ],
+      "dt": [
+        "ControlStageRequest()"
+      ],
+      "duration": [
+        "debug_run_tests()"
+      ],
+      "effective_ttl": [
+        "get_system_telemetry()"
+      ],
+      "energy": [
+        "_load_pde_history_from_h5()"
+      ],
+      "entry": [
+        "_list_known_runs()",
+        "_resolve_ledger_run_or_error()"
+      ],
+      "env": [
+        "control_start()"
+      ],
+      "env['ASTE_WORKER_ID']": [
+        "control_start()"
+      ],
+      "env['CUDA_VISIBLE_DEVICES']": [
+        "control_start()"
+      ],
+      "env['PYTHONPATH']": [
+        "control_start()"
+      ],
+      "event_handler": [
+        "startup_event()"
+      ],
+      "event_path": [
+        "_record_plugin_execution_event()"
+      ],
+      "evolution_payload": [
+        "control_start()"
+      ],
+      "evolution_payload['crossover_rate']": [
+        "control_start()"
+      ],
+      "evolution_payload['mutation_rate']": [
+        "control_start()"
+      ],
+      "evolution_payload['predator_sweep_frequency']": [
+        "control_start()"
+      ],
+      "evolution_payload['survival_fraction']": [
+        "control_start()"
+      ],
+      "execution_id": [
+        "execute_plugin()"
+      ],
+      "feeds": [
+        "debug_terminals()"
+      ],
+      "file_path": [
+        "get_pointcloud()"
+      ],
+      "file_payload": [
+        "_resolve_control_payload()"
+      ],
+      "file_positions": [
+        "_initialize_log_tail_positions()",
+        "log_tailer_task()"
+      ],
+      "file_positions[source_id]": [
+        "_initialize_log_tail_positions()",
+        "_tail_logs_once()"
+      ],
+      "file_suites": [
+        "debug_test_suites()"
+      ],
+      "files": [
+        "list_data_files()"
+      ],
+      "generations": [
+        "ControlStageRequest()"
+      ],
+      "gens": [
+        "get_active_run()"
+      ],
+      "gifs_dir": [
+        "startup_event()"
+      ],
+      "heartbeat_ts": [
+        "get_system_telemetry()"
+      ],
+      "heartbeats": [
+        "get_system_telemetry()"
+      ],
+      "history": [
+        "_load_pde_history_from_h5()",
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "hits": [
+        "_search_artifact_root()"
+      ],
+      "hunt_name": [
+        "ControlStartRequest()",
+        "ControlStageRequest()",
+        "_session_metadata_from_dir()",
+        "control_start()"
+      ],
+      "in_flight_claims": [
+        "FleetWorkerStatus()"
+      ],
+      "index_path": [
+        "serve_react_root()",
+        "serve_react_catch_all()"
+      ],
+      "intensities": [
+        "_extract_pointcloud_sync()"
+      ],
+      "item": [
+        "telemetry_ticker()"
+      ],
+      "job_lease_timeout_seconds": [
+        "ControlStageRequest()"
+      ],
+      "job_manifest": [
+        "control_start()"
+      ],
+      "job_params": [
+        "control_start()"
+      ],
+      "jobs_to_push": [
+        "control_start()"
+      ],
+      "key": [
+        "_plugin_allowed_roots()"
+      ],
+      "l_domain": [
+        "ControlStageRequest()"
+      ],
+      "last_alert": [
+        "get_system_telemetry()"
+      ],
+      "last_heartbeat_epoch": [
+        "FleetWorkerStatus()"
+      ],
+      "legacy_path": [
+        "serve_react_root()"
+      ],
+      "line": [
+        "_stream_subprocess_output()"
+      ],
+      "line_str": [
+        "_stream_subprocess_output()"
+      ],
+      "log_handle": [
+        "execute_plugin()"
+      ],
+      "log_path": [
+        "execute_plugin()"
+      ],
+      "log_tailer_task_instance": [
+        "startup_event()"
+      ],
+      "loop": [
+        "startup_event()"
+      ],
+      "lowered": [
+        "_search_artifact_root()"
+      ],
+      "manifest": [
+        "_load_plugin_manifest()",
+        "_collect_plugin_registry()",
+        "control_start()",
+        "list_visualizer_plugins()",
+        "list_tool_plugins()"
+      ],
+      "manifest_data": [
+        "get_active_run()"
+      ],
+      "manifest_p": [
+        "get_active_run()"
+      ],
+      "manifest_path": [
+        "list_visualizer_plugins()",
+        "list_tool_plugins()"
+      ],
+      "manifests": [
+        "_collect_plugin_registry()"
+      ],
+      "max_amplitude": [
+        "_load_pde_history_from_h5()"
+      ],
+      "max_backlog_bytes": [
+        "_validate_control_payload()"
+      ],
+      "max_lines": [
+        "debug_terminals()"
+      ],
+      "max_queue_depth": [
+        "ControlStageRequest()"
+      ],
+      "max_val": [
+        "_extract_pointcloud_sync()"
+      ],
+      "merged_params": [
+        "control_start()"
+      ],
+      "message": [
+        "LedgerRowsResponse()",
+        "FleetTelemetryResponse()",
+        "_broadcast_payload()",
+        "telemetry_ticker()"
+      ],
+      "meta": [
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "metrics_payload": [
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "min_queue_depth": [
+        "ControlStageRequest()"
+      ],
+      "mode": [
+        "ControlStartRequest()",
+        "ControlStageRequest()",
+        "_validate_control_payload()",
+        "get_active_run()"
+      ],
+      "msg": [
+        "websocket_telemetry()"
+      ],
+      "mutation_rate": [
+        "ControlStageRequest()"
+      ],
+      "n_grid": [
+        "ControlStageRequest()"
+      ],
+      "new_data": [
+        "_tail_logs_once()"
+      ],
+      "normalized": [
+        "_canonicalize_control_payload()"
+      ],
+      "normalized['n_grid']": [
+        "_canonicalize_control_payload()"
+      ],
+      "normalized['t_steps']": [
+        "_canonicalize_control_payload()"
+      ],
+      "normalized_run_id": [
+        "_resolve_ledger_run_or_error()"
+      ],
+      "now": [
+        "get_system_telemetry()"
+      ],
+      "observability": [
+        "get_active_run()"
+      ],
+      "observer_instance": [
+        "startup_event()",
+        "shutdown_event()"
+      ],
+      "optional_numeric_keys": [
+        "control_stage()"
+      ],
+      "orch_log": [
+        "control_start()"
+      ],
+      "orchestrator_cmd": [
+        "control_start()"
+      ],
+      "orchestrator_env": [
+        "control_start()"
+      ],
+      "orchestrator_env['PYTHONPATH']": [
+        "control_start()"
+      ],
+      "origin": [
+        "ControlStartRequest()",
+        "ControlStageRequest()",
+        "control_start()"
+      ],
+      "output": [
+        "debug_run_tests()"
+      ],
+      "output_lines": [
+        "debug_run_tests()"
+      ],
+      "pagination": [
+        "LedgerRowsResponse()"
+      ],
+      "params": [
+        "control_start()"
+      ],
+      "params['backlog_source']": [
+        "control_start()"
+      ],
+      "params['evolution']": [
+        "control_start()"
+      ],
+      "params[key]": [
+        "control_start()"
+      ],
+      "path": [
+        "_initialize_log_tail_positions()",
+        "_tail_logs_once()"
+      ],
+      "payload": [
+        "_resolve_control_payload()",
+        "get_active_run()",
+        "stream_status_compat()",
+        "event_gen()",
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "payload['origin']": [
+        "_resolve_control_payload()"
+      ],
+      "pids": [
+        "_kill_saved_pids()"
+      ],
+      "plugin['resolved_path']": [
+        "_load_plugin_manifest()"
+      ],
+      "plugin['script_exists']": [
+        "_load_plugin_manifest()"
+      ],
+      "plugin_args": [
+        "execute_plugin()"
+      ],
+      "plugin_entry": [
+        "execute_plugin()"
+      ],
+      "plugin_id": [
+        "PluginExecuteRequest()",
+        "_collect_plugin_registry()",
+        "execute_plugin()"
+      ],
+      "plugin_root": [
+        "_collect_plugin_registry()"
+      ],
+      "plugins": [
+        "_load_plugin_manifest()"
+      ],
+      "point_cloud": [
+        "_extract_pointcloud_sync()"
+      ],
+      "point_count": [
+        "_load_pde_history_from_h5()"
+      ],
+      "pointer_payload": [
+        "control_start()"
+      ],
+      "poll_interval": [
+        "ControlStageRequest()"
+      ],
+      "popen_kwargs": [
+        "execute_plugin()"
+      ],
+      "popen_kwargs['creationflags']": [
+        "execute_plugin()"
+      ],
+      "popen_kwargs['start_new_session']": [
+        "execute_plugin()"
+      ],
+      "popen_kwargs['stderr']": [
+        "execute_plugin()"
+      ],
+      "popen_kwargs['stdout']": [
+        "execute_plugin()"
+      ],
+      "population_size": [
+        "ControlStageRequest()"
+      ],
+      "pos": [
+        "_tail_logs_once()"
+      ],
+      "predator_sweep_frequency": [
+        "ControlStageRequest()"
+      ],
+      "proc": [
+        "_kill_saved_pids()",
+        "control_start()"
+      ],
+      "process": [
+        "execute_plugin()"
+      ],
+      "provenance_dir": [
+        "_session_metadata_from_dir()"
+      ],
+      "psi_stride": [
+        "_extract_tensor_binary_sync()"
+      ],
+      "purge_cycles_completed": [
+        "get_active_run()"
+      ],
+      "purged": [
+        "control_stop()",
+        "shutdown_event()"
+      ],
+      "qm": [
+        "kill_cluster()",
+        "kill_worker()",
+        "control_start()"
+      ],
+      "queue_depth": [
+        "FleetTelemetryResponse()",
+        "get_system_telemetry()"
+      ],
+      "queue_manager": [
+        "get_system_telemetry()"
+      ],
+      "queue_remaining": [
+        "get_active_run()"
+      ],
+      "queued_count": [
+        "control_start()"
+      ],
+      "raw_rel": [
+        "debug_run_tests()"
+      ],
+      "registry": [
+        "_collect_plugin_registry()",
+        "execute_plugin()"
+      ],
+      "registry[plugin_id]": [
+        "_collect_plugin_registry()"
+      ],
+      "rel_path": [
+        "debug_test_suites()"
+      ],
+      "render_meta_path": [
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "repo_root": [
+        "_plugin_allowed_roots()",
+        "_collect_plugin_registry()"
+      ],
+      "requested": [
+        "_resolve_control_payload()"
+      ],
+      "required": [
+        "_load_pde_history_from_h5()"
+      ],
+      "result_lease_timeout_seconds": [
+        "ControlStageRequest()"
+      ],
+      "results": [
+        "search_artifacts()"
+      ],
+      "rho_history": [
+        "_extract_tensor_binary_sync()"
+      ],
+      "roots": [
+        "_plugin_allowed_roots()"
+      ],
+      "row": [
+        "get_system_telemetry()",
+        "_get_dlq_count()"
+      ],
+      "rows": [
+        "LedgerRowsResponse()",
+        "_fetch_ledger_rows()"
+      ],
+      "run_id": [
+        "LedgerRowsResponse()",
+        "_session_metadata_from_dir()",
+        "_list_known_runs()"
+      ],
+      "runs": [
+        "LedgerRunsResponse()",
+        "_list_known_runs()"
+      ],
+      "runs_root": [
+        "_list_known_runs()",
+        "_resolve_ledger_run_or_error()"
+      ],
+      "safe_limit": [
+        "_coerce_pagination()"
+      ],
+      "safe_offset": [
+        "_coerce_pagination()"
+      ],
+      "safe_path": [
+        "get_tensor_binary()",
+        "get_pointcloud_by_hash()",
+        "get_pointcloud()"
+      ],
+      "safe_threshold": [
+        "get_pointcloud_by_hash()",
+        "get_pointcloud()"
+      ],
+      "script": [
+        "_load_plugin_manifest()"
+      ],
+      "script_path": [
+        "_load_plugin_manifest()",
+        "_collect_plugin_registry()",
+        "execute_plugin()"
+      ],
+      "script_rel": [
+        "_collect_plugin_registry()"
+      ],
+      "seeds_per_candidate": [
+        "ControlStageRequest()"
+      ],
+      "seen": [
+        "_plugin_allowed_roots()"
+      ],
+      "seen_run_ids": [
+        "_list_known_runs()"
+      ],
+      "self._debouncer": [
+        "GifWatcherHandler()",
+        "__init__()"
+      ],
+      "self._timer": [
+        "AsyncDebouncer()",
+        "__init__()",
+        "call()"
+      ],
+      "self.callback": [
+        "AsyncDebouncer()",
+        "__init__()"
+      ],
+      "self.loop": [
+        "AsyncDebouncer()",
+        "__init__()",
+        "GifWatcherHandler()"
+      ],
+      "self.wait_seconds": [
+        "AsyncDebouncer()",
+        "__init__()"
+      ],
+      "session_dir": [
+        "LedgerRowsResponse()",
+        "_plugin_allowed_roots()",
+        "download_data_file()",
+        "search_artifacts()",
+        "_find_artifact_for_config_hash()",
+        "get_active_run()"
+      ],
+      "session_hits": [
+        "search_artifacts()"
+      ],
+      "session_info": [
+        "control_start()"
+      ],
+      "session_name": [
+        "_session_metadata_from_dir()",
+        "get_active_run()"
+      ],
+      "simulation_payload": [
+        "control_start()"
+      ],
+      "simulation_payload['L_domain']": [
+        "control_start()"
+      ],
+      "simulation_payload['collapse_threshold']": [
+        "control_start()"
+      ],
+      "source_id": [
+        "_initialize_log_tail_positions()",
+        "_tail_logs_once()"
+      ],
+      "source_name": [
+        "_tail_logs_once()"
+      ],
+      "source_path": [
+        "debug_terminals()"
+      ],
+      "source_payload": [
+        "control_stage()"
+      ],
+      "sse": [
+        "PluginExecuteRequest()"
+      ],
+      "sse_value": [
+        "_build_plugin_command()"
+      ],
+      "staged_at": [
+        "ControlStartRequest()",
+        "control_stage()",
+        "control_start()"
+      ],
+      "staged_config_hash": [
+        "ControlStartRequest()",
+        "control_start()"
+      ],
+      "staged_file": [
+        "control_start()"
+      ],
+      "staged_name": [
+        "control_stage()"
+      ],
+      "staged_path": [
+        "ControlStartRequest()",
+        "control_stage()",
+        "control_start()"
+      ],
+      "staged_payload": [
+        "control_stage()",
+        "control_start()"
+      ],
+      "staged_payload[key]": [
+        "control_stage()"
+      ],
+      "stale_worker_alert_cache[worker_id]": [
+        "get_system_telemetry()"
+      ],
+      "stale_workers": [
+        "FleetTelemetryResponse()",
+        "get_system_telemetry()"
+      ],
+      "started_at": [
+        "debug_run_tests()"
+      ],
+      "stat": [
+        "_artifact_hit()"
+      ],
+      "state": [
+        "FleetWorkerStatus()"
+      ],
+      "state['orchestrator_process']": [
+        "kill_cluster()",
+        "control_start()",
+        "control_stop()",
+        "shutdown_event()"
+      ],
+      "state['stream_tasks']": [
+        "kill_cluster()",
+        "control_stop()",
+        "shutdown_event()"
+      ],
+      "state['worker_processes']": [
+        "kill_cluster()",
+        "control_start()",
+        "control_stop()",
+        "shutdown_event()"
+      ],
+      "status": [
+        "LedgerRunsResponse()",
+        "LedgerRowsResponse()",
+        "FleetTelemetryResponse()"
+      ],
+      "status_payload": [
+        "GifWatcherHandler()",
+        "broadcast_gif_update()"
+      ],
+      "steps": [
+        "_load_pde_history_from_h5()"
+      ],
+      "stop_file": [
+        "control_stop()"
+      ],
+      "submitted_at": [
+        "execute_plugin()"
+      ],
+      "suite": [
+        "DebugTestRunRequest()",
+        "debug_run_tests()"
+      ],
+      "survival_fraction": [
+        "ControlStageRequest()"
+      ],
+      "t_steps": [
+        "ControlStageRequest()"
+      ],
+      "tail": [
+        "debug_terminals()"
+      ],
+      "target_name": [
+        "_find_artifact_for_config_hash()"
+      ],
+      "target_runs": [
+        "control_start()"
+      ],
+      "telemetry": [
+        "_load_pde_history_from_h5()"
+      ],
+      "telemetry_ticker_task": [
+        "startup_event()"
+      ],
+      "tensor_bytes": [
+        "get_tensor_binary()"
+      ],
+      "tensor_data": [
+        "_extract_tensor_binary_sync()"
+      ],
+      "test_log": [
+        "debug_run_tests()"
+      ],
+      "tests_root": [
+        "debug_run_tests()"
+      ],
+      "tier": [
+        "PluginExecuteRequest()"
+      ],
+      "tier_value": [
+        "_build_plugin_command()"
+      ],
+      "timestamp": [
+        "FleetTelemetryResponse()"
+      ],
+      "total_claims_processed": [
+        "FleetTelemetryResponse()"
+      ],
+      "total_rows": [
+        "_fetch_ledger_rows()"
+      ],
+      "unique_roots": [
+        "_plugin_allowed_roots()"
+      ],
+      "validated": [
+        "_validate_plugin_args()"
+      ],
+      "value": [
+        "_validate_control_payload()",
+        "control_stage()",
+        "control_start()"
+      ],
+      "w_log": [
+        "control_start()"
+      ],
+      "workerCount": [
+        "ControlStartRequest()"
+      ],
+      "worker_cmd": [
+        "control_start()"
+      ],
+      "worker_count": [
+        "ControlStartRequest()",
+        "control_start()"
+      ],
+      "worker_heartbeat_ttl_seconds": [
+        "ControlStageRequest()",
+        "FleetTelemetryResponse()"
+      ],
+      "worker_id": [
+        "FleetWorkerStatus()",
+        "control_start()"
+      ],
+      "worker_pids": [
+        "_save_pids()"
+      ],
+      "workers": [
+        "FleetTelemetryResponse()",
+        "get_system_telemetry()"
+      ]
+    },
+    "orchestrator/schema_utils.py": {
+      "backlog": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "claims": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "columns": [
+        "get_column_set()"
+      ],
+      "config_hash": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "conn": [
+        "get_column_set()",
+        "ensure_ledger_ready()",
+        "initialize_ledger_schema()",
+        "initialize_queue_schema()",
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "cur": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "cursor": [
+        "get_column_set()",
+        "ensure_ledger_ready()",
+        "initialize_ledger_schema()",
+        "initialize_queue_schema()"
+      ],
+      "existing": [
+        "_safe_add_columns()"
+      ],
+      "job_id": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "missing": [
+        "ensure_ledger_ready()"
+      ],
+      "msg": [
+        "ensure_ledger_ready()"
+      ],
+      "now": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "payload": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "payload_str": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "required": [
+        "ensure_ledger_ready()"
+      ],
+      "results": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "row": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "sleep_s": [
+        "initialize_ledger_schema()",
+        "initialize_queue_schema()"
+      ],
+      "summary": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "summary['active_imported']": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "summary['backlog_imported']": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "summary['results_imported']": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "summary['telemetry_imported']": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "summary['workers_imported']": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "tables": [
+        "ensure_ledger_ready()"
+      ],
+      "telemetry": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "total_claims": [
+        "migrate_json_queue_to_sqlite()"
+      ],
+      "workers": [
+        "migrate_json_queue_to_sqlite()"
+      ]
+    }
+  },
+  "system_architecture_graph": {},
+  "system_purpose": "This system simulates nonlinear complex field dynamics with geometry feedback to test the hypothesis that prime-log spectral locking emerges in a conformal scalar field system.",
+  "validation_pipeline": [],
+  "verification": {
+    "bundle_hash": "83025b8efdad",
+    "estimated_tokens": 36977,
+    "files_with_syntax_issues": 0,
+    "syntax_errors": []
+  }
+}

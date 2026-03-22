@@ -1,0 +1,27 @@
+{
+  "backlog_source": "G:/quantule_mapper/phase1_input.json",
+  "batch_size": 1,
+  "config_hash": "462e90f4ddca0f0aec08e9578bd2fe5cf0ec40d78e6344b88c004902b7d026fc",
+  "dt": 0.00025,
+  "generation": 0,
+  "generations": 10,
+  "mode": "backlog",
+  "n_grid": 128,
+  "origin": "UI_CONTROL",
+  "param_D": 1.19568283054744,
+  "param_a": 0.0,
+  "param_eta": 0.31304221177876757,
+  "param_f": 0.0,
+  "param_rho_vac": 1.2958527891945617,
+  "param_s": 0.0,
+  "population_size": 3,
+  "seeds_per_candidate": 3,
+  "simulation": {
+    "N_grid": 128,
+    "L_domain": 10.0,
+    "T_steps": 1200,
+    "dt": 0.00025,
+    "collapse_threshold": null
+  },
+  "t_steps": 1200
+}

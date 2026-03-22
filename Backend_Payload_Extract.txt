@@ -1,0 +1,2224 @@
+# Workspace Bundle: quantule_mapper
+# Estimated Tokens: ~16,034 tokens
+# Bundle Hash: 602c331832c1
+# Bundle Schema Version: aletheia_bundle_v5.2
+# Compliance: Phase 1 - Verifiable context bundles
+
+# AGENT_CONTEXT
+# ROLE: architecture
+# TASK: Extract API payload handling for new covariant physics parameters
+# TARGET: ControlStageRequest,ControlStartRequest,_build_control_payload_from_request,control_stage,control_start
+
+# FOCUS MODE: Target 'ControlStageRequest,ControlStartRequest,_build_control_payload_from_request,control_stage,control_start' (Depth: 2)
+
+# Layer 3 (full files) omitted in focus mode
+
+==================================================================
+FILE FINGERPRINTS (for stale bundle detection)
+==================================================================
+
+app.py
+  SHA1: c177b28f
+  Modified: 2026-03-21T09:22:30.506874
+  Size: 102,396 bytes
+
+==================================================================
+LAYER 1: TOPOLOGY MAP
+==================================================================
+quantule_mapper/
+  |-- app.py
+
+==================================================================
+LAYER 1.5: ARCHITECTURE MAP
+==================================================================
+System topology and external module calls (Limited to top 15 calls per file):
+
+app.py
+  ├── calls -> AsyncDebouncer
+  ├── calls -> FastAPI
+  ├── calls -> Field
+  ├── calls -> File
+  ├── calls -> FileResponse
+  ├── calls -> FleetTelemetryResponse
+  ├── calls -> FleetWorkerStatus
+  ├── calls -> GifWatcherHandler
+  ├── calls -> HTMLResponse
+  ├── calls -> HTTPException
+  ├── calls -> JSONResponse
+  ├── calls -> KeyError
+  ├── calls -> LedgerRowsResponse
+  ├── calls -> LedgerRunsResponse
+  ├── calls -> Observer
+
+==================================================================
+LAYER 1.7: IMPORT GRAPH
+==================================================================
+Module-level dependencies resolved from Python imports:
+
+app.py
+  ├── imports -> asyncio
+  ├── imports -> config_utils.ActiveRunPointerError
+  ├── imports -> config_utils.RUNS_ROOT_DIR
+  ├── imports -> config_utils.SESSION_DB_BASENAME
+  ├── imports -> config_utils.clear_active_run_pointer
+  ├── imports -> config_utils.create_session_workspace
+  ├── imports -> config_utils.ensure_generation_dir
+  ├── imports -> config_utils.init_run_manifest
+  ├── imports -> config_utils.normalize_run_mode
+  ├── imports -> config_utils.read_active_run_pointer
+  ├── imports -> config_utils.resolve_active_session_paths
+  ├── imports -> config_utils.resolve_backlog_source_path
+  ├── imports -> config_utils.resolve_generation_dir
+  ├── imports -> config_utils.run_manifest_path
+  ├── imports -> config_utils.update_run_manifest_generation
+  ├── imports -> config_utils.write_active_run_pointer_atomic
+  ├── imports -> datetime.datetime
+  ├── imports -> datetime.timezone
+  ├── imports -> fastapi.FastAPI
+  ├── imports -> fastapi.HTTPException
+  ├── imports -> fastapi.Response
+  ├── imports -> fastapi.WebSocket
+  ├── imports -> fastapi.WebSocketDisconnect
+  ├── imports -> fastapi.concurrency.run_in_threadpool
+  ├── imports -> fastapi.middleware.cors.CORSMiddleware
+
+==================================================================
+SYSTEM EXECUTION GRAPH
+==================================================================
+High-level runtime structure inferred from solver/validation modules:
+
+(No system execution graph candidates detected)
+
+==================================================================
+SIMULATION EXECUTION MODEL
+==================================================================
+High-level runtime sequence:
+
+initialize solver
+   ↓
+generate initial field
+   ↓
+run ETDRK4 timesteps
+   ↓
+write HDF5 artifact
+
+==================================================================
+CRITICAL PHYSICS MODULES
+==================================================================
+High-risk edit zones for numerical and scientific integrity:
+
+(No critical module hints detected)
+
+==================================================================
+SCIENTIFIC CONTRACTS
+==================================================================
+Contracts and invariants that must not be violated by patches:
+
+  - (No explicit scientific contracts detected)
+
+==================================================================
+NUMERICAL GUARANTEES
+==================================================================
+Stability guardrails and numerical bounds observed in code:
+
+  - (No explicit numerical guarantees detected)
+
+==================================================================
+SIMULATION TELEMETRY
+==================================================================
+Telemetry metrics and operational meaning:
+
+  - (No telemetry map inferred)
+
+==================================================================
+VALIDATION PIPELINE
+==================================================================
+Artifact flow through validation engines:
+
+(No validation pipeline stages detected)
+
+==================================================================
+SOLVER MODIFICATION RULES
+==================================================================
+Non-negotiable restrictions for solver patch proposals:
+
+  - Agents MUST NOT rewrite ETDRK4Solver class
+  - Agents MUST NOT modify FFT planning logic
+  - Agents MUST NOT modify geometry mapping in unified_omega
+
+==================================================================
+FAILURE CONDITIONS
+==================================================================
+Heuristics and triggers associated with unstable or invalid runs:
+
+  - (No explicit failure conditions detected)
+
+==================================================================
+GPU OPTIMIZATION CONSTRAINTS
+==================================================================
+Performance-sensitive implementation constraints:
+
+  - (No explicit GPU optimization constraints detected)
+
+==================================================================
+RESEARCH TARGET
+==================================================================
+Detect prime-log spectral locking in nonlinear PDE system
+
+==================================================================
+SYSTEM PURPOSE
+==================================================================
+This system simulates nonlinear complex field dynamics with geometry feedback to test the hypothesis that prime-log spectral locking emerges in a conformal scalar field system.
+
+==================================================================
+CODE CLASSIFICATION
+==================================================================
+Production vs validation vs exploratory roles:
+
+app.py
+    role: general infrastructure
+
+==================================================================
+LAYER 1.8: ENTRY POINTS
+==================================================================
+Detected files containing if __name__ == "__main__":
+
+(No entry points detected)
+
+==================================================================
+LAYER 1.6: CHANGE RISK ANALYSIS (IMPACT)
+==================================================================
+Target: 'ControlStageRequest,ControlStartRequest,_build_control_payload_from_request,control_stage,control_start'
+Called by / Affects:
+  └── (No internal callers found within the scanned files)
+
+==================================================================
+LAYER 2: CODE INTELLIGENCE (SLICES & CALL GRAPHS)
+==================================================================
+Agents: Use these slices to understand logic and call chains without reading full files.
+
+
+==================================================================
+LAYER 2.5: SLICE DEPENDENCY GRAPH
+==================================================================
+Cross-slice dependencies inferred from call sites:
+
+app.py::GifWatcherHandler@2440-2494
+  ├── depends_on -> app.py::AsyncDebouncer@2424-2437
+  ├── depends_on -> app.py::_enqueue_telemetry_event@398-402
+  ├── depends_on -> app.py::_load_pde_history_from_h5@542-578
+  ├── depends_on -> app.py::call@2431-2437
+app.py::__init__@2441-2443
+  ├── depends_on -> app.py::AsyncDebouncer@2424-2437
+app.py::_broadcast_payload@385-395
+  ├── depends_on -> app.py::send_msg@388-392
+app.py::_build_plugin_command@865-896
+  ├── depends_on -> app.py::_resolve_safe_artifact_path@610-638
+app.py::_collect_plugin_registry@811-847
+  ├── depends_on -> app.py::_load_plugin_manifest@793-808
+app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_enqueue_telemetry_event@398-402
+app.py::_initialize_log_tail_positions@450-467
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+app.py::_list_known_runs@958-996
+  ├── depends_on -> app.py::_is_valid_run_id@918-919
+  ├── depends_on -> app.py::_session_metadata_from_dir@932-955
+app.py::_resolve_control_payload@756-781
+  ├── depends_on -> app.py::_build_control_payload_from_request@726-753
+  ├── depends_on -> app.py::_canonicalize_control_payload@651-658
+  ├── depends_on -> app.py::_resolve_safe_artifact_path@610-638
+app.py::_resolve_ledger_run_or_error@999-1041
+  ├── depends_on -> app.py::_is_valid_run_id@918-919
+  ├── depends_on -> app.py::_session_metadata_from_dir@932-955
+app.py::_resolve_safe_artifact_path@610-638
+  ├── depends_on -> app.py::_plugin_allowed_roots@580-607
+app.py::_search_artifact_root@1087-1102
+  ├── depends_on -> app.py::_artifact_hit@906-915
+app.py::_stream_subprocess_output@211-221
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+app.py::_tail_logs_once@470-520
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_enqueue_telemetry_event@398-402
+app.py::broadcast_gif_update@2449-2494
+  ├── depends_on -> app.py::_enqueue_telemetry_event@398-402
+  ├── depends_on -> app.py::_load_pde_history_from_h5@542-578
+app.py::control_stage@1144-1264
+  ├── depends_on -> app.py::_broadcast_payload@385-395
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_resolve_control_payload@756-781
+  ├── depends_on -> app.py::_validate_control_payload@661-723
+app.py::control_start@1268-1573
+  ├── depends_on -> app.py::_canonicalize_control_payload@651-658
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_kill_saved_pids@187-209
+  ├── depends_on -> app.py::_purge_ghost_workers@223-235
+  ├── depends_on -> app.py::_save_pids@173-185
+  ├── depends_on -> app.py::_validate_control_payload@661-723
+app.py::control_stop@1576-1633
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_save_pids@173-185
+app.py::debug_terminals@1637-1660
+  ├── depends_on -> app.py::_tail_file_lines@531-539
+app.py::download_data_file@1921-1937
+  ├── depends_on -> app.py::_active_paths_or_error@784-790
+app.py::execute_plugin@1976-2090
+  ├── depends_on -> app.py::_build_plugin_command@865-896
+  ├── depends_on -> app.py::_collect_plugin_registry@811-847
+  ├── depends_on -> app.py::_record_plugin_execution_event@899-903
+  ├── depends_on -> app.py::_validate_plugin_args@850-862
+app.py::get_ledger_rows@1881-1918
+  ├── depends_on -> app.py::LedgerRowsResponse@350-357
+  ├── depends_on -> app.py::_coerce_pagination@926-929
+  ├── depends_on -> app.py::_resolve_ledger_run_or_error@999-1041
+app.py::get_pointcloud@2214-2248
+  ├── depends_on -> app.py::_resolve_safe_artifact_path@610-638
+app.py::get_pointcloud_by_hash@2174-2207
+  ├── depends_on -> app.py::_find_artifact_for_config_hash@2126-2148
+  ├── depends_on -> app.py::_is_valid_config_hash@922-923
+  ├── depends_on -> app.py::_resolve_safe_artifact_path@610-638
+app.py::get_system_telemetry@1751-1840
+  ├── depends_on -> app.py::FleetTelemetryResponse@368-378
+  ├── depends_on -> app.py::FleetWorkerStatus@360-365
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+app.py::get_tensor_binary@2152-2170
+  ├── depends_on -> app.py::_find_artifact_for_config_hash@2126-2148
+  ├── depends_on -> app.py::_resolve_safe_artifact_path@610-638
+app.py::kill_cluster@241-276
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_kill_saved_pids@187-209
+  ├── depends_on -> app.py::_purge_ghost_workers@223-235
+  ├── depends_on -> app.py::_save_pids@173-185
+app.py::kill_worker@279-288
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+app.py::list_data_files@1844-1868
+  ├── depends_on -> app.py::_active_paths_or_error@784-790
+app.py::list_ledger_runs@1872-1877
+  ├── depends_on -> app.py::LedgerRunsResponse@345-347
+  ├── depends_on -> app.py::_list_known_runs@958-996
+app.py::list_tool_plugins@1959-1972
+  ├── depends_on -> app.py::_load_plugin_manifest@793-808
+app.py::list_visualizer_plugins@1941-1955
+  ├── depends_on -> app.py::_load_plugin_manifest@793-808
+app.py::log_tailer_task@523-528
+  ├── depends_on -> app.py::_initialize_log_tail_positions@450-467
+  ├── depends_on -> app.py::_tail_logs_once@470-520
+app.py::on_modified@2445-2447
+  ├── depends_on -> app.py::call@2431-2437
+app.py::search_artifacts@2094-2123
+  ├── depends_on -> app.py::_search_artifact_root@1087-1102
+app.py::shutdown_event@2515-2567
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_save_pids@173-185
+app.py::startup_event@2497-2511
+  ├── depends_on -> app.py::GifWatcherHandler@2440-2494
+  ├── depends_on -> app.py::_emit_terminal_debug@405-421
+  ├── depends_on -> app.py::_kill_saved_pids@187-209
+  ├── depends_on -> app.py::log_tailer_task@523-528
+  ├── depends_on -> app.py::telemetry_ticker@424-447
+app.py::stream_status_compat@2315-2335
+  ├── depends_on -> app.py::event_gen@2321-2329
+
+==================================================================
+STATE MUTATION MAP
+==================================================================
+Mutation and derivation hotspots per file:
+
+app.py
+  worker_pids
+    - _save_pids()
+  pids
+    - _kill_saved_pids()
+  proc
+    - _kill_saved_pids()
+    - control_start()
+  line
+    - _stream_subprocess_output()
+  line_str
+    - _stream_subprocess_output()
+  cmdline
+    - _purge_ghost_workers()
+  qm
+    - kill_cluster()
+    - kill_worker()
+    - control_start()
+  state['orchestrator_process']
+    - kill_cluster()
+    - control_start()
+    - control_stop()
+    - shutdown_event()
+  state['stream_tasks']
+    - kill_cluster()
+    - control_stop()
+    - shutdown_event()
+  state['worker_processes']
+    - kill_cluster()
+    - control_start()
+    - control_stop()
+    - shutdown_event()
+  backlog_source
+    - ControlStartRequest()
+    - ControlStageRequest()
+    - get_active_run()
+  hunt_name
+    - ControlStartRequest()
+    - ControlStageRequest()
+    - _session_metadata_from_dir()
+    - control_start()
+  mode
+    - ControlStartRequest()
+    - ControlStageRequest()
+    - _validate_control_payload()
+    - get_active_run()
+  origin
+    - ControlStartRequest()
+    - ControlStageRequest()
+    - control_start()
+  staged_at
+    - ControlStartRequest()
+    - control_stage()
+    - control_start()
+  staged_config_hash
+    - ControlStartRequest()
+    - control_start()
+  staged_path
+    - ControlStartRequest()
+    - control_stage()
+    - control_start()
+  workerCount
+    - ControlStartRequest()
+  worker_count
+    - ControlStartRequest()
+    - control_start()
+  artifact_gc_min_age_seconds
+    - ControlStageRequest()
+  batch_size
+    - ControlStageRequest()
+  bleed_workers
+    - ControlStageRequest()
+  collapse_threshold
+    - ControlStageRequest()
+  config_path
+    - ControlStageRequest()
+  crossover_rate
+    - ControlStageRequest()
+  dt
+    - ControlStageRequest()
+  generations
+    - ControlStageRequest()
+  job_lease_timeout_seconds
+    - ControlStageRequest()
+  l_domain
+    - ControlStageRequest()
+  max_queue_depth
+    - ControlStageRequest()
+  min_queue_depth
+    - ControlStageRequest()
+  mutation_rate
+    - ControlStageRequest()
+  n_grid
+    - ControlStageRequest()
+  poll_interval
+    - ControlStageRequest()
+  population_size
+    - ControlStageRequest()
+  predator_sweep_frequency
+    - ControlStageRequest()
+  result_lease_timeout_seconds
+    - ControlStageRequest()
+  seeds_per_candidate
+    - ControlStageRequest()
+  survival_fraction
+    - ControlStageRequest()
+  t_steps
+    - ControlStageRequest()
+  worker_heartbeat_ttl_seconds
+    - ControlStageRequest()
+    - FleetTelemetryResponse()
+  suite
+    - DebugTestRunRequest()
+    - debug_run_tests()
+  args
+    - PluginExecuteRequest()
+  artifact_path
+    - PluginExecuteRequest()
+    - execute_plugin()
+    - get_tensor_binary()
+    - get_pointcloud_by_hash()
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  plugin_id
+    - PluginExecuteRequest()
+    - _collect_plugin_registry()
+    - execute_plugin()
+  sse
+    - PluginExecuteRequest()
+  tier
+    - PluginExecuteRequest()
+  runs
+    - LedgerRunsResponse()
+    - _list_known_runs()
+  status
+    - LedgerRunsResponse()
+    - LedgerRowsResponse()
+    - FleetTelemetryResponse()
+  db_file
+    - LedgerRowsResponse()
+    - _session_metadata_from_dir()
+    - _resolve_ledger_run_or_error()
+    - get_ledger_rows()
+  message
+    - LedgerRowsResponse()
+    - FleetTelemetryResponse()
+    - _broadcast_payload()
+    - telemetry_ticker()
+  pagination
+    - LedgerRowsResponse()
+  rows
+    - LedgerRowsResponse()
+    - _fetch_ledger_rows()
+  run_id
+    - LedgerRowsResponse()
+    - _session_metadata_from_dir()
+    - _list_known_runs()
+  session_dir
+    - LedgerRowsResponse()
+    - _plugin_allowed_roots()
+    - download_data_file()
+    - search_artifacts()
+    - _find_artifact_for_config_hash()
+    - get_active_run()
+  age_seconds
+    - FleetWorkerStatus()
+    - get_system_telemetry()
+  in_flight_claims
+    - FleetWorkerStatus()
+  last_heartbeat_epoch
+    - FleetWorkerStatus()
+  state
+    - FleetWorkerStatus()
+  worker_id
+    - FleetWorkerStatus()
+    - control_start()
+  active_workers
+    - FleetTelemetryResponse()
+    - get_system_telemetry()
+  dlq_count
+    - FleetTelemetryResponse()
+    - get_system_telemetry()
+  queue_depth
+    - FleetTelemetryResponse()
+    - get_system_telemetry()
+  stale_workers
+    - FleetTelemetryResponse()
+    - get_system_telemetry()
+  timestamp
+    - FleetTelemetryResponse()
+  total_claims_processed
+    - FleetTelemetryResponse()
+  workers
+    - FleetTelemetryResponse()
+    - get_system_telemetry()
+  clean_feed
+    - _emit_terminal_debug()
+  clean_level
+    - _emit_terminal_debug()
+  clean_line
+    - _emit_terminal_debug()
+  batch
+    - telemetry_ticker()
+  item
+    - telemetry_ticker()
+  file_positions
+    - _initialize_log_tail_positions()
+    - log_tailer_task()
+  file_positions[source_id]
+    - _initialize_log_tail_positions()
+    - _tail_logs_once()
+  path
+    - _initialize_log_tail_positions()
+    - _tail_logs_once()
+  source_id
+    - _initialize_log_tail_positions()
+    - _tail_logs_once()
+  current_size
+    - _tail_logs_once()
+  new_data
+    - _tail_logs_once()
+  pos
+    - _tail_logs_once()
+  source_name
+    - _tail_logs_once()
+  content
+    - _tail_file_lines()
+  c_invariant
+    - _load_pde_history_from_h5()
+  energy
+    - _load_pde_history_from_h5()
+  history
+    - _load_pde_history_from_h5()
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  max_amplitude
+    - _load_pde_history_from_h5()
+  point_count
+    - _load_pde_history_from_h5()
+  required
+    - _load_pde_history_from_h5()
+  steps
+    - _load_pde_history_from_h5()
+  telemetry
+    - _load_pde_history_from_h5()
+  active_paths
+    - _plugin_allowed_roots()
+    - _resolve_ledger_run_or_error()
+    - get_system_telemetry()
+    - search_artifacts()
+    - _find_artifact_for_config_hash()
+  archive_dir
+    - _plugin_allowed_roots()
+    - search_artifacts()
+    - _find_artifact_for_config_hash()
+  data_dir
+    - _plugin_allowed_roots()
+    - _find_artifact_for_config_hash()
+  key
+    - _plugin_allowed_roots()
+  repo_root
+    - _plugin_allowed_roots()
+    - _collect_plugin_registry()
+  roots
+    - _plugin_allowed_roots()
+  seen
+    - _plugin_allowed_roots()
+  unique_roots
+    - _plugin_allowed_roots()
+  candidate
+    - _resolve_safe_artifact_path()
+    - debug_run_tests()
+    - download_data_file()
+  candidate_raw
+    - _resolve_safe_artifact_path()
+  normalized
+    - _canonicalize_control_payload()
+  normalized['n_grid']
+    - _canonicalize_control_payload()
+  normalized['t_steps']
+    - _canonicalize_control_payload()
+  backlog_size
+    - _validate_control_payload()
+  backlog_source_path
+    - _validate_control_payload()
+    - control_start()
+  max_backlog_bytes
+    - _validate_control_payload()
+  value
+    - _validate_control_payload()
+    - control_stage()
+    - control_start()
+  canonical
+    - _resolve_control_payload()
+    - control_stage()
+    - control_start()
+  canonical['origin']
+    - _resolve_control_payload()
+  file_payload
+    - _resolve_control_payload()
+  payload
+    - _resolve_control_payload()
+    - get_active_run()
+    - stream_status_compat()
+    - event_gen()
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  payload['origin']
+    - _resolve_control_payload()
+  requested
+    - _resolve_control_payload()
+  manifest
+    - _load_plugin_manifest()
+    - _collect_plugin_registry()
+    - control_start()
+    - list_visualizer_plugins()
+    - list_tool_plugins()
+  plugin['resolved_path']
+    - _load_plugin_manifest()
+  plugin['script_exists']
+    - _load_plugin_manifest()
+  plugins
+    - _load_plugin_manifest()
+  script
+    - _load_plugin_manifest()
+  script_path
+    - _load_plugin_manifest()
+    - _collect_plugin_registry()
+    - execute_plugin()
+  manifests
+    - _collect_plugin_registry()
+  plugin_root
+    - _collect_plugin_registry()
+  registry
+    - _collect_plugin_registry()
+    - execute_plugin()
+  registry[plugin_id]
+    - _collect_plugin_registry()
+  script_rel
+    - _collect_plugin_registry()
+  arg
+    - _validate_plugin_args()
+  validated
+    - _validate_plugin_args()
+  artifact
+    - _build_plugin_command()
+  contract
+    - _build_plugin_command()
+  sse_value
+    - _build_plugin_command()
+  tier_value
+    - _build_plugin_command()
+  event_path
+    - _record_plugin_execution_event()
+  stat
+    - _artifact_hit()
+  safe_limit
+    - _coerce_pagination()
+  safe_offset
+    - _coerce_pagination()
+  created_at
+    - _session_metadata_from_dir()
+  provenance_dir
+    - _session_metadata_from_dir()
+  session_name
+    - _session_metadata_from_dir()
+    - get_active_run()
+  active_entry
+    - _list_known_runs()
+  active_entry['is_active']
+    - _list_known_runs()
+  active_entry['session_name']
+    - _list_known_runs()
+  active_payload
+    - _list_known_runs()
+    - _resolve_ledger_run_or_error()
+  entry
+    - _list_known_runs()
+    - _resolve_ledger_run_or_error()
+  runs_root
+    - _list_known_runs()
+    - _resolve_ledger_run_or_error()
+  seen_run_ids
+    - _list_known_runs()
+  normalized_run_id
+    - _resolve_ledger_run_or_error()
+  conn
+    - _fetch_ledger_rows()
+    - get_system_telemetry()
+    - _get_dlq_count()
+  conn.row_factory
+    - _fetch_ledger_rows()
+  cursor
+    - _fetch_ledger_rows()
+  total_rows
+    - _fetch_ledger_rows()
+  allowed
+    - _search_artifact_root()
+  hits
+    - _search_artifact_root()
+  lowered
+    - _search_artifact_root()
+  psi_stride
+    - _extract_tensor_binary_sync()
+  rho_history
+    - _extract_tensor_binary_sync()
+  tensor_data
+    - _extract_tensor_binary_sync()
+  center
+    - _extract_pointcloud_sync()
+  data
+    - _extract_pointcloud_sync()
+    - control_start()
+    - websocket_telemetry()
+  intensities
+    - _extract_pointcloud_sync()
+  max_val
+    - _extract_pointcloud_sync()
+  point_cloud
+    - _extract_pointcloud_sync()
+  _backlog_path
+    - control_stage()
+    - get_active_run()
+  _backlog_source
+    - control_stage()
+  _raw_mode
+    - control_stage()
+  config_dir
+    - control_stage()
+  config_hash
+    - control_stage()
+  optional_numeric_keys
+    - control_stage()
+  source_payload
+    - control_stage()
+  staged_name
+    - control_stage()
+  staged_payload
+    - control_stage()
+    - control_start()
+  staged_payload[key]
+    - control_stage()
+  advanced_passthrough_keys
+    - control_start()
+  backlog_path
+    - control_start()
+  env
+    - control_start()
+  env['ASTE_WORKER_ID']
+    - control_start()
+  env['CUDA_VISIBLE_DEVICES']
+    - control_start()
+  env['PYTHONPATH']
+    - control_start()
+  evolution_payload
+    - control_start()
+  evolution_payload['crossover_rate']
+    - control_start()
+  evolution_payload['mutation_rate']
+    - control_start()
+  evolution_payload['predator_sweep_frequency']
+    - control_start()
+  evolution_payload['survival_fraction']
+    - control_start()
+  job_manifest
+    - control_start()
+  job_params
+    - control_start()
+  jobs_to_push
+    - control_start()
+  merged_params
+    - control_start()
+  orch_log
+    - control_start()
+  orchestrator_cmd
+    - control_start()
+  orchestrator_env
+    - control_start()
+  orchestrator_env['PYTHONPATH']
+    - control_start()
+  params
+    - control_start()
+  params['backlog_source']
+    - control_start()
+  params['evolution']
+    - control_start()
+  params[key]
+    - control_start()
+  pointer_payload
+    - control_start()
+  queued_count
+    - control_start()
+  session_info
+    - control_start()
+  simulation_payload
+    - control_start()
+  simulation_payload['L_domain']
+    - control_start()
+  simulation_payload['collapse_threshold']
+    - control_start()
+  staged_file
+    - control_start()
+  target_runs
+    - control_start()
+  w_log
+    - control_start()
+  worker_cmd
+    - control_start()
+  purged
+    - control_stop()
+    - shutdown_event()
+  stop_file
+    - control_stop()
+  combined
+    - debug_terminals()
+  feeds
+    - debug_terminals()
+  max_lines
+    - debug_terminals()
+  source_path
+    - debug_terminals()
+  tail
+    - debug_terminals()
+  file_suites
+    - debug_test_suites()
+  rel_path
+    - debug_test_suites()
+  cmd
+    - debug_run_tests()
+    - execute_plugin()
+  completed
+    - debug_run_tests()
+  duration
+    - debug_run_tests()
+  output
+    - debug_run_tests()
+  output_lines
+    - debug_run_tests()
+  raw_rel
+    - debug_run_tests()
+  started_at
+    - debug_run_tests()
+  test_log
+    - debug_run_tests()
+  tests_root
+    - debug_run_tests()
+  claims_by_worker
+    - get_system_telemetry()
+  counters
+    - get_system_telemetry()
+  cur
+    - get_system_telemetry()
+    - _get_dlq_count()
+  db_path
+    - get_system_telemetry()
+  effective_ttl
+    - get_system_telemetry()
+  heartbeat_ts
+    - get_system_telemetry()
+  heartbeats
+    - get_system_telemetry()
+  last_alert
+    - get_system_telemetry()
+  now
+    - get_system_telemetry()
+  queue_manager
+    - get_system_telemetry()
+  row
+    - get_system_telemetry()
+    - _get_dlq_count()
+  stale_worker_alert_cache[worker_id]
+    - get_system_telemetry()
+  data_path
+    - list_data_files()
+  files
+    - list_data_files()
+  manifest_path
+    - list_visualizer_plugins()
+    - list_tool_plugins()
+  allowed_ids
+    - execute_plugin()
+  execution_id
+    - execute_plugin()
+  log_handle
+    - execute_plugin()
+  log_path
+    - execute_plugin()
+  plugin_args
+    - execute_plugin()
+  plugin_entry
+    - execute_plugin()
+  popen_kwargs
+    - execute_plugin()
+  popen_kwargs['creationflags']
+    - execute_plugin()
+  popen_kwargs['start_new_session']
+    - execute_plugin()
+  popen_kwargs['stderr']
+    - execute_plugin()
+  popen_kwargs['stdout']
+    - execute_plugin()
+  process
+    - execute_plugin()
+  submitted_at
+    - execute_plugin()
+  archive_hits
+    - search_artifacts()
+  capped_limit
+    - search_artifacts()
+  results
+    - search_artifacts()
+  session_hits
+    - search_artifacts()
+  direct_path
+    - _find_artifact_for_config_hash()
+  target_name
+    - _find_artifact_for_config_hash()
+  safe_path
+    - get_tensor_binary()
+    - get_pointcloud_by_hash()
+    - get_pointcloud()
+  tensor_bytes
+    - get_tensor_binary()
+  binary_buffer
+    - get_pointcloud_by_hash()
+    - get_pointcloud()
+  safe_threshold
+    - get_pointcloud_by_hash()
+    - get_pointcloud()
+  file_path
+    - get_pointcloud()
+  _bl_data
+    - get_active_run()
+  backlog_entries
+    - get_active_run()
+  chunks_completed
+    - get_active_run()
+  gens
+    - get_active_run()
+  manifest_data
+    - get_active_run()
+  manifest_p
+    - get_active_run()
+  observability
+    - get_active_run()
+  purge_cycles_completed
+    - get_active_run()
+  queue_remaining
+    - get_active_run()
+  msg
+    - websocket_telemetry()
+  index_path
+    - serve_react_root()
+    - serve_react_catch_all()
+  legacy_path
+    - serve_react_root()
+  self._timer
+    - AsyncDebouncer()
+    - __init__()
+    - call()
+  self.callback
+    - AsyncDebouncer()
+    - __init__()
+  self.loop
+    - AsyncDebouncer()
+    - __init__()
+    - GifWatcherHandler()
+  self.wait_seconds
+    - AsyncDebouncer()
+    - __init__()
+  artifact_path_raw
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  meta
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  metrics_payload
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  render_meta_path
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  self._debouncer
+    - GifWatcherHandler()
+    - __init__()
+  status_payload
+    - GifWatcherHandler()
+    - broadcast_gif_update()
+  event_handler
+    - startup_event()
+  gifs_dir
+    - startup_event()
+  log_tailer_task_instance
+    - startup_event()
+  loop
+    - startup_event()
+  observer_instance
+    - startup_event()
+    - shutdown_event()
+  telemetry_ticker_task
+    - startup_event()
+
+
+==================================================================
+NUMERICAL OPERATORS
+==================================================================
+Operator roles inferred from slice semantics:
+
+app.py::AsyncDebouncer
+    type: general operator
+app.py::ControlStageRequest
+    type: general operator
+app.py::ControlStartRequest
+    type: general operator
+app.py::DebugTestRunRequest
+    type: general operator
+app.py::FleetTelemetryResponse
+    type: general operator
+app.py::FleetWorkerStatus
+    type: general operator
+app.py::GifWatcherHandler
+    type: general operator
+app.py::LedgerRowsResponse
+    type: general operator
+app.py::LedgerRunsResponse
+    type: general operator
+app.py::PluginExecuteRequest
+    type: general operator
+app.py::__init__
+    type: general operator
+app.py::_active_paths_or_error
+    type: general operator
+app.py::_artifact_hit
+    type: general operator
+app.py::_broadcast_payload
+    type: general operator
+app.py::_build_control_payload_from_request
+    type: general operator
+app.py::_build_plugin_command
+    type: general operator
+app.py::_canonicalize_control_payload
+    type: general operator
+app.py::_coerce_pagination
+    type: general operator
+app.py::_collect_plugin_registry
+    type: general operator
+app.py::_emit_terminal_debug
+    type: general operator
+app.py::_enqueue_telemetry_event
+    type: general operator
+app.py::_extract_pointcloud_sync
+    type: general operator
+app.py::_extract_tensor_binary_sync
+    type: geometry mapping
+app.py::_fetch_ledger_rows
+    type: general operator
+app.py::_find_artifact_for_config_hash
+    type: general operator
+app.py::_get_dlq_count
+    type: general operator
+app.py::_initialize_log_tail_positions
+    type: general operator
+app.py::_is_valid_config_hash
+    type: general operator
+app.py::_is_valid_run_id
+    type: general operator
+app.py::_kill_saved_pids
+    type: general operator
+app.py::_list_known_runs
+    type: general operator
+app.py::_load_pde_history_from_h5
+    type: general operator
+app.py::_load_plugin_manifest
+    type: general operator
+app.py::_plugin_allowed_roots
+    type: general operator
+app.py::_purge_ghost_workers
+    type: general operator
+app.py::_record_plugin_execution_event
+    type: general operator
+app.py::_resolve_control_payload
+    type: general operator
+app.py::_resolve_frontend_build_dir
+    type: general operator
+app.py::_resolve_ledger_run_or_error
+    type: general operator
+app.py::_resolve_safe_artifact_path
+    type: general operator
+app.py::_save_pids
+    type: general operator
+app.py::_search_artifact_root
+    type: general operator
+app.py::_session_metadata_from_dir
+    type: general operator
+app.py::_stream_subprocess_output
+    type: general operator
+app.py::_tail_file_lines
+    type: general operator
+app.py::_tail_logs_once
+    type: general operator
+app.py::_validate_control_payload
+    type: validation operator
+app.py::_validate_plugin_args
+    type: validation operator
+app.py::broadcast_gif_update
+    type: general operator
+app.py::call
+    type: general operator
+app.py::control_stage
+    type: general operator
+app.py::control_start
+    type: general operator
+app.py::control_stop
+    type: general operator
+app.py::debug_run_tests
+    type: general operator
+app.py::debug_terminals
+    type: general operator
+app.py::debug_test_suites
+    type: general operator
+app.py::download_data_file
+    type: general operator
+app.py::event_gen
+    type: general operator
+app.py::execute_plugin
+    type: general operator
+app.py::get_active_run
+    type: general operator
+app.py::get_ledger_rows
+    type: general operator
+app.py::get_pointcloud
+    type: general operator
+app.py::get_pointcloud_by_hash
+    type: general operator
+app.py::get_system_telemetry
+    type: general operator
+app.py::get_tensor_binary
+    type: geometry mapping
+app.py::kill_cluster
+    type: general operator
+app.py::kill_worker
+    type: general operator
+app.py::list_data_files
+    type: general operator
+app.py::list_ledger_runs
+    type: general operator
+app.py::list_tool_plugins
+    type: general operator
+app.py::list_visualizer_plugins
+    type: general operator
+app.py::log_tailer_task
+    type: general operator
+app.py::on_modified
+    type: general operator
+app.py::search_artifacts
+    type: general operator
+app.py::send_msg
+    type: general operator
+app.py::serve_react_catch_all
+    type: general operator
+app.py::serve_react_root
+    type: general operator
+app.py::shutdown_event
+    type: general operator
+app.py::startup_event
+    type: general operator
+app.py::stream_status_compat
+    type: general operator
+app.py::telemetry_ticker
+    type: general operator
+app.py::websocket_telemetry
+    type: general operator
+
+==================================================================
+GPU KERNEL REGISTRY
+==================================================================
+GPU-critical execution paths:
+
+(No GPU kernel registry entries detected)
+
+==================================================================
+LAYER 2.7: PATCH COLLISION & RISK METADATA
+==================================================================
+Use SLICE_ID in patch proposals to prevent multi-agent collisions:
+
+SLICE_ID: app.py::_emit_terminal_debug@405-421
+  Risk: CRITICAL (100/100) | callers=11 callees=1
+  Called by: app.py::_initialize_log_tail_positions@450-467, app.py::_stream_subprocess_output@211-221, app.py::_tail_logs_once@470-520, app.py::control_stage@1144-1264, app.py::control_start@1268-1573, app.py::control_stop@1576-1633, app.py::get_system_telemetry@1751-1840, app.py::kill_cluster@241-276
+  Depends on: app.py::_enqueue_telemetry_event@398-402
+
+SLICE_ID: app.py::_enqueue_telemetry_event@398-402
+  Risk: CRITICAL (100/100) | callers=4 callees=0
+  Called by: app.py::GifWatcherHandler@2440-2494, app.py::_emit_terminal_debug@405-421, app.py::_tail_logs_once@470-520, app.py::broadcast_gif_update@2449-2494
+
+SLICE_ID: app.py::_resolve_safe_artifact_path@610-638
+  Risk: CRITICAL (100/100) | callers=5 callees=1
+  Called by: app.py::_build_plugin_command@865-896, app.py::_resolve_control_payload@756-781, app.py::get_pointcloud@2214-2248, app.py::get_pointcloud_by_hash@2174-2207, app.py::get_tensor_binary@2152-2170
+  Depends on: app.py::_plugin_allowed_roots@580-607
+
+SLICE_ID: app.py::_save_pids@173-185
+  Risk: CRITICAL (100/100) | callers=4 callees=0
+  Called by: app.py::control_start@1268-1573, app.py::control_stop@1576-1633, app.py::kill_cluster@241-276, app.py::shutdown_event@2515-2567
+
+SLICE_ID: app.py::control_start@1268-1573
+  Risk: CRITICAL (90/100) | callers=0 callees=6
+  Depends on: app.py::_canonicalize_control_payload@651-658, app.py::_emit_terminal_debug@405-421, app.py::_kill_saved_pids@187-209, app.py::_purge_ghost_workers@223-235, app.py::_save_pids@173-185, app.py::_validate_control_payload@661-723
+
+SLICE_ID: app.py::GifWatcherHandler@2440-2494
+  Risk: CRITICAL (85/100) | callers=1 callees=4
+  Called by: app.py::startup_event@2497-2511
+  Depends on: app.py::AsyncDebouncer@2424-2437, app.py::_enqueue_telemetry_event@398-402, app.py::_load_pde_history_from_h5@542-578, app.py::call@2431-2437
+
+SLICE_ID: app.py::_kill_saved_pids@187-209
+  Risk: HIGH (75/100) | callers=3 callees=0
+  Called by: app.py::control_start@1268-1573, app.py::kill_cluster@241-276, app.py::startup_event@2497-2511
+
+SLICE_ID: app.py::_load_plugin_manifest@793-808
+  Risk: HIGH (75/100) | callers=3 callees=0
+  Called by: app.py::_collect_plugin_registry@811-847, app.py::list_tool_plugins@1959-1972, app.py::list_visualizer_plugins@1941-1955
+
+SLICE_ID: app.py::startup_event@2497-2511
+  Risk: HIGH (75/100) | callers=0 callees=5
+  Depends on: app.py::GifWatcherHandler@2440-2494, app.py::_emit_terminal_debug@405-421, app.py::_kill_saved_pids@187-209, app.py::log_tailer_task@523-528, app.py::telemetry_ticker@424-447
+
+SLICE_ID: app.py::_resolve_control_payload@756-781
+  Risk: HIGH (70/100) | callers=1 callees=3
+  Called by: app.py::control_stage@1144-1264
+  Depends on: app.py::_build_control_payload_from_request@726-753, app.py::_canonicalize_control_payload@651-658, app.py::_resolve_safe_artifact_path@610-638
+
+SLICE_ID: app.py::control_stage@1144-1264
+  Risk: HIGH (60/100) | callers=0 callees=4
+  Depends on: app.py::_broadcast_payload@385-395, app.py::_emit_terminal_debug@405-421, app.py::_resolve_control_payload@756-781, app.py::_validate_control_payload@661-723
+
+SLICE_ID: app.py::execute_plugin@1976-2090
+  Risk: HIGH (60/100) | callers=0 callees=4
+  Depends on: app.py::_build_plugin_command@865-896, app.py::_collect_plugin_registry@811-847, app.py::_record_plugin_execution_event@899-903, app.py::_validate_plugin_args@850-862
+
+SLICE_ID: app.py::kill_cluster@241-276
+  Risk: HIGH (60/100) | callers=0 callees=4
+  Depends on: app.py::_emit_terminal_debug@405-421, app.py::_kill_saved_pids@187-209, app.py::_purge_ghost_workers@223-235, app.py::_save_pids@173-185
+
+SLICE_ID: app.py::_list_known_runs@958-996
+  Risk: MEDIUM (55/100) | callers=1 callees=2
+  Called by: app.py::list_ledger_runs@1872-1877
+  Depends on: app.py::_is_valid_run_id@918-919, app.py::_session_metadata_from_dir@932-955
+
+SLICE_ID: app.py::_resolve_ledger_run_or_error@999-1041
+  Risk: MEDIUM (55/100) | callers=1 callees=2
+  Called by: app.py::get_ledger_rows@1881-1918
+  Depends on: app.py::_is_valid_run_id@918-919, app.py::_session_metadata_from_dir@932-955
+
+SLICE_ID: app.py::_tail_logs_once@470-520
+  Risk: MEDIUM (55/100) | callers=1 callees=2
+  Called by: app.py::log_tailer_task@523-528
+  Depends on: app.py::_emit_terminal_debug@405-421, app.py::_enqueue_telemetry_event@398-402
+
+SLICE_ID: app.py::log_tailer_task@523-528
+  Risk: MEDIUM (55/100) | callers=1 callees=2
+  Called by: app.py::startup_event@2497-2511
+  Depends on: app.py::_initialize_log_tail_positions@450-467, app.py::_tail_logs_once@470-520
+
+SLICE_ID: app.py::AsyncDebouncer@2424-2437
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::GifWatcherHandler@2440-2494, app.py::__init__@2441-2443
+
+SLICE_ID: app.py::_active_paths_or_error@784-790
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::download_data_file@1921-1937, app.py::list_data_files@1844-1868
+
+SLICE_ID: app.py::_canonicalize_control_payload@651-658
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::_resolve_control_payload@756-781, app.py::control_start@1268-1573
+
+SLICE_ID: app.py::_find_artifact_for_config_hash@2126-2148
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::get_pointcloud_by_hash@2174-2207, app.py::get_tensor_binary@2152-2170
+
+SLICE_ID: app.py::_is_valid_run_id@918-919
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::_list_known_runs@958-996, app.py::_resolve_ledger_run_or_error@999-1041
+
+SLICE_ID: app.py::_load_pde_history_from_h5@542-578
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::GifWatcherHandler@2440-2494, app.py::broadcast_gif_update@2449-2494
+
+SLICE_ID: app.py::_purge_ghost_workers@223-235
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::control_start@1268-1573, app.py::kill_cluster@241-276
+
+SLICE_ID: app.py::_session_metadata_from_dir@932-955
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::_list_known_runs@958-996, app.py::_resolve_ledger_run_or_error@999-1041
+
+SLICE_ID: app.py::_validate_control_payload@661-723
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::control_stage@1144-1264, app.py::control_start@1268-1573
+
+SLICE_ID: app.py::call@2431-2437
+  Risk: MEDIUM (50/100) | callers=2 callees=0
+  Called by: app.py::GifWatcherHandler@2440-2494, app.py::on_modified@2445-2447
+
+SLICE_ID: app.py::get_ledger_rows@1881-1918
+  Risk: MEDIUM (45/100) | callers=0 callees=3
+  Depends on: app.py::LedgerRowsResponse@350-357, app.py::_coerce_pagination@926-929, app.py::_resolve_ledger_run_or_error@999-1041
+
+SLICE_ID: app.py::get_pointcloud_by_hash@2174-2207
+  Risk: MEDIUM (45/100) | callers=0 callees=3
+  Depends on: app.py::_find_artifact_for_config_hash@2126-2148, app.py::_is_valid_config_hash@922-923, app.py::_resolve_safe_artifact_path@610-638
+
+SLICE_ID: app.py::get_system_telemetry@1751-1840
+  Risk: MEDIUM (45/100) | callers=0 callees=3
+  Depends on: app.py::FleetTelemetryResponse@368-378, app.py::FleetWorkerStatus@360-365, app.py::_emit_terminal_debug@405-421
+
+SLICE_ID: app.py::_broadcast_payload@385-395
+  Risk: MEDIUM (40/100) | callers=1 callees=1
+  Called by: app.py::control_stage@1144-1264
+  Depends on: app.py::send_msg@388-392
+
+SLICE_ID: app.py::_build_plugin_command@865-896
+  Risk: MEDIUM (40/100) | callers=1 callees=1
+  Called by: app.py::execute_plugin@1976-2090
+  Depends on: app.py::_resolve_safe_artifact_path@610-638
+
+SLICE_ID: app.py::_collect_plugin_registry@811-847
+  Risk: MEDIUM (40/100) | callers=1 callees=1
+  Called by: app.py::execute_plugin@1976-2090
+  Depends on: app.py::_load_plugin_manifest@793-808
+
+SLICE_ID: app.py::_initialize_log_tail_positions@450-467
+  Risk: MEDIUM (40/100) | callers=1 callees=1
+  Called by: app.py::log_tailer_task@523-528
+  Depends on: app.py::_emit_terminal_debug@405-421
+
+SLICE_ID: app.py::_search_artifact_root@1087-1102
+  Risk: MEDIUM (40/100) | callers=1 callees=1
+  Called by: app.py::search_artifacts@2094-2123
+  Depends on: app.py::_artifact_hit@906-915
+
+SLICE_ID: app.py::broadcast_gif_update@2449-2494
+  Risk: LOW (30/100) | callers=0 callees=2
+  Depends on: app.py::_enqueue_telemetry_event@398-402, app.py::_load_pde_history_from_h5@542-578
+
+SLICE_ID: app.py::control_stop@1576-1633
+  Risk: LOW (30/100) | callers=0 callees=2
+  Depends on: app.py::_emit_terminal_debug@405-421, app.py::_save_pids@173-185
+
+SLICE_ID: app.py::get_tensor_binary@2152-2170
+  Risk: LOW (30/100) | callers=0 callees=2
+  Depends on: app.py::_find_artifact_for_config_hash@2126-2148, app.py::_resolve_safe_artifact_path@610-638
+
+SLICE_ID: app.py::list_ledger_runs@1872-1877
+  Risk: LOW (30/100) | callers=0 callees=2
+  Depends on: app.py::LedgerRunsResponse@345-347, app.py::_list_known_runs@958-996
+
+SLICE_ID: app.py::shutdown_event@2515-2567
+  Risk: LOW (30/100) | callers=0 callees=2
+  Depends on: app.py::_emit_terminal_debug@405-421, app.py::_save_pids@173-185
+
+SLICE_ID: app.py::FleetTelemetryResponse@368-378
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::get_system_telemetry@1751-1840
+
+SLICE_ID: app.py::FleetWorkerStatus@360-365
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::get_system_telemetry@1751-1840
+
+SLICE_ID: app.py::LedgerRowsResponse@350-357
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::get_ledger_rows@1881-1918
+
+SLICE_ID: app.py::LedgerRunsResponse@345-347
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::list_ledger_runs@1872-1877
+
+SLICE_ID: app.py::_artifact_hit@906-915
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::_search_artifact_root@1087-1102
+
+SLICE_ID: app.py::_build_control_payload_from_request@726-753
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::_resolve_control_payload@756-781
+
+SLICE_ID: app.py::_coerce_pagination@926-929
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::get_ledger_rows@1881-1918
+
+SLICE_ID: app.py::_is_valid_config_hash@922-923
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::get_pointcloud_by_hash@2174-2207
+
+SLICE_ID: app.py::_plugin_allowed_roots@580-607
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::_resolve_safe_artifact_path@610-638
+
+SLICE_ID: app.py::_record_plugin_execution_event@899-903
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::execute_plugin@1976-2090
+
+SLICE_ID: app.py::_tail_file_lines@531-539
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::debug_terminals@1637-1660
+
+SLICE_ID: app.py::_validate_plugin_args@850-862
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::execute_plugin@1976-2090
+
+SLICE_ID: app.py::event_gen@2321-2329
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::stream_status_compat@2315-2335
+
+SLICE_ID: app.py::send_msg@388-392
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::_broadcast_payload@385-395
+
+SLICE_ID: app.py::telemetry_ticker@424-447
+  Risk: LOW (25/100) | callers=1 callees=0
+  Called by: app.py::startup_event@2497-2511
+
+SLICE_ID: app.py::__init__@2441-2443
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::AsyncDebouncer@2424-2437
+
+SLICE_ID: app.py::_stream_subprocess_output@211-221
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_emit_terminal_debug@405-421
+
+SLICE_ID: app.py::debug_terminals@1637-1660
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_tail_file_lines@531-539
+
+SLICE_ID: app.py::download_data_file@1921-1937
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_active_paths_or_error@784-790
+
+SLICE_ID: app.py::get_pointcloud@2214-2248
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_resolve_safe_artifact_path@610-638
+
+SLICE_ID: app.py::kill_worker@279-288
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_emit_terminal_debug@405-421
+
+SLICE_ID: app.py::list_data_files@1844-1868
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_active_paths_or_error@784-790
+
+SLICE_ID: app.py::list_tool_plugins@1959-1972
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_load_plugin_manifest@793-808
+
+SLICE_ID: app.py::list_visualizer_plugins@1941-1955
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_load_plugin_manifest@793-808
+
+SLICE_ID: app.py::on_modified@2445-2447
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::call@2431-2437
+
+SLICE_ID: app.py::search_artifacts@2094-2123
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::_search_artifact_root@1087-1102
+
+SLICE_ID: app.py::stream_status_compat@2315-2335
+  Risk: LOW (15/100) | callers=0 callees=1
+  Depends on: app.py::event_gen@2321-2329
+
+SLICE_ID: app.py::ControlStageRequest@304-330
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::ControlStartRequest@292-301
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::DebugTestRunRequest@333-334
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::PluginExecuteRequest@337-342
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::__init__@2425-2429
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::_extract_pointcloud_sync@1120-1140
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::_extract_tensor_binary_sync@1104-1118
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::_fetch_ledger_rows@1044-1084
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::_get_dlq_count@1780-1793
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::_resolve_frontend_build_dir@111-115
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::debug_run_tests@1687-1747
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::debug_test_suites@1664-1683
+  Risk: LOW (0/100) | callers=0 callees=0
+
+SLICE_ID: app.py::get_active_run@2252-2311
+  Risk: LOW (0/100) | callers=0 callees=0
+
+
+==================================================================
+LAYER 2.8: PATCH TARGET VALIDATION
+==================================================================
+SLICE_ID REGISTRY
+
+app.py::AsyncDebouncer@2424-2437
+    file: app.py
+    lines: 2424-2437
+    fingerprint: c177b28f
+
+app.py::ControlStageRequest@304-330
+    file: app.py
+    lines: 304-330
+    fingerprint: c177b28f
+
+app.py::ControlStartRequest@292-301
+    file: app.py
+    lines: 292-301
+    fingerprint: c177b28f
+
+app.py::DebugTestRunRequest@333-334
+    file: app.py
+    lines: 333-334
+    fingerprint: c177b28f
+
+app.py::FleetTelemetryResponse@368-378
+    file: app.py
+    lines: 368-378
+    fingerprint: c177b28f
+
+app.py::FleetWorkerStatus@360-365
+    file: app.py
+    lines: 360-365
+    fingerprint: c177b28f
+
+app.py::GifWatcherHandler@2440-2494
+    file: app.py
+    lines: 2440-2494
+    fingerprint: c177b28f
+
+app.py::LedgerRowsResponse@350-357
+    file: app.py
+    lines: 350-357
+    fingerprint: c177b28f
+
+app.py::LedgerRunsResponse@345-347
+    file: app.py
+    lines: 345-347
+    fingerprint: c177b28f
+
+app.py::PluginExecuteRequest@337-342
+    file: app.py
+    lines: 337-342
+    fingerprint: c177b28f
+
+app.py::__init__@2425-2429
+    file: app.py
+    lines: 2425-2429
+    fingerprint: c177b28f
+
+app.py::__init__@2441-2443
+    file: app.py
+    lines: 2441-2443
+    fingerprint: c177b28f
+
+app.py::_active_paths_or_error@784-790
+    file: app.py
+    lines: 784-790
+    fingerprint: c177b28f
+
+app.py::_artifact_hit@906-915
+    file: app.py
+    lines: 906-915
+    fingerprint: c177b28f
+
+app.py::_broadcast_payload@385-395
+    file: app.py
+    lines: 385-395
+    fingerprint: c177b28f
+
+app.py::_build_control_payload_from_request@726-753
+    file: app.py
+    lines: 726-753
+    fingerprint: c177b28f
+
+app.py::_build_plugin_command@865-896
+    file: app.py
+    lines: 865-896
+    fingerprint: c177b28f
+
+app.py::_canonicalize_control_payload@651-658
+    file: app.py
+    lines: 651-658
+    fingerprint: c177b28f
+
+app.py::_coerce_pagination@926-929
+    file: app.py
+    lines: 926-929
+    fingerprint: c177b28f
+
+app.py::_collect_plugin_registry@811-847
+    file: app.py
+    lines: 811-847
+    fingerprint: c177b28f
+
+app.py::_emit_terminal_debug@405-421
+    file: app.py
+    lines: 405-421
+    fingerprint: c177b28f
+
+app.py::_enqueue_telemetry_event@398-402
+    file: app.py
+    lines: 398-402
+    fingerprint: c177b28f
+
+app.py::_extract_pointcloud_sync@1120-1140
+    file: app.py
+    lines: 1120-1140
+    fingerprint: c177b28f
+
+app.py::_extract_tensor_binary_sync@1104-1118
+    file: app.py
+    lines: 1104-1118
+    fingerprint: c177b28f
+
+app.py::_fetch_ledger_rows@1044-1084
+    file: app.py
+    lines: 1044-1084
+    fingerprint: c177b28f
+
+app.py::_find_artifact_for_config_hash@2126-2148
+    file: app.py
+    lines: 2126-2148
+    fingerprint: c177b28f
+
+app.py::_get_dlq_count@1780-1793
+    file: app.py
+    lines: 1780-1793
+    fingerprint: c177b28f
+
+app.py::_initialize_log_tail_positions@450-467
+    file: app.py
+    lines: 450-467
+    fingerprint: c177b28f
+
+app.py::_is_valid_config_hash@922-923
+    file: app.py
+    lines: 922-923
+    fingerprint: c177b28f
+
+app.py::_is_valid_run_id@918-919
+    file: app.py
+    lines: 918-919
+    fingerprint: c177b28f
+
+app.py::_kill_saved_pids@187-209
+    file: app.py
+    lines: 187-209
+    fingerprint: c177b28f
+
+app.py::_list_known_runs@958-996
+    file: app.py
+    lines: 958-996
+    fingerprint: c177b28f
+
+app.py::_load_pde_history_from_h5@542-578
+    file: app.py
+    lines: 542-578
+    fingerprint: c177b28f
+
+app.py::_load_plugin_manifest@793-808
+    file: app.py
+    lines: 793-808
+    fingerprint: c177b28f
+
+app.py::_plugin_allowed_roots@580-607
+    file: app.py
+    lines: 580-607
+    fingerprint: c177b28f
+
+app.py::_purge_ghost_workers@223-235
+    file: app.py
+    lines: 223-235
+    fingerprint: c177b28f
+
+app.py::_record_plugin_execution_event@899-903
+    file: app.py
+    lines: 899-903
+    fingerprint: c177b28f
+
+app.py::_resolve_control_payload@756-781
+    file: app.py
+    lines: 756-781
+    fingerprint: c177b28f
+
+app.py::_resolve_frontend_build_dir@111-115
+    file: app.py
+    lines: 111-115
+    fingerprint: c177b28f
+
+app.py::_resolve_ledger_run_or_error@999-1041
+    file: app.py
+    lines: 999-1041
+    fingerprint: c177b28f
+
+app.py::_resolve_safe_artifact_path@610-638
+    file: app.py
+    lines: 610-638
+    fingerprint: c177b28f
+
+app.py::_save_pids@173-185
+    file: app.py
+    lines: 173-185
+    fingerprint: c177b28f
+
+app.py::_search_artifact_root@1087-1102
+    file: app.py
+    lines: 1087-1102
+    fingerprint: c177b28f
+
+app.py::_session_metadata_from_dir@932-955
+    file: app.py
+    lines: 932-955
+    fingerprint: c177b28f
+
+app.py::_stream_subprocess_output@211-221
+    file: app.py
+    lines: 211-221
+    fingerprint: c177b28f
+
+app.py::_tail_file_lines@531-539
+    file: app.py
+    lines: 531-539
+    fingerprint: c177b28f
+
+app.py::_tail_logs_once@470-520
+    file: app.py
+    lines: 470-520
+    fingerprint: c177b28f
+
+app.py::_validate_control_payload@661-723
+    file: app.py
+    lines: 661-723
+    fingerprint: c177b28f
+
+app.py::_validate_plugin_args@850-862
+    file: app.py
+    lines: 850-862
+    fingerprint: c177b28f
+
+app.py::broadcast_gif_update@2449-2494
+    file: app.py
+    lines: 2449-2494
+    fingerprint: c177b28f
+
+app.py::call@2431-2437
+    file: app.py
+    lines: 2431-2437
+    fingerprint: c177b28f
+
+app.py::control_stage@1144-1264
+    file: app.py
+    lines: 1144-1264
+    fingerprint: c177b28f
+
+app.py::control_start@1268-1573
+    file: app.py
+    lines: 1268-1573
+    fingerprint: c177b28f
+
+app.py::control_stop@1576-1633
+    file: app.py
+    lines: 1576-1633
+    fingerprint: c177b28f
+
+app.py::debug_run_tests@1687-1747
+    file: app.py
+    lines: 1687-1747
+    fingerprint: c177b28f
+
+app.py::debug_terminals@1637-1660
+    file: app.py
+    lines: 1637-1660
+    fingerprint: c177b28f
+
+app.py::debug_test_suites@1664-1683
+    file: app.py
+    lines: 1664-1683
+    fingerprint: c177b28f
+
+app.py::download_data_file@1921-1937
+    file: app.py
+    lines: 1921-1937
+    fingerprint: c177b28f
+
+app.py::event_gen@2321-2329
+    file: app.py
+    lines: 2321-2329
+    fingerprint: c177b28f
+
+app.py::execute_plugin@1976-2090
+    file: app.py
+    lines: 1976-2090
+    fingerprint: c177b28f
+
+app.py::get_active_run@2252-2311
+    file: app.py
+    lines: 2252-2311
+    fingerprint: c177b28f
+
+app.py::get_ledger_rows@1881-1918
+    file: app.py
+    lines: 1881-1918
+    fingerprint: c177b28f
+
+app.py::get_pointcloud@2214-2248
+    file: app.py
+    lines: 2214-2248
+    fingerprint: c177b28f
+
+app.py::get_pointcloud_by_hash@2174-2207
+    file: app.py
+    lines: 2174-2207
+    fingerprint: c177b28f
+
+app.py::get_system_telemetry@1751-1840
+    file: app.py
+    lines: 1751-1840
+    fingerprint: c177b28f
+
+app.py::get_tensor_binary@2152-2170
+    file: app.py
+    lines: 2152-2170
+    fingerprint: c177b28f
+
+app.py::kill_cluster@241-276
+    file: app.py
+    lines: 241-276
+    fingerprint: c177b28f
+
+app.py::kill_worker@279-288
+    file: app.py
+    lines: 279-288
+    fingerprint: c177b28f
+
+app.py::list_data_files@1844-1868
+    file: app.py
+    lines: 1844-1868
+    fingerprint: c177b28f
+
+app.py::list_ledger_runs@1872-1877
+    file: app.py
+    lines: 1872-1877
+    fingerprint: c177b28f
+
+app.py::list_tool_plugins@1959-1972
+    file: app.py
+    lines: 1959-1972
+    fingerprint: c177b28f
+
+app.py::list_visualizer_plugins@1941-1955
+    file: app.py
+    lines: 1941-1955
+    fingerprint: c177b28f
+
+app.py::log_tailer_task@523-528
+    file: app.py
+    lines: 523-528
+    fingerprint: c177b28f
+
+app.py::on_modified@2445-2447
+    file: app.py
+    lines: 2445-2447
+    fingerprint: c177b28f
+
+app.py::search_artifacts@2094-2123
+    file: app.py
+    lines: 2094-2123
+    fingerprint: c177b28f
+
+app.py::send_msg@388-392
+    file: app.py
+    lines: 388-392
+    fingerprint: c177b28f
+
+app.py::serve_react_catch_all@2402-2421
+    file: app.py
+    lines: 2402-2421
+    fingerprint: c177b28f
+
+app.py::serve_react_root@2382-2399
+    file: app.py
+    lines: 2382-2399
+    fingerprint: c177b28f
+
+app.py::shutdown_event@2515-2567
+    file: app.py
+    lines: 2515-2567
+    fingerprint: c177b28f
+
+app.py::startup_event@2497-2511
+    file: app.py
+    lines: 2497-2511
+    fingerprint: c177b28f
+
+app.py::stream_status_compat@2315-2335
+    file: app.py
+    lines: 2315-2335
+    fingerprint: c177b28f
+
+app.py::telemetry_ticker@424-447
+    file: app.py
+    lines: 424-447
+    fingerprint: c177b28f
+
+app.py::websocket_telemetry@2339-2363
+    file: app.py
+    lines: 2339-2363
+    fingerprint: c177b28f
+
+
+==================================================================
+PATCH SAFETY
+==================================================================
+Recommended change scope by slice risk:
+
+app.py::GifWatcherHandler@2440-2494
+    risk: CRITICAL
+    recommended: review only
+app.py::_emit_terminal_debug@405-421
+    risk: CRITICAL
+    recommended: review only
+app.py::_enqueue_telemetry_event@398-402
+    risk: CRITICAL
+    recommended: review only
+app.py::_resolve_safe_artifact_path@610-638
+    risk: CRITICAL
+    recommended: review only
+app.py::_save_pids@173-185
+    risk: CRITICAL
+    recommended: review only
+app.py::control_start@1268-1573
+    risk: CRITICAL
+    recommended: review only
+app.py::_kill_saved_pids@187-209
+    risk: HIGH
+    recommended: minimal patch only
+app.py::_load_plugin_manifest@793-808
+    risk: HIGH
+    recommended: minimal patch only
+app.py::_resolve_control_payload@756-781
+    risk: HIGH
+    recommended: minimal patch only
+app.py::control_stage@1144-1264
+    risk: HIGH
+    recommended: minimal patch only
+app.py::execute_plugin@1976-2090
+    risk: HIGH
+    recommended: minimal patch only
+app.py::kill_cluster@241-276
+    risk: HIGH
+    recommended: minimal patch only
+app.py::startup_event@2497-2511
+    risk: HIGH
+    recommended: minimal patch only
+app.py::ControlStageRequest@304-330
+    risk: LOW
+    recommended: safe to refactor
+app.py::ControlStartRequest@292-301
+    risk: LOW
+    recommended: safe to refactor
+app.py::DebugTestRunRequest@333-334
+    risk: LOW
+    recommended: safe to refactor
+app.py::FleetTelemetryResponse@368-378
+    risk: LOW
+    recommended: safe to refactor
+app.py::FleetWorkerStatus@360-365
+    risk: LOW
+    recommended: safe to refactor
+app.py::LedgerRowsResponse@350-357
+    risk: LOW
+    recommended: safe to refactor
+app.py::LedgerRunsResponse@345-347
+    risk: LOW
+    recommended: safe to refactor
+app.py::PluginExecuteRequest@337-342
+    risk: LOW
+    recommended: safe to refactor
+app.py::__init__@2425-2429
+    risk: LOW
+    recommended: safe to refactor
+app.py::__init__@2441-2443
+    risk: LOW
+    recommended: safe to refactor
+app.py::_artifact_hit@906-915
+    risk: LOW
+    recommended: safe to refactor
+app.py::_build_control_payload_from_request@726-753
+    risk: LOW
+    recommended: safe to refactor
+app.py::_coerce_pagination@926-929
+    risk: LOW
+    recommended: safe to refactor
+app.py::_extract_pointcloud_sync@1120-1140
+    risk: LOW
+    recommended: safe to refactor
+app.py::_extract_tensor_binary_sync@1104-1118
+    risk: LOW
+    recommended: safe to refactor
+app.py::_fetch_ledger_rows@1044-1084
+    risk: LOW
+    recommended: safe to refactor
+app.py::_get_dlq_count@1780-1793
+    risk: LOW
+    recommended: safe to refactor
+app.py::_is_valid_config_hash@922-923
+    risk: LOW
+    recommended: safe to refactor
+app.py::_plugin_allowed_roots@580-607
+    risk: LOW
+    recommended: safe to refactor
+app.py::_record_plugin_execution_event@899-903
+    risk: LOW
+    recommended: safe to refactor
+app.py::_resolve_frontend_build_dir@111-115
+    risk: LOW
+    recommended: safe to refactor
+app.py::_stream_subprocess_output@211-221
+    risk: LOW
+    recommended: safe to refactor
+app.py::_tail_file_lines@531-539
+    risk: LOW
+    recommended: safe to refactor
+app.py::_validate_plugin_args@850-862
+    risk: LOW
+    recommended: safe to refactor
+app.py::broadcast_gif_update@2449-2494
+    risk: LOW
+    recommended: safe to refactor
+app.py::control_stop@1576-1633
+    risk: LOW
+    recommended: safe to refactor
+app.py::debug_run_tests@1687-1747
+    risk: LOW
+    recommended: safe to refactor
+app.py::debug_terminals@1637-1660
+    risk: LOW
+    recommended: safe to refactor
+app.py::debug_test_suites@1664-1683
+    risk: LOW
+    recommended: safe to refactor
+app.py::download_data_file@1921-1937
+    risk: LOW
+    recommended: safe to refactor
+app.py::event_gen@2321-2329
+    risk: LOW
+    recommended: safe to refactor
+app.py::get_active_run@2252-2311
+    risk: LOW
+    recommended: safe to refactor
+app.py::get_pointcloud@2214-2248
+    risk: LOW
+    recommended: safe to refactor
+app.py::get_tensor_binary@2152-2170
+    risk: LOW
+    recommended: safe to refactor
+app.py::kill_worker@279-288
+    risk: LOW
+    recommended: safe to refactor
+app.py::list_data_files@1844-1868
+    risk: LOW
+    recommended: safe to refactor
+app.py::list_ledger_runs@1872-1877
+    risk: LOW
+    recommended: safe to refactor
+app.py::list_tool_plugins@1959-1972
+    risk: LOW
+    recommended: safe to refactor
+app.py::list_visualizer_plugins@1941-1955
+    risk: LOW
+    recommended: safe to refactor
+app.py::on_modified@2445-2447
+    risk: LOW
+    recommended: safe to refactor
+app.py::search_artifacts@2094-2123
+    risk: LOW
+    recommended: safe to refactor
+app.py::send_msg@388-392
+    risk: LOW
+    recommended: safe to refactor
+app.py::serve_react_catch_all@2402-2421
+    risk: LOW
+    recommended: safe to refactor
+app.py::serve_react_root@2382-2399
+    risk: LOW
+    recommended: safe to refactor
+app.py::shutdown_event@2515-2567
+    risk: LOW
+    recommended: safe to refactor
+app.py::stream_status_compat@2315-2335
+    risk: LOW
+    recommended: safe to refactor
+app.py::telemetry_ticker@424-447
+    risk: LOW
+    recommended: safe to refactor
+app.py::websocket_telemetry@2339-2363
+    risk: LOW
+    recommended: safe to refactor
+app.py::AsyncDebouncer@2424-2437
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_active_paths_or_error@784-790
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_broadcast_payload@385-395
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_build_plugin_command@865-896
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_canonicalize_control_payload@651-658
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_collect_plugin_registry@811-847
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_find_artifact_for_config_hash@2126-2148
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_initialize_log_tail_positions@450-467
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_is_valid_run_id@918-919
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_list_known_runs@958-996
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_load_pde_history_from_h5@542-578
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_purge_ghost_workers@223-235
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_resolve_ledger_run_or_error@999-1041
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_search_artifact_root@1087-1102
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_session_metadata_from_dir@932-955
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_tail_logs_once@470-520
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::_validate_control_payload@661-723
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::call@2431-2437
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::get_ledger_rows@1881-1918
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::get_pointcloud_by_hash@2174-2207
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::get_system_telemetry@1751-1840
+    risk: MEDIUM
+    recommended: bounded surgical edit
+app.py::log_tailer_task@523-528
+    risk: MEDIUM
+    recommended: bounded surgical edit
+
+==================================================================
+LAYER 2.6: EXECUTION FLOW
+==================================================================
+Entry-point seeded flow reconstruction:
+
+(No execution flow reconstructed; no entry points found)
+
+==================================================================
+AGENT REASONING CHECKLIST
+==================================================================
+Before proposing a patch:
+
+1. Verify SLICE_ID exists
+2. Check slice risk level
+3. Verify no scientific contract violation
+4. Verify GPU constraints preserved
+5. Verify solver modification rules

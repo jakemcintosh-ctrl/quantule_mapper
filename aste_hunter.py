@@ -237,19 +237,20 @@ class Hunter:
     def resume_hunt_state(self) -> int:
         return self.get_current_generation()
 
-    def generate_random_parameters(self, bounds: Optional[Dict[str, tuple]] = None) -> Dict[str, Any]:
+    def generate_random_parameters(self, active_bounds: dict | None = None) -> dict:
         """Generates random Gen 0 parameters within specified bounds."""
         default_bounds = {
-            "param_D": (0.01, 2.0),
-            "param_eta": (0.01, 1.0),
-            "param_rho_vac": (0.5, 1.5),
-            "param_a_coupling": (0.1, 1.0),
-            "param_splash_coupling": (0.0, 1.0),
-            "param_splash_fraction": (-1.0, 0.0)
+            "param_a_coupling": [-2.0, 2.0],
+            "param_splash_coupling": [-5.0, 5.0],
+            "param_splash_fraction": [0.0, 1.0],
+            "param_D": [0.01, 2.0],
+            "param_eta": [0.01, 1.0],
+            "param_a": [-1.0, 1.0],
+            "param_rho_vac": [0.0, 0.5]
         }
-        active_bounds = bounds if bounds else default_bounds
+        bounds = active_bounds if active_bounds else default_bounds
         params = {}
-        for key, (min_val, max_val) in active_bounds.items():
+        for key, (min_val, max_val) in bounds.items():
             if key.startswith("param_"):
                 params[key] = random.uniform(min_val, max_val)
         return params
@@ -270,11 +271,13 @@ class Hunter:
                 )
                 self.execute_with_retry(cursor,
                     """INSERT OR IGNORE INTO parameters 
-                       (config_hash, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction) 
-                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                    (config_hash, job.get("param_D", 1.0), job.get("param_eta", 0.65), job.get("param_rho_vac", 1.0), job.get("param_a_coupling", 0.5), job.get("param_splash_coupling", 0.5), job.get("param_splash_fraction", -0.5))
+                       (config_hash, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction, param_a) 
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (config_hash, job.get("param_D", 1.0), job.get("param_eta", 0.65), job.get("param_rho_vac", 1.0), job.get("param_a_coupling", 0.5), job.get("param_splash_coupling", 0.5), job.get("param_splash_fraction", -0.5), job.get("param_a", 0.0))
                 )
             conn.commit()
+        except Exception as e:
+            print(f"[Hunter DB ERROR] Failed to insert job! {e}")
 
     def process_generation_results(self, provenance_dir: str, job_hashes: List[str]):
         """Parses provenance JSONs and updates metrics and fitness in the DB with Smooth Gating."""
@@ -288,22 +291,15 @@ class Hunter:
                 try:
                     with open(prov_path, 'r') as f:
                         prov_data = json.load(f)
-                        
                     spec = prov_data.get("spectral_fidelity", {})
                     aletheia = prov_data.get("aletheia_metrics", {})
-                    
-                    # Single extraction point for PCS
                     pcs = float(aletheia.get("pcs") or spec.get("pcs", 0.0))
-                    
                     primary_error = float(spec.get("primary_harmonic_error", 999.0))
                     main_sse = float(spec.get("log_prime_sse", primary_error))
-                    
-                    # --- FIX 2: PREDATOR MODE (Moved above prefilter to prevent skipped attractors) ---
                     if ENABLE_LEGACY_PREDATOR_QUEUE and spec and primary_error < 0.01:
                         scaled_peaks = spec.get("scaled_peaks", [])
                         targets = spec.get("prime_log_targets", [])
                         best_target = None
-                        
                         if scaled_peaks and targets:
                             min_diff = float('inf')
                             for t in targets:
@@ -311,13 +307,11 @@ class Hunter:
                                     if abs(p - t) < min_diff:
                                         min_diff = abs(p - t)
                                         best_target = t
-                                        
                         prev_row_factory = conn.row_factory
                         conn.row_factory = sqlite3.Row
                         self.execute_with_retry(cursor, "SELECT * FROM parameters WHERE config_hash=?", (config_hash,))
                         param_row_pred = cursor.fetchone()
                         conn.row_factory = prev_row_factory
-                        
                         if param_row_pred and best_target is not None:
                             champ_params = dict(param_row_pred)
                             queue_payload = {
@@ -326,7 +320,6 @@ class Hunter:
                                 "target_prey_prime": float(best_target),
                                 "primary_harmonic_error": primary_error
                             }
-                            
                             queue_file = "predator_queue.json"
                             queue_data = []
                             if os.path.exists(queue_file):
@@ -334,23 +327,16 @@ class Hunter:
                                     with open(queue_file, 'r') as qf:
                                         queue_data = json.load(qf)
                                 except Exception: pass
-                            
                             if not any(q.get("champion_hash") == config_hash for q in queue_data):
                                 queue_data.append(queue_payload)
-                                
                                 tmp_file = queue_file + ".tmp"
                                 with open(tmp_file, 'w') as qf:
                                     json.dump(queue_data, qf, indent=4)
                                 os.replace(tmp_file, queue_file)
-                                
                                 print(f"\n🦅 [HUNTER] PREDATOR LOCK ENGAGED! Target Prime: {best_target:.4f}. Champion sent to queue.")
-
-                    # --- FAST HARMONIC PREFILTER ---
                     self.total_processed_runs += 1
-                    
                     if not self.fast_harmonic_prefilter(spec, pcs):
                         self.prefilter_rejections += 1
-                        
                         ratio = spec.get("fast_energy_ratio", None)
                         try:
                             if ratio is not None and float(ratio) < 4.0:
@@ -359,11 +345,7 @@ class Hunter:
                                 self.heuristic_rejections += 1
                         except (TypeError, ValueError):
                             self.heuristic_rejections += 1
-                            
-                        # reject early without expensive evaluation
                         fitness = 0.0
-                        
-                        # Insert dummy metrics row to prevent DB holes for ASMT/SGN historical tracking
                         self.execute_with_retry(cursor,
                             """INSERT OR REPLACE INTO metrics 
                                (config_hash, log_prime_sse, primary_harmonic_error, 
@@ -378,68 +360,46 @@ class Hunter:
                                 pcs
                             )
                         )
-
                         self.execute_with_retry(
                             cursor,
                             "UPDATE runs SET status='completed', fitness=? WHERE config_hash=?",
                             (fitness, config_hash)
                         )
-
                         continue
-
                     bridge = prov_data.get("empirical_bridge", {})
-                    
-                    # Safe Extraction
                     null_a = float(spec.get("sse_null_phase_scramble") or 999.0)
                     null_b = float(spec.get("sse_null_target_shuffle") or 999.0)
-                    
                     pli = float(aletheia.get("pli") or 0.0)
                     ic = float(aletheia.get("ic") or 1.0)
-                    
                     j_info = float(aletheia.get("j_info_l2_mean") or 0.0)
                     grad_phase = float(aletheia.get("grad_phase_var_mean") or 0.0)
-                    
                     c4_contrast = float(bridge.get("c4_interference_contrast") or 0.0)
                     ablated_c4 = float(bridge.get("ablated_c4_contrast") or 0.0)
-
-                    # --- EPISTEMIC TELEMETRY EXTRACTION ---
                     max_amp = float(aletheia.get("max_amp_peak") or 0.0)
                     clamp_frac = float(aletheia.get("clamp_fraction_mean") or 0.0)
                     omega_sat = float(aletheia.get("omega_sat_mean") or 0.0)
-                    
                     miss_penalty = float(spec.get("missing_peak_penalty") or 0.0)
                     noise_pen = float(spec.get("noise_penalty") or 0.0)
-
                     collapse_event_count = int(spec.get("collapse_event_count", 0))
-
                     dominant_peak_k = float(spec.get("dominant_peak_k") or 0.0)
                     secondary_peak_k = float(spec.get("secondary_peak_k") or 0.0)
-
-                    # --- COMPOSITE FITNESS ENGINE ---
                     if main_sse >= 999.0:
                         fitness = 0.0
                     else:
                         self.execute_with_retry(cursor, "SELECT param_a_coupling, param_splash_coupling FROM parameters WHERE config_hash=?", (config_hash,))
                         param_row = cursor.fetchone()
                         a_coupling = float(param_row[0]) if param_row else 1.0
-
                         base_fitness = 1.0 / (main_sse + 1e-9)
                         falsifiability_gap = max(0, null_a - main_sse) + max(0, null_b - main_sse)
                         quantum_falsifiability = max(0, c4_contrast - ablated_c4)
-                        
                         ic_bonus = 1.0 / (1.0 + ic)
                         geometry_penalty = grad_phase * 5.0
                         coherence_gate = math.exp(-10.0 * max(0, 0.3 - pcs))
-                        
                         anti_flattening_penalty = math.exp(-20.0 * a_coupling) * 10.0
-                        
                         clamp_penalty = clamp_frac * 500.0  
                         omega_sat_penalty = omega_sat * 250.0 
-                        
                         raw_fitness = base_fitness + (LAMBDA_CLASSICAL * falsifiability_gap) + (LAMBDA_QUANTUM * quantum_falsifiability) + (pli * 5.0) + ic_bonus - geometry_penalty - anti_flattening_penalty - clamp_penalty - omega_sat_penalty
                         fitness = max(0.0, raw_fitness) * coherence_gate
-                    
-                    # Update DB 
                     self.execute_with_retry(cursor,
                         """INSERT OR REPLACE INTO metrics 
                            (config_hash, log_prime_sse, primary_harmonic_error, missing_peak_penalty, noise_penalty, 
@@ -452,18 +412,15 @@ class Hunter:
                          j_info, grad_phase, max_amp, clamp_frac, omega_sat, collapse_event_count,
                          dominant_peak_k, secondary_peak_k)
                     )
-
                     self.execute_with_retry(cursor, "UPDATE runs SET status='completed', fitness=? WHERE config_hash=?", (fitness, config_hash))
-                    
                     self.execute_with_retry(cursor, """
-                        INSERT OR REPLACE INTO results (config_hash, generation, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction, log_prime_sse, fitness, parent_1, parent_2)
-                        SELECT r.config_hash, r.generation, p.param_D, p.param_eta, p.param_rho_vac, p.param_a_coupling, p.param_splash_coupling, p.param_splash_fraction, m.log_prime_sse, r.fitness, r.parent_1, r.parent_2
+                        INSERT OR REPLACE INTO results (config_hash, generation, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction, param_a, log_prime_sse, fitness, parent_1, parent_2)
+                        SELECT r.config_hash, r.generation, p.param_D, p.param_eta, p.param_rho_vac, p.param_a_coupling, p.param_splash_coupling, p.param_splash_fraction, p.param_a, m.log_prime_sse, r.fitness, r.parent_1, r.parent_2
                         FROM runs r
                         JOIN parameters p ON r.config_hash = p.config_hash
                         JOIN metrics m ON r.config_hash = m.config_hash
                         WHERE r.config_hash = ?
                     """, (config_hash,))
-                    
                 except Exception as e:
                     print(f"[Hunter DB] Error parsing {config_hash}: {e}")
                     self.execute_with_retry(cursor, "UPDATE runs SET status='failed' WHERE config_hash=?", (config_hash,))
@@ -739,22 +696,20 @@ class Hunter:
     def generate_sgn_candidate(self, base_params: dict, grad_a: float, grad_s: float, learning_rate: float, bounds_dict: dict) -> dict:
         """Applies directed mutation along the harmonic error gradient."""
         child = base_params.copy()
-        
-        child['param_a_coupling'] -= learning_rate * grad_a
-        child['param_splash_coupling'] -= learning_rate * grad_s
-        
-        # Enforce boundary safety
-        for key in ['param_a_coupling', 'param_splash_coupling']:
-            if bounds_dict and key in bounds_dict:
-                min_v, max_v = bounds_dict[key]
+        # Only mutate the coupling parameters along the gradient, but enforce bounds for all in active_bounds
+        if 'param_a_coupling' in child:
+            child['param_a_coupling'] -= learning_rate * grad_a
+        if 'param_splash_coupling' in child:
+            child['param_splash_coupling'] -= learning_rate * grad_s
+        # Enforce boundary safety for all keys in bounds_dict
+        for key, (min_v, max_v) in bounds_dict.items():
+            if key in child:
                 child[key] = max(min_v, min(child[key], max_v))
-                
         return child
     # -----------------------------------------
 
-    def generate_next_generation(self, population_size: int, bounds: Optional[Dict[str, tuple]] = None) -> List[Dict[str, Any]]:
+    def generate_next_generation(self, population_size: int, bounds: dict | None = None) -> list[dict]:
         current_gen = self.get_current_generation()
-        
         if self.total_processed_runs > 0:
             rejection_rate = (self.prefilter_rejections / self.total_processed_runs) * 100
             print(
@@ -767,17 +722,16 @@ class Hunter:
             self.fast_ratio_rejections = 0
             self.heuristic_rejections = 0
             self.total_processed_runs = 0
-            
         default_bounds = {
-            "param_D": (0.01, 2.0),
-            "param_eta": (0.01, 1.0),
-            "param_rho_vac": (0.5, 1.5),
-            "param_a_coupling": (0.1, 1.0),
-            "param_splash_coupling": (0.0, 1.0),
-            "param_splash_fraction": (-1.0, 0.0)
+            "param_a_coupling": [-2.0, 2.0],
+            "param_splash_coupling": [-5.0, 5.0],
+            "param_splash_fraction": [0.0, 1.0],
+            "param_D": [0.01, 2.0],
+            "param_eta": [0.01, 1.0],
+            "param_a": [-1.0, 1.0],
+            "param_rho_vac": [0.0, 0.5]
         }
         active_bounds = bounds if bounds else default_bounds
-        
         # --- ASMT Manifold Learning Schedule (V15.1 Production Lock) ---
         if current_gen > 0 and current_gen % 10 == 0:
             with self._get_connection() as conn:
@@ -813,7 +767,7 @@ class Hunter:
             
         with self._get_connection() as conn:
             query = """
-                SELECT r.*, p.param_D, p.param_eta, p.param_rho_vac, p.param_a_coupling, p.param_splash_coupling, p.param_splash_fraction, 
+                SELECT r.*, p.param_D, p.param_eta, p.param_rho_vac, p.param_a_coupling, p.param_splash_coupling, p.param_splash_fraction, p.param_a, 
                        m.log_prime_sse, m.pcs, m.pli, m.ic, m.grad_phase_var,
                        m.primary_harmonic_error, m.missing_peak_penalty, m.noise_penalty, m.collapse_event_count,
                        m.dominant_peak_k, m.secondary_peak_k, m.basin_id
@@ -1163,9 +1117,9 @@ class Hunter:
                 )
                 self.execute_with_retry(cursor,
                     """INSERT OR REPLACE INTO parameters 
-                    (config_hash, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                    (job_dict["config_hash"], job_dict.get("param_D"), job_dict.get("param_eta"), job_dict.get("param_rho_vac"), job_dict.get("param_a_coupling"), job_dict.get("param_splash_coupling", 0.5), job_dict.get("param_splash_fraction", -0.5))
+                    (config_hash, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction, param_a) 
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (job_dict["config_hash"], job_dict.get("param_D"), job_dict.get("param_eta"), job_dict.get("param_rho_vac"), job_dict.get("param_a_coupling"), job_dict.get("param_splash_coupling", 0.5), job_dict.get("param_splash_fraction", -0.5), job_dict.get("param_a", 0.0))
                 )
                 conn.commit()
         except Exception as e:

@@ -137,6 +137,11 @@ const MissionControl = ({ onStart, onStop }: { onStart: (payload: MissionStartPa
   const [stagedHash, setStagedHash] = useState<string | null>(null);
   const [stagedAt, setStagedAt] = useState<string | null>(null);
   const [stageStatus, setStageStatus] = useState<string>('Ready to stage initiating config.');
+  // New physics parameters for Gen 0
+  const [paramD, setParamD] = useState('');
+  const [paramEta, setParamEta] = useState('');
+  const [paramA, setParamA] = useState('');
+  const [paramRhoVac, setParamRhoVac] = useState('');
 
   const parseRequiredInt = (value: string, fieldName: string): number => {
     const parsed = Number(value);
@@ -190,34 +195,44 @@ const MissionControl = ({ onStart, onStop }: { onStart: (payload: MissionStartPa
             origin: 'UI_CONTROL',
             mode: runMode,
             backlog_source: runMode === 'backlog' ? normalizedBacklogSource : undefined,
+            // New params at root if provided
+            ...(paramD.trim() !== '' ? { param_D: Number(paramD) } : {}),
+            ...(paramEta.trim() !== '' ? { param_eta: Number(paramEta) } : {}),
+            ...(paramA.trim() !== '' ? { param_a: Number(paramA) } : {}),
+            ...(paramRhoVac.trim() !== '' ? { param_rho_vac: Number(paramRhoVac) } : {}),
           }
         : (() => {
             const generatedPayload = {
-            hunt_name: huntName.trim(),
-            generations: parseRequiredInt(gens, 'Generations'),
-            batch_size: parseRequiredInt(batch, 'Batch size'),
-            population_size: parseRequiredInt(populationSize, 'Population size'),
-            seeds_per_candidate: parseRequiredInt(seedsPerCandidate, 'Seeds per candidate'),
-            n_grid: parseRequiredInt(nGrid, 'N grid'),
-            t_steps: parseRequiredInt(tSteps, 'T steps'),
-            dt: parseRequiredFloat(dt, 'DT'),
-            origin: 'UI_CONTROL',
-            mode: runMode,
-            backlog_source: runMode === 'backlog' ? normalizedBacklogSource : undefined,
-            l_domain: parseOptionalFloat(lDomain, 'L domain'),
-            collapse_threshold: parseOptionalFloat(collapseThreshold, 'Collapse threshold'),
-            mutation_rate: runMode === 'evolution' ? parseOptionalFloat(mutationRate, 'Mutation rate') : undefined,
-            crossover_rate: runMode === 'evolution' ? parseOptionalFloat(crossoverRate, 'Crossover rate') : undefined,
-            survival_fraction: runMode === 'evolution' ? parseOptionalFloat(survivalFraction, 'Survival fraction') : undefined,
-            predator_sweep_frequency: runMode === 'evolution' ? parseOptionalInt(predatorSweepFrequency, 'Predator sweep frequency') : undefined,
-            min_queue_depth: parseOptionalInt(minQueueDepth, 'Min queue depth'),
-            poll_interval: parseOptionalFloat(pollInterval, 'Poll interval'),
-            bleed_workers: parseOptionalInt(bleedWorkers, 'Bleed workers'),
-            artifact_gc_min_age_seconds: parseOptionalInt(artifactGcMinAgeSeconds, 'Artifact GC min age seconds'),
-            job_lease_timeout_seconds: parseOptionalInt(jobLeaseTimeoutSeconds, 'Job lease timeout seconds'),
-            result_lease_timeout_seconds: parseOptionalInt(resultLeaseTimeoutSeconds, 'Result lease timeout seconds'),
-            worker_heartbeat_ttl_seconds: parseOptionalInt(workerHeartbeatTtlSeconds, 'Worker heartbeat TTL seconds'),
-            max_queue_depth: parseOptionalInt(maxQueueDepth, 'Max queue depth'),
+              hunt_name: huntName.trim(),
+              generations: parseRequiredInt(gens, 'Generations'),
+              batch_size: parseRequiredInt(batch, 'Batch size'),
+              population_size: parseRequiredInt(populationSize, 'Population size'),
+              seeds_per_candidate: parseRequiredInt(seedsPerCandidate, 'Seeds per candidate'),
+              n_grid: parseRequiredInt(nGrid, 'N grid'),
+              t_steps: parseRequiredInt(tSteps, 'T steps'),
+              dt: parseRequiredFloat(dt, 'DT'),
+              origin: 'UI_CONTROL',
+              mode: runMode,
+              backlog_source: runMode === 'backlog' ? normalizedBacklogSource : undefined,
+              l_domain: parseOptionalFloat(lDomain, 'L domain'),
+              collapse_threshold: parseOptionalFloat(collapseThreshold, 'Collapse threshold'),
+              mutation_rate: runMode === 'evolution' ? parseOptionalFloat(mutationRate, 'Mutation rate') : undefined,
+              crossover_rate: runMode === 'evolution' ? parseOptionalFloat(crossoverRate, 'Crossover rate') : undefined,
+              survival_fraction: runMode === 'evolution' ? parseOptionalFloat(survivalFraction, 'Survival fraction') : undefined,
+              predator_sweep_frequency: runMode === 'evolution' ? parseOptionalInt(predatorSweepFrequency, 'Predator sweep frequency') : undefined,
+              min_queue_depth: parseOptionalInt(minQueueDepth, 'Min queue depth'),
+              poll_interval: parseOptionalFloat(pollInterval, 'Poll interval'),
+              bleed_workers: parseOptionalInt(bleedWorkers, 'Bleed workers'),
+              artifact_gc_min_age_seconds: parseOptionalInt(artifactGcMinAgeSeconds, 'Artifact GC min age seconds'),
+              job_lease_timeout_seconds: parseOptionalInt(jobLeaseTimeoutSeconds, 'Job lease timeout seconds'),
+              result_lease_timeout_seconds: parseOptionalInt(resultLeaseTimeoutSeconds, 'Result lease timeout seconds'),
+              worker_heartbeat_ttl_seconds: parseOptionalInt(workerHeartbeatTtlSeconds, 'Worker heartbeat TTL seconds'),
+              max_queue_depth: parseOptionalInt(maxQueueDepth, 'Max queue depth'),
+              // New params at root if provided
+              ...(paramD.trim() !== '' ? { param_D: Number(paramD) } : {}),
+              ...(paramEta.trim() !== '' ? { param_eta: Number(paramEta) } : {}),
+              ...(paramA.trim() !== '' ? { param_a: Number(paramA) } : {}),
+              ...(paramRhoVac.trim() !== '' ? { param_rho_vac: Number(paramRhoVac) } : {}),
             };
             return generatedPayload;
           })();
@@ -427,6 +442,23 @@ const MissionControl = ({ onStart, onStop }: { onStart: (payload: MissionStartPa
             <div>
               <label htmlFor="mc-max-queue-depth" className="text-xs text-slate-400 block mb-1">MAX QUEUE DEPTH</label>
               <input id="mc-max-queue-depth" title="Max queue depth" type="number" value={maxQueueDepth} min={1} step={1} onChange={e => setMaxQueueDepth(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-mono text-sm" />
+            </div>
+            {/* New Gen 0 Physics Parameters */}
+            <div>
+              <label htmlFor="mc-param-d" className="text-xs text-cyan-400 block mb-1">param_D</label>
+              <input id="mc-param-d" title="param_D" type="number" value={paramD} onChange={e => setParamD(e.target.value)} className="w-full bg-slate-950 border border-cyan-700 rounded p-2 text-cyan-100 font-mono text-sm" placeholder="Enter param_D (optional)" />
+            </div>
+            <div>
+              <label htmlFor="mc-param-eta" className="text-xs text-cyan-400 block mb-1">param_eta</label>
+              <input id="mc-param-eta" title="param_eta" type="number" value={paramEta} onChange={e => setParamEta(e.target.value)} className="w-full bg-slate-950 border border-cyan-700 rounded p-2 text-cyan-100 font-mono text-sm" placeholder="Enter param_eta (optional)" />
+            </div>
+            <div>
+              <label htmlFor="mc-param-a" className="text-xs text-cyan-400 block mb-1">param_a</label>
+              <input id="mc-param-a" title="param_a" type="number" value={paramA} onChange={e => setParamA(e.target.value)} className="w-full bg-slate-950 border border-cyan-700 rounded p-2 text-cyan-100 font-mono text-sm" placeholder="Enter param_a (optional)" />
+            </div>
+            <div>
+              <label htmlFor="mc-param-rho-vac" className="text-xs text-cyan-400 block mb-1">param_rho_vac</label>
+              <input id="mc-param-rho-vac" title="param_rho_vac" type="number" value={paramRhoVac} onChange={e => setParamRhoVac(e.target.value)} className="w-full bg-slate-950 border border-cyan-700 rounded p-2 text-cyan-100 font-mono text-sm" placeholder="Enter param_rho_vac (optional)" />
             </div>
           </div>
         )}

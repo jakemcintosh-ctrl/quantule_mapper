@@ -222,6 +222,19 @@ def initialize_ledger_schema(db_path: str, _retries: int = 3) -> bool:
                 ("staged_path", "TEXT"),
                 ("staged_at", "TEXT"),
                 ("staged_config_hash", "TEXT"),
+                ("status", "TEXT"), # <-- ADDED BY PATCH
+                ("fitness", "REAL") # <-- ADDED BY PATCH
+            ),
+        )
+
+        _safe_add_columns(
+            cursor,
+            "parameters",
+            (
+                ("param_D", "REAL"),
+                ("param_eta", "REAL"),
+                ("param_a", "REAL"),
+                ("param_rho_vac", "REAL"),
             ),
         )
 
@@ -254,6 +267,7 @@ def initialize_ledger_schema(db_path: str, _retries: int = 3) -> bool:
                 ("basin_id", "INTEGER DEFAULT -1"),
                 ("origin", "TEXT DEFAULT 'NATURAL'"),
                 ("fitness", "REAL DEFAULT 0.0"),
+                ("quantum_falsifiability", "REAL"), # <-- ADDED BY PATCH
             ),
         )
         
@@ -373,6 +387,7 @@ def initialize_queue_schema(queue_db_path: str, _retries: int = 3) -> bool:
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_queue_results_created_at ON queue_results(created_at, id)"
         )
+        
 
         conn.commit()
         conn.close()
