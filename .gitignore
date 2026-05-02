@@ -1,3 +1,6 @@
 
 # Local Claude worktrees
 .claude/
+
+# Local Python environment
+venv/

@@ -8,6 +8,18 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 
+SOLVER_CONTRACT_VERSION = "IRER-SNCGL-LOCAL-RHO-ETDRK4-v1"
+PROVISIONAL_SSE_THRESHOLD = 1.0
+
+RESULT_STATES = {
+    "VALIDATED_PROVISIONAL": "Passed SSE threshold; refinement not yet run.",
+    "REFINEMENT_PENDING": "Refinement variants dispatched; awaiting results.",
+    "REFINEMENT_STABLE": "RefinementAudit passed; champion-eligible.",
+    "REFINEMENT_REJECTED": "RefinementAudit failed; not champion-eligible.",
+    "PHYSICS_UNCERTIFIED": "Solver contract missing or wrong version.",
+}
+
+
 def _is_power_of_two(value: int) -> bool:
     return value > 0 and (value & (value - 1)) == 0
 

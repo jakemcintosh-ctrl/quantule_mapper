@@ -15,7 +15,12 @@ import subprocess
 from pathlib import Path
 from typing import Dict, Any, Optional
 
-from orchestrator.contracts import JobResult, parse_job_result_payload
+from orchestrator.contracts import (
+    JobResult,
+    parse_job_result_payload,
+    SOLVER_CONTRACT_VERSION,
+    PROVISIONAL_SSE_THRESHOLD,
+)
 from .diagnostics.runtime_audit import log_lifecycle_event
 
 
@@ -69,6 +74,17 @@ class ResultProcessor:
             log_prime_sse = float(validation_result.get("log_prime_sse", 999.0))
             result_data["_ingested_log_prime_sse"] = log_prime_sse
 
+            # Extract solver contract from provenance and set certification status.
+            provenance_payload = validation_result.get("provenance", {})
+            contract = provenance_payload.get("solver_contract") if isinstance(provenance_payload, dict) else None
+            contract_version = (contract or {}).get("solver_contract_version", "") if isinstance(contract, dict) else ""
+            result_data["_solver_contract_version"] = contract_version
+
+            if contract_version != SOLVER_CONTRACT_VERSION:
+                result_data["_refinement_status"] = "PHYSICS_UNCERTIFIED"
+            elif log_prime_sse < PROVISIONAL_SSE_THRESHOLD:
+                result_data["_refinement_status"] = "VALIDATED_PROVISIONAL"
+
             triage_tier: Optional[str] = None
             if log_prime_sse < 1.0:
                 triage_tier = "GOLDEN"
@@ -76,15 +92,9 @@ class ResultProcessor:
                 triage_tier = "SILVER"
             if triage_tier:
                 result_data["_triage_tier"] = triage_tier
-                
-                # ---> FIX: Actually call the visualizer! <---
                 self._trigger_visual_observer_async(result_data, log_prime_sse, triage_tier)
-                
-                if triage_tier == "GOLDEN":
-                    self._trigger_predator_sweep_async(result_data)
-                    
-                    # Or if you strictly want the new API method the agent just wrote:
-                    # self.trigger_champion_visual_async(result_data, log_prime_sse)
+                # Predator sweep is intentionally NOT triggered here.
+                # It is gated on REFINEMENT_STABLE in orchestrator_engine.
 
             # Emit audit event
             log_lifecycle_event(

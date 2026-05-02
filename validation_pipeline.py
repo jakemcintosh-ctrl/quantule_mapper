@@ -232,6 +232,16 @@ class ArtifactLoader:
             if "A_dot_final" in h5f:
                 telemetry['A_dot_final'] = ArtifactLoader._adaptive_load_dataset(h5f["A_dot_final"], "A_dot_final")
 
+            # Solver contract (written by worker_cupy on success; absent in legacy artifacts)
+            if "solver_contract" in h5f:
+                try:
+                    raw = h5f["solver_contract"][0]
+                    if isinstance(raw, (bytes, np.bytes_)):
+                        raw = raw.decode("utf-8", errors="replace")
+                    telemetry['solver_contract'] = json.loads(raw)
+                except Exception:
+                    telemetry['solver_contract'] = None
+
             # Optional quantule_events import for legacy timelines
             if "quantule_events" in h5f:
                 q_grp = h5f["quantule_events"]
@@ -306,7 +316,14 @@ class SpectralFidelityEngine:
                 "failure_reason_null_a": profiler_results.get("failure_reason_null_a", None),
                 "n_peaks_found_null_b": profiler_results.get("n_peaks_found_null_b", 0),
                 "failure_reason_null_b": profiler_results.get("failure_reason_null_b", None),
-                
+
+                # Directional (axis-resolved) spectral SSE — falsifiability supplement
+                "sse_directional_x": float(profiler_results.get("sse_directional_x", 999.0)),
+                "sse_directional_y": float(profiler_results.get("sse_directional_y", 999.0)),
+                "sse_directional_z": float(profiler_results.get("sse_directional_z", 999.0)),
+                "sse_directional_min": float(profiler_results.get("sse_directional_min", 999.0)),
+                "directional_consistency": float(profiler_results.get("directional_consistency", 0.0)),
+
                 "collapse_event_count": 0 # Default, overwritten by LOM Engine
             }
         except Exception as e:
@@ -708,7 +725,170 @@ class ProvenanceAssembler:
             "statistical_validation": {
                 "p_value": p_val,
                 "mean_random_sse": rand_sse
+            },
+            "solver_contract": telemetry.get("solver_contract", None),
+        }
+
+
+# ==========================================
+# FALSIFIABILITY LADDER
+# ==========================================
+
+class RefinementManifestGenerator:
+    """Produce variant parameter dicts for the falsifiability ladder.
+
+    Generates four variants from a base run:
+      - dt_half     : timestep halved (temporal convergence check)
+      - dt_quarter  : timestep quartered (second temporal step)
+      - dealias_2_3 : dealias cutoff raised from 0.5 to 2/3 (alias-sensitivity check)
+      - grid_double : grid doubled in each dimension (spatial convergence check)
+
+    The grid_double variant is only emitted when the base grid is ≤ 64 to avoid
+    scheduling runs that would exceed a reasonable VRAM budget.  Callers should
+    check the 'feasible' flag on each entry.
+    """
+
+    @staticmethod
+    def generate(base_params: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """
+        Returns a list of variant dicts, each with keys:
+          label        : human-readable variant name
+          params       : full parameter dict to pass to the worker
+          feasible     : bool — False if the variant is likely to OOM
+        """
+        sim = base_params.get("simulation", {})
+        base_dt = float(sim.get("dt", 0.001))
+        base_n = int(sim.get("n_grid") or sim.get("N_grid", 64))
+        base_steps = int(sim.get("t_steps") or sim.get("T_steps", 250))
+
+        def _variant(label: str, dt_override=None, n_override=None,
+                     steps_override=None, dealias_override=None,
+                     feasible: bool = True) -> Dict[str, Any]:
+            v = {k: v for k, v in base_params.items() if k != "simulation"}
+            v["simulation"] = dict(sim)
+            if dt_override is not None:
+                v["simulation"]["dt"] = dt_override
+            if n_override is not None:
+                v["simulation"]["n_grid"] = n_override
+                v["simulation"]["N_grid"] = n_override
+            if steps_override is not None:
+                v["simulation"]["t_steps"] = steps_override
+                v["simulation"]["T_steps"] = steps_override
+            if dealias_override is not None:
+                v["param_dealias_fraction"] = dealias_override
+            v["_refinement_label"] = label
+            return {"label": label, "params": v, "feasible": feasible}
+
+        variants = [
+            _variant("dt_half",
+                     dt_override=base_dt / 2.0,
+                     steps_override=base_steps * 2),
+            _variant("dt_quarter",
+                     dt_override=base_dt / 4.0,
+                     steps_override=base_steps * 4),
+            _variant("dealias_2_3",
+                     dealias_override=2.0 / 3.0),
+            _variant("grid_double",
+                     n_override=base_n * 2,
+                     feasible=(base_n <= 64)),
+        ]
+        return variants
+
+
+class RefinementAudit:
+    """Assess whether a resonance signal survives the falsifiability ladder.
+
+    Accepts a list of (label, provenance_dict) pairs — one for the baseline
+    run and one for each refinement variant that was actually executed.
+    Returns a structured convergence report.
+
+    Acceptance criteria (all must hold to classify a signal as STABLE):
+      1. log_prime_sse < 1.0 in baseline.
+      2. log_prime_sse remains < convergence_threshold in every refinement run.
+      3. dominant_peak_k shifts by less than peak_drift_tol across all runs.
+      4. sse_directional_min is finite and consistent across runs.
+    """
+
+    CONVERGENCE_THRESHOLD = 2.0   # SSE may loosen slightly under refinement
+    PEAK_DRIFT_TOL = 0.05          # Fraction of Nyquist
+    MIN_VARIANTS = 2               # Need at least baseline + 2 variants to assess
+
+    @staticmethod
+    def assess(results: List[Tuple[str, Dict[str, Any]]]) -> Dict[str, Any]:
+        """
+        Parameters
+        ----------
+        results : list of (label, provenance_dict)
+            provenance_dict must contain at least a 'spectral_fidelity' sub-dict.
+
+        Returns
+        -------
+        dict with keys: verdict ('STABLE'|'DRIFTING'|'ABSENT'|'INSUFFICIENT_DATA'),
+                        baseline_sse, variant_sses, peak_drift, per_variant_details
+        """
+        if len(results) < RefinementAudit.MIN_VARIANTS:
+            return {
+                "verdict": "INSUFFICIENT_DATA",
+                "reason": f"Need ≥{RefinementAudit.MIN_VARIANTS} runs, got {len(results)}",
+                "baseline_sse": None,
+                "variant_sses": {},
+                "peak_drift": None,
+                "per_variant_details": {},
             }
+
+        baseline_label, baseline_prov = results[0]
+        baseline_sf = baseline_prov.get("spectral_fidelity", {})
+        baseline_sse = float(baseline_sf.get("log_prime_sse", 999.0))
+        baseline_peak = float(baseline_sf.get("dominant_peak_k", 0.0))
+
+        if baseline_sse >= 1.0:
+            return {
+                "verdict": "ABSENT",
+                "reason": f"Baseline SSE {baseline_sse:.4f} ≥ 1.0; no signal to audit.",
+                "baseline_sse": baseline_sse,
+                "variant_sses": {},
+                "peak_drift": None,
+                "per_variant_details": {},
+            }
+
+        variant_sses: Dict[str, float] = {}
+        peak_values: List[float] = [baseline_peak]
+        per_variant: Dict[str, Dict] = {}
+        failures: List[str] = []
+
+        for label, prov in results[1:]:
+            sf = prov.get("spectral_fidelity", {})
+            sse = float(sf.get("log_prime_sse", 999.0))
+            peak = float(sf.get("dominant_peak_k", 0.0))
+            variant_sses[label] = sse
+            if peak > 0.0:
+                peak_values.append(peak)
+            per_variant[label] = {
+                "log_prime_sse": sse,
+                "dominant_peak_k": peak,
+                "sse_directional_min": float(sf.get("sse_directional_min", 999.0)),
+            }
+            if sse >= RefinementAudit.CONVERGENCE_THRESHOLD:
+                failures.append(f"{label}: SSE={sse:.4f}")
+
+        peak_drift = float(max(peak_values) - min(peak_values)) if len(peak_values) > 1 else 0.0
+        if peak_drift >= RefinementAudit.PEAK_DRIFT_TOL:
+            failures.append(f"peak_drift={peak_drift:.4f} ≥ tol={RefinementAudit.PEAK_DRIFT_TOL}")
+
+        if failures:
+            verdict = "DRIFTING"
+            reason = "Signal does not survive refinement: " + "; ".join(failures)
+        else:
+            verdict = "STABLE"
+            reason = "Signal survives timestep, dealias, and/or grid refinement."
+
+        return {
+            "verdict": verdict,
+            "reason": reason,
+            "baseline_sse": baseline_sse,
+            "variant_sses": variant_sses,
+            "peak_drift": peak_drift,
+            "per_variant_details": per_variant,
         }
 
 

@@ -350,20 +350,64 @@ def validate_prime_bragg_lattice(rho_field: np.ndarray, prime_targets: np.ndarra
 # ==========================================================
 
 def spectral_phase_scramble(rho: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Destroys phase correlations while preserving the spectral envelope."""
-    rho_gpu = xp.asarray(rho)
-    rho_k = xp.fft.fftn(rho_gpu)
-    phases = rng.uniform(0, 2 * np.pi, size=rho.shape)
-    random_phases = xp.exp(1j * xp.asarray(phases))
-    scrambled_k = xp.abs(rho_k) * random_phases
-    
-    # Note: Scramble explicitly disrupts strict Hermitian symmetry; however, the subsequent
-    # xp.real() projection securely dampens imaginary residuals back to appropriate null domains.
-    scrambled = xp.real(xp.fft.ifftn(scrambled_k))
-    
-    if GPU_ENABLED and hasattr(scrambled, 'get'):
-        return scrambled.get()
-    return scrambled
+    """Phase-scramble preserving exact Hermitian conjugate symmetry.
+
+    Uses real FFT (rfftn/irfftn) so only the non-redundant half of the spectrum
+    is randomised.  Constrained frequencies (DC and per-axis Nyquist slots) keep
+    their original phase; all other frequencies get independent uniform random
+    phases.  This guarantees that irfftn produces a strictly real output whose
+    rfftn amplitudes match the original exactly.
+    """
+    rho_np = _to_numpy(rho)
+    rho_k = np.fft.rfftn(rho_np)
+    phases = rng.uniform(0, 2 * np.pi, size=rho_k.shape)
+
+    # DC component must stay real → zero phase.
+    phases[0, 0, 0] = 0.0
+
+    # Per-axis Nyquist rows/columns (only for even-length dimensions).
+    for ax in range(rho_np.ndim):
+        n = rho_np.shape[ax]
+        if n % 2 == 0:
+            idx = [slice(None)] * rho_np.ndim
+            idx[ax] = n // 2
+            phases[tuple(idx)] = 0.0
+
+    scrambled_k = np.abs(rho_k) * np.exp(1j * phases)
+    return np.fft.irfftn(scrambled_k, s=rho_np.shape)
+
+def compute_directional_sse(power: Any, nyquist_r: int) -> Dict[str, Any]:
+    """Compare prime-log structure along each Cartesian axis independently.
+
+    Returns per-axis SSE values and the minimum across the three directions.
+    A low directional SSE that survives in all three axes suggests genuine
+    3D resonance; a signal that appears in only one axis is suspect.
+    """
+    axes = {'x': (1, 2), 'y': (0, 2), 'z': (0, 1)}
+    sse_per_axis: Dict[str, float] = {}
+
+    for label, sum_axes in axes.items():
+        marginal = xp.sum(power, axis=sum_axes)
+        total = float(xp.sum(marginal))
+        if total > 1e-12:
+            marginal = marginal / total
+        profile_1d = _to_numpy(marginal)
+        peaks = detect_peaks(profile_1d, nyquist_radius=nyquist_r)
+        scale = fit_scale_factor(peaks)
+        scaled = [p * scale for p in peaks]
+        metrics = calculate_bipartite_sse(scaled, TARGET_LN_PRIMES)
+        sse_per_axis[label] = float(metrics["total_sse"])
+
+    sse_values = list(sse_per_axis.values())
+    return {
+        "sse_directional_x": sse_per_axis['x'],
+        "sse_directional_y": sse_per_axis['y'],
+        "sse_directional_z": sse_per_axis['z'],
+        "sse_directional_min": float(min(sse_values)),
+        # Low spread = isotropic, high spread = strong axis preference (suspicious)
+        "directional_consistency": float(max(sse_values) - min(sse_values)),
+    }
+
 
 def spectral_entropy(profile: np.ndarray) -> float:
     p = profile / (np.sum(profile) + 1e-12)
@@ -465,6 +509,11 @@ def prime_log_sse(rho_field: np.ndarray) -> Dict[str, Any]:
         "spectral_entropy": 0.0,
         "spectral_slope": 0.0,
         "anisotropy_index": 0.0,
+        "sse_directional_x": 999.0,
+        "sse_directional_y": 999.0,
+        "sse_directional_z": 999.0,
+        "sse_directional_min": 999.0,
+        "directional_consistency": 0.0,
         "analysis_protocol": "CEPP_v3.2_Streaming"
     }
 
@@ -492,8 +541,14 @@ def prime_log_sse(rho_field: np.ndarray) -> Dict[str, Any]:
                 np.mean(_to_numpy(Py)),
                 np.mean(_to_numpy(Pz))
             ]))
+            directional = compute_directional_sse(power, nyquist_r)
         else:
             anisotropy_index = 0.0
+            directional = {
+                "sse_directional_x": 999.0, "sse_directional_y": 999.0,
+                "sse_directional_z": 999.0, "sse_directional_min": 999.0,
+                "directional_consistency": 0.0,
+            }
 
         profile = radial_profile(power)
         peaks = detect_peaks(profile, nyquist_radius=nyquist_r)
@@ -544,6 +599,11 @@ def prime_log_sse(rho_field: np.ndarray) -> Dict[str, Any]:
             "spectral_entropy": spectral_entropy(profile),
             "spectral_slope": spectral_slope(profile),
             "anisotropy_index": anisotropy_index,
+            "sse_directional_x": directional["sse_directional_x"],
+            "sse_directional_y": directional["sse_directional_y"],
+            "sse_directional_z": directional["sse_directional_z"],
+            "sse_directional_min": directional["sse_directional_min"],
+            "directional_consistency": directional["directional_consistency"],
             "analysis_protocol": "CEPP_v3.2_Streaming"
         }
     except Exception as exc:
