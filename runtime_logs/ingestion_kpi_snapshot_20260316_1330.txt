@@ -1,7 +1,0 @@
-﻿sample,ts,queue_depth,dlq_count,claims,active_workers
-1,13:29:41,45,0,501,worker_36944
-2,13:29:51,42,0,504,worker_36944
-3,13:30:01,39,0,507,worker_36944
-4,13:30:11,36,0,510,worker_36944
-5,13:30:21,33,0,513,worker_36944
-6,13:30:31,30,0,516,worker_36944
