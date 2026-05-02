@@ -19,6 +19,7 @@ import sys
 import argparse
 import time
 import logging
+from orchestrator.contracts import SOLVER_CONTRACT_VERSION
 
 # --- Emergent Gravity Bridge ---
 sys.path.append(os.path.join(os.path.dirname(__file__), 'gravity'))
@@ -832,7 +833,7 @@ def run_simulation(
         ext_grp.create_dataset('params_hash', data=hash_values, chunks=True, compression='gzip', compression_opts=4)
 
         solver_contract = {
-            "solver_contract_version": "IRER-SNCGL-LOCAL-RHO-ETDRK4-v1",
+            "solver_contract_version": SOLVER_CONTRACT_VERSION,
             "geometry_source": "local_stage_rho",
             "auxiliary_geometry": False,
             "topology_cap_in_simulation": False,
