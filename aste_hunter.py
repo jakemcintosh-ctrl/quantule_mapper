@@ -257,25 +257,26 @@ class Hunter:
 
     def register_new_jobs(self, jobs: List[Dict[str, Any]]):
         """Inserts newly proposed parameters into the database."""
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            for job in jobs:
-                config_hash = job[HASH_KEY]
-                gen = job["generation"]
-                p1 = job.get("parent_1", None)
-                p2 = job.get("parent_2", None)
+        try:
+            with self._get_connection() as conn:
+                cursor = conn.cursor()
+                for job in jobs:
+                    config_hash = job[HASH_KEY]
+                    gen = job["generation"]
+                    p1 = job.get("parent_1", None)
+                    p2 = job.get("parent_2", None)
 
-                self.execute_with_retry(cursor,
-                    "INSERT OR IGNORE INTO runs (config_hash, generation, status, parent_1, parent_2, origin) VALUES (?, ?, 'pending', ?, ?, ?)",
-                    (config_hash, gen, p1, p2, job.get("origin", "NATURAL"))
-                )
-                self.execute_with_retry(cursor,
-                    """INSERT OR IGNORE INTO parameters 
-                       (config_hash, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction, param_a) 
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (config_hash, job.get("param_D", 1.0), job.get("param_eta", 0.65), job.get("param_rho_vac", 1.0), job.get("param_a_coupling", 0.5), job.get("param_splash_coupling", 0.5), job.get("param_splash_fraction", -0.5), job.get("param_a", 0.0))
-                )
-            conn.commit()
+                    self.execute_with_retry(cursor,
+                        "INSERT OR IGNORE INTO runs (config_hash, generation, status, parent_1, parent_2, origin) VALUES (?, ?, 'pending', ?, ?, ?)",
+                        (config_hash, gen, p1, p2, job.get("origin", "NATURAL"))
+                    )
+                    self.execute_with_retry(cursor,
+                        """INSERT OR IGNORE INTO parameters
+                           (config_hash, param_D, param_eta, param_rho_vac, param_a_coupling, param_splash_coupling, param_splash_fraction, param_a)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (config_hash, job.get("param_D", 1.0), job.get("param_eta", 0.65), job.get("param_rho_vac", 1.0), job.get("param_a_coupling", 0.5), job.get("param_splash_coupling", 0.5), job.get("param_splash_fraction", -0.5), job.get("param_a", 0.0))
+                    )
+                conn.commit()
         except Exception as e:
             print(f"[Hunter DB ERROR] Failed to insert job! {e}")
 
@@ -775,6 +776,7 @@ class Hunter:
                 JOIN parameters p ON r.config_hash = p.config_hash
                 LEFT JOIN metrics m ON r.config_hash = m.config_hash
                 WHERE r.generation = ? AND r.status = 'completed'
+                AND (m.refinement_status IS NULL OR m.refinement_status NOT IN ('PHYSICS_UNCERTIFIED', 'REFINEMENT_REJECTED'))
             """
             results = pd.read_sql_query(query, conn, params=(current_gen,))
 

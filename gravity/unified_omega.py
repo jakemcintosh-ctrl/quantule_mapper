@@ -138,11 +138,15 @@ def derive_stable_conformal_factor(
     # Density floor
     rho_safe = xp.maximum(rho64, _as_xp_float64(epsilon, xp))
 
-    # Topological cap (μ + 3σ)
-    mu, sigma = _resolve_mu_sigma(rho_safe, xp, params)
-
-    rho_cap = mu + 3.0 * sigma
-    rho_capped, _ = _smooth_min_with_derivative(rho_safe, rho_cap, soft_min_beta, xp)
+    # Topological cap (μ + 3σ).
+    # Bypassed in the simulation path (param_skip_topology_cap=True) so that geometry
+    # depends only on local pointwise density, not on field-wide statistics.
+    if _as_bool(params.get("param_skip_topology_cap", False)):
+        rho_capped = rho_safe
+    else:
+        mu, sigma = _resolve_mu_sigma(rho_safe, xp, params)
+        rho_cap = mu + 3.0 * sigma
+        rho_capped, _ = _smooth_min_with_derivative(rho_safe, rho_cap, soft_min_beta, xp)
 
     # Conformal law
     omega_sq = (rho_vac / rho_capped) ** a
@@ -186,11 +190,16 @@ def derive_stable_conformal_factor_with_gradient(
     # Density floor
     rho_safe = xp.maximum(rho64, _as_xp_float64(epsilon, xp))
 
-    # Topological cap (μ + 3σ)
-    mu, sigma = _resolve_mu_sigma(rho_safe, xp, params)
-
-    rho_cap = mu + 3.0 * sigma
-    rho_capped, d_rho_capped_d_rho = _smooth_min_with_derivative(rho_safe, rho_cap, soft_min_beta, xp)
+    # Topological cap (μ + 3σ).
+    # Bypassed in the simulation path (param_skip_topology_cap=True) so that geometry
+    # depends only on local pointwise density, not on field-wide statistics.
+    if _as_bool(params.get("param_skip_topology_cap", False)):
+        rho_capped = rho_safe
+        d_rho_capped_d_rho = xp.ones_like(rho_safe)
+    else:
+        mu, sigma = _resolve_mu_sigma(rho_safe, xp, params)
+        rho_cap = mu + 3.0 * sigma
+        rho_capped, d_rho_capped_d_rho = _smooth_min_with_derivative(rho_safe, rho_cap, soft_min_beta, xp)
 
     # Conformal law
     omega_sq = (rho_vac / rho_capped) ** a

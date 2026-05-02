@@ -267,10 +267,33 @@ def initialize_ledger_schema(db_path: str, _retries: int = 3) -> bool:
                 ("basin_id", "INTEGER DEFAULT -1"),
                 ("origin", "TEXT DEFAULT 'NATURAL'"),
                 ("fitness", "REAL DEFAULT 0.0"),
-                ("quantum_falsifiability", "REAL"), # <-- ADDED BY PATCH
+                ("quantum_falsifiability", "REAL"),
+                ("refinement_status", "TEXT DEFAULT NULL"),
+                ("solver_contract_version", "TEXT DEFAULT NULL"),
             ),
         )
-        
+
+        cursor.execute(
+            '''
+            CREATE TABLE IF NOT EXISTS refinement_variants (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                baseline_config_hash TEXT NOT NULL,
+                variant_label TEXT NOT NULL,
+                variant_config_hash TEXT,
+                status TEXT DEFAULT 'PENDING',
+                log_prime_sse REAL,
+                dominant_peak_k REAL,
+                sse_directional_min REAL,
+                audit_verdict TEXT,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                completed_at DATETIME DEFAULT NULL
+            )
+            '''
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_refinement_baseline ON refinement_variants(baseline_config_hash)"
+        )
+
         conn.commit()
         conn.close()
         return True

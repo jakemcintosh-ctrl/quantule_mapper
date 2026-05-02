@@ -63,8 +63,8 @@ def calculate_cov_laplacian_fused(psi, dx, dy, dz, lap_flat, omega, omega_sq, d_
 @cp.fuse()
 def calculate_nonlinear_rhs(psi, rho, lap_cov, lap_flat, D_diff, a, s, f):
     nonlin = a * psi * rho + s * psi * (rho**2) + f * psi * (rho**3)
-    # [ALETHEIA V4.4] Direct Covariant Computation (No Subtractive Approximation)
-    return D_diff * lap_cov + nonlin
+    # -Dk² is now in L_k (exponentiated by ETDRK4), so N carries only the geometry correction.
+    return D_diff * (lap_cov - lap_flat) + nonlin
 
 @cp.fuse()
 def fused_compute_rho(psi, epsilon):
@@ -128,6 +128,9 @@ class ETDRK4Solver:
         self.D_spatial = 3.0
         self.params = params
         self._geometry_params = dict(params)
+        # Simulation geometry always uses local-density-only path: fixed bounds, no global-stats cap.
+        self._simulation_geometry_params = dict(params)
+        self._simulation_geometry_params['param_skip_topology_cap'] = True
         self._global_stats_eps = float(params.get("global_stats_epsilon", 1e-16))
         self._dist_backend = "none"
         self._dist_rank = 0
@@ -145,9 +148,12 @@ class ETDRK4Solver:
         self.D_diff = params.get('param_D', 1.0)
         self.eta = params.get('param_eta', 0.1)
         self.rho_vac = params.get('param_rho_vac', 0.0)
+        # Accept both canonical names and hunt-config alias names so that
+        # param_splash_coupling / param_splash_fraction from hunt manifests map
+        # correctly to the s and f nonlinear coefficients.
         self.a = params.get('param_a', 0.0)
-        self.s = params.get('param_s', 0.0)
-        self.f = params.get('param_f', 0.0)
+        self.s = params.get('param_s', params.get('param_splash_coupling', 0.0))
+        self.f = params.get('param_f', params.get('param_splash_fraction', 0.0))
 
         k = cp.fft.fftfreq(N_grid, d=L_domain / N_grid).astype(cp.float64) * (2.0 * np.float64(np.pi))
         self.kx, self.ky, self.kz = cp.meshgrid(k, k, k, indexing='ij')
@@ -170,8 +176,9 @@ class ETDRK4Solver:
         self._rho_has_state = False
         self._entropy_link = 0.0 # Disable dynamic entropy filter
 
-        # [ALETHEIA V4.4] Directive 7: Pure Geometric Linear Operator
-        self.L_k = cp.full_like(self.k_sq, -self.eta + 1j * self.rho_vac, dtype=cp.complex128)
+        # Stiff flat Laplacian belongs in L_k so ETDRK4 exponentiates it.
+        # N_op carries only the geometry correction D(Δ_g - Δ)ψ plus the polynomial nonlinearity.
+        self.L_k = (-self.D_diff * self.k_sq + (-self.eta + 1j * self.rho_vac)).astype(cp.complex128)
 
         # [ALETHEIA V4.4] Directive 4: Adaptive ETDRK4 Contour (M >= 64)
         M = 64
@@ -202,7 +209,10 @@ class ETDRK4Solver:
         self.E = cp.exp(w)
         self.E2 = cp.exp(w / 2.0)
 
-        self.dealias_mask = (cp.sqrt(self.k_sq) <= (0.5 * cp.max(cp.sqrt(self.k_sq)))).astype(cp.float64)
+        # param_dealias_fraction lets the refinement ladder vary the anti-aliasing cutoff
+        # without touching the solver physics.  Default 0.5 preserves existing behaviour.
+        _dealias_frac = float(params.get('param_dealias_fraction', 0.5))
+        self.dealias_mask = (cp.sqrt(self.k_sq) <= (_dealias_frac * cp.max(cp.sqrt(self.k_sq)))).astype(cp.float64)
 
         shape = (N_grid, N_grid, N_grid)
         self.N_real_buf = cp.empty(shape, dtype=cp.complex128)
@@ -424,15 +434,10 @@ class ETDRK4Solver:
         self.rho[:] = fused_compute_rho(psi, self.rho_floor)
         self._rho_has_state = True
 
-        geometry_params = self.params
-        if self.distributed_enabled:
-            # [ALETHEIA V4.4] Use lagged stats computed once per timestep to prevent all_reduce bottlenecks
-            geometry_params = self._geometry_params
-            geometry_params["global_mu"] = getattr(self, "_lagged_global_mu", 1.0)
-            geometry_params["global_sigma"] = getattr(self, "_lagged_global_sigma", 0.0)
-
-        omega_sq_tmp, d_omega_d_rho_tmp = derive_stable_conformal_factor_with_gradient(
-            self.A_real, geometry_params
+        # Geometry is derived from local stage density ρ = |ψ|² only.
+        # _simulation_geometry_params disables the global μ+3σ topology cap.
+        omega_sq_tmp, d_omega_sq_d_rho_tmp = derive_stable_conformal_factor_with_gradient(
+            self.rho, self._simulation_geometry_params
         )
         self.omega_sq[:], self.omega[:] = fused_process_omega(
             omega_sq_tmp,
@@ -440,13 +445,15 @@ class ETDRK4Solver:
             self.omega_sq_max,
         )
 
-        # Derivative stability via smooth conformal window.
-        d_omega_d_rho = fused_scale_derivative(
+        # Apply smooth conformal boundary window to ∂Ω²/∂ρ, then convert to ∂Ω/∂ρ.
+        # unified_omega returns ∂Ω²/∂ρ; the conformal Laplacian needs ∂Ω/∂ρ = (1/2Ω) ∂Ω²/∂ρ.
+        d_omega_sq_d_rho = fused_scale_derivative(
             self.omega_sq,
-            d_omega_d_rho_tmp,
+            d_omega_sq_d_rho_tmp,
             self.omega_sq_min,
             self.omega_sq_max,
         )
+        d_omega_d_rho = d_omega_sq_d_rho / (2.0 * cp.maximum(self.omega, cp.float64(1e-15)))
 
         # 4. Covariant Laplacian (Fully Fused)
         lap_cov = calculate_cov_laplacian_fused(
@@ -582,7 +589,7 @@ def run_simulation(
             if not cp.isfinite(psi_real).all():
                 logging.error(f"Worker Terminated: Mathematical overflow (NaN/Inf) detected at step {step}.")
                 fail_open_reason = "math_explosion"
-                sentinel_code = cp.nan
+                sentinel_code = 1002.0
                 break
 
             # Terminate on absolute amplitude threshold (Hardware/FP32 limit)
@@ -590,7 +597,7 @@ def run_simulation(
             if max_amp > collapse_threshold:
                 logging.error(f"Worker Terminated: Explosive amplitude ({max_amp:.2e}) exceeded threshold at step {step}.")
                 fail_open_reason = "math_explosion"
-                sentinel_code = cp.nan
+                sentinel_code = 1002.0
                 break
 
             rho = cp.maximum(cp.abs(psi_real)**2, cp.float64(1e-7))
@@ -602,15 +609,15 @@ def run_simulation(
                 if mean_rho < 1e-5:
                     logging.error(f"Silent Physics Drift: Rho Collapse detected at step {step}.")
                     fail_open_reason = "physics_drift"
-                    sentinel_code = cp.nan
+                    sentinel_code = 1003.0
                     break
-                
+
                 mean_omega = float(cp.mean(solver.omega_sq))
                 range_omega = float(cp.max(solver.omega_sq) - cp.min(solver.omega_sq))
                 if not (0.1 < mean_omega < 1e6) or range_omega < 1e-8:
                     logging.error(f"Geometry Sanity Check Failed: omega_sq out of expected range at step {step}.")
                     fail_open_reason = "geometry_sanity"
-                    sentinel_code = cp.nan
+                    sentinel_code = 1004.0
                     break
 
             energy = float(cp.sum(rho, dtype=cp.float64)) * dV
@@ -625,7 +632,7 @@ def run_simulation(
     total_time = time.time() - start_time
     logging.info(f"Evolution complete in {total_time:.2f}s")
 
-    if cp.isnan(sentinel_code):
+    if sentinel_code != -1.0:
         psi_snapshot = solver.ifft_single(psi_k)
         temp_path = f"{output_path}.tmp"
         f = h5py.File(temp_path, 'w')
@@ -823,6 +830,18 @@ def run_simulation(
         ext_grp.create_dataset('dt', data=dt_values, chunks=True, compression='gzip', compression_opts=4)
         ext_grp.create_dataset('grid_shape', data=grid_values, chunks=True, compression='gzip', compression_opts=4)
         ext_grp.create_dataset('params_hash', data=hash_values, chunks=True, compression='gzip', compression_opts=4)
+
+        solver_contract = {
+            "solver_contract_version": "IRER-SNCGL-LOCAL-RHO-ETDRK4-v1",
+            "geometry_source": "local_stage_rho",
+            "auxiliary_geometry": False,
+            "topology_cap_in_simulation": False,
+            "linear_operator": "-D*k^2 - eta + i*rho_vac",
+        }
+        f.create_dataset(
+            'solver_contract',
+            data=np.array([json.dumps(solver_contract)], dtype='S512'),
+        )
         f.flush()
     finally:
         f.close()

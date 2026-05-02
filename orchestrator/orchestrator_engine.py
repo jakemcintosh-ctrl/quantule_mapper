@@ -32,6 +32,7 @@ from .scheduling.queue_manager import QueueManager
 from .storage.artifact_gc import purge_old_artifacts
 from .diagnostics.runtime_audit import log_lifecycle_event
 from .schema_utils import initialize_ledger_schema, ensure_ledger_ready
+from orchestrator.contracts import SOLVER_CONTRACT_VERSION
 
 
 class OrchestratorEngine:
@@ -299,12 +300,41 @@ class OrchestratorEngine:
                     self.completed_jobs.add(f"gen_{generation_int}_{completion_id}")
 
                     ingested_sse = float(result_data.get('_ingested_log_prime_sse', 999.0))
-                    if config_hash and ingested_sse < self.global_best_sse:
+                    refinement_status = result_data.get('_refinement_status')
+                    contract_version = result_data.get('_solver_contract_version', '')
+
+                    if contract_version != SOLVER_CONTRACT_VERSION:
+                        self.logger.warning(
+                            f"[Gate] Physics uncertified for {str(config_hash)[:12]}: "
+                            f"contract={contract_version!r} (expected {SOLVER_CONTRACT_VERSION!r}). "
+                            "Champion promotion blocked."
+                        )
+                    elif refinement_status == 'VALIDATED_PROVISIONAL':
+                        self._dispatch_refinement_variants(result_data, config_hash, ingested_sse)
+                    elif refinement_status == 'REFINEMENT_STABLE':
+                        if config_hash and ingested_sse < self.global_best_sse:
+                            self.global_best_sse = ingested_sse
+                            self.global_best_hash = str(config_hash)
+                            self.result_processor.trigger_champion_visual_async(result_data, ingested_sse)
+                            self.result_processor._trigger_predator_sweep_async(result_data)
+                            self.logger.info(
+                                f"New champion accepted (REFINEMENT_STABLE): "
+                                f"{self.global_best_hash[:12]} (SSE {self.global_best_sse:.6f})"
+                            )
+                            self._save_state_atomic()
+                    elif refinement_status == 'REFINEMENT_REJECTED':
+                        self.logger.info(
+                            f"[Gate] Candidate {str(config_hash)[:12]} REFINEMENT_REJECTED — not promoted."
+                        )
+                    elif ingested_sse < self.global_best_sse and refinement_status is None:
+                        # Legacy artifact (no contract field): allow champion update but log clearly.
                         self.global_best_sse = ingested_sse
                         self.global_best_hash = str(config_hash)
                         self.result_processor.trigger_champion_visual_async(result_data, ingested_sse)
                         self.logger.info(
-                            f"New champion accepted: {self.global_best_hash[:12]} (SSE {self.global_best_sse:.6f})"
+                            f"[Legacy] Champion updated without certification: "
+                            f"{self.global_best_hash[:12]} (SSE {self.global_best_sse:.6f}). "
+                            "TRIAGE_ONLY / NOT_SCIENTIFIC_EVIDENCE"
                         )
                         self._save_state_atomic()
 
@@ -320,6 +350,70 @@ class OrchestratorEngine:
                     self.logger.warning(f"Failed to process result for job {result_data.get('job_id')}")
         except Exception as e:
             self.logger.error(f"Error processing pending results: {e}")
+
+    def _dispatch_refinement_variants(
+        self,
+        result_data: Dict[str, Any],
+        config_hash: str,
+        ingested_sse: float,
+    ) -> None:
+        """Dispatch falsifiability-ladder variants for a VALIDATED_PROVISIONAL candidate."""
+        import sqlite3 as _sqlite3
+        try:
+            from validation_pipeline import RefinementManifestGenerator
+        except ImportError:
+            self.logger.error("RefinementManifestGenerator import failed; refinement skipped.")
+            return
+
+        base_params = result_data.get('config', {})
+        if not base_params:
+            base_params = result_data.get('params', {})
+        if not base_params:
+            self.logger.warning(f"[Refinement] No params for {str(config_hash)[:12]}; cannot dispatch variants.")
+            return
+
+        variants = RefinementManifestGenerator.generate(base_params)
+
+        conn = _sqlite3.connect(self.ledger_db_path, timeout=30.0, check_same_thread=False)
+        conn.execute("PRAGMA journal_mode=WAL;")
+        try:
+            for v in variants:
+                if not v.get('feasible', True):
+                    conn.execute(
+                        "INSERT OR IGNORE INTO refinement_variants "
+                        "(baseline_config_hash, variant_label, status) VALUES (?, ?, 'SKIPPED')",
+                        (str(config_hash), v['label']),
+                    )
+                    continue
+                conn.execute(
+                    "INSERT OR IGNORE INTO refinement_variants "
+                    "(baseline_config_hash, variant_label, status) VALUES (?, ?, 'PENDING')",
+                    (str(config_hash), v['label']),
+                )
+                try:
+                    from orchestrator.contracts import JobManifest
+                    manifest = JobManifest.from_params(
+                        v['params'],
+                        generation=result_data.get('generation', 0),
+                        origin='REFINEMENT',
+                    )
+                    self.queue_manager.enqueue(manifest.model_dump_json())
+                except Exception as enq_err:
+                    self.logger.warning(f"[Refinement] Enqueue failed for {v['label']}: {enq_err}")
+            conn.commit()
+        finally:
+            conn.close()
+
+        self.logger.info(
+            f"[Refinement] Dispatched {len(variants)} variants for {str(config_hash)[:12]} "
+            f"(SSE {ingested_sse:.4f}). Marked REFINEMENT_PENDING."
+        )
+        log_lifecycle_event(
+            stage='refinement_dispatch',
+            generation=result_data.get('generation', 0),
+            config_hash=config_hash,
+            details={"n_variants": len(variants), "baseline_sse": ingested_sse},
+        )
 
     def _is_generation_complete(self) -> bool:
         """Check if all jobs for current generation are complete."""
