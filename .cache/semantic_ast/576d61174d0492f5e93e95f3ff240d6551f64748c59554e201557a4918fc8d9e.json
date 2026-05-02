@@ -1,0 +1,1 @@
+{"summary": {"slices": [], "call_graph": ["tools/run_golden_reproduction.py::exit", "tools/run_golden_reproduction.py::join", "tools/run_golden_reproduction.py::print", "tools/run_golden_reproduction.py::run"], "import_graph": ["os", "subprocess", "sys"], "is_entry_point": false, "syntax_valid": true, "uncertainties": []}, "complexity": 0}
