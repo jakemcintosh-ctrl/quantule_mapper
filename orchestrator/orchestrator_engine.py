@@ -397,7 +397,7 @@ class OrchestratorEngine:
                         generation=result_data.get('generation', 0),
                         origin='REFINEMENT',
                     )
-                    self.queue_manager.enqueue(manifest.model_dump_json())
+                    self.queue_manager.push_job(manifest.model_dump_json())
                 except Exception as enq_err:
                     self.logger.warning(f"[Refinement] Enqueue failed for {v['label']}: {enq_err}")
             conn.commit()

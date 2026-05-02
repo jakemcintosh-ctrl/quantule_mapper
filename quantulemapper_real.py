@@ -30,8 +30,15 @@ _FREQ_CACHE = {}  # Micro-optimization: caches scaled 1D FFT coordinates
 
 try:
     import cupy as cp
-    xp = cp
-    GPU_ENABLED = True
+    try:
+        if cp.cuda.runtime.getDeviceCount() > 0:
+            xp = cp
+            GPU_ENABLED = True
+        else:
+            raise RuntimeError("No CUDA devices available")
+    except Exception:
+        xp = np
+        GPU_ENABLED = False
 except ImportError:
     xp = np
     GPU_ENABLED = False
@@ -352,29 +359,27 @@ def validate_prime_bragg_lattice(rho_field: np.ndarray, prime_targets: np.ndarra
 def spectral_phase_scramble(rho: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     """Phase-scramble preserving exact Hermitian conjugate symmetry.
 
-    Uses real FFT (rfftn/irfftn) so only the non-redundant half of the spectrum
-    is randomised.  Constrained frequencies (DC and per-axis Nyquist slots) keep
-    their original phase; all other frequencies get independent uniform random
-    phases.  This guarantees that irfftn produces a strictly real output whose
-    rfftn amplitudes match the original exactly.
+    Uses rfftn/irfftn on the current numeric backend so both CPU and GPU paths
+    preserve Hermitian symmetry and yield a real-valued scrambled field.
     """
-    rho_np = _to_numpy(rho)
-    rho_k = np.fft.rfftn(rho_np)
-    phases = rng.uniform(0, 2 * np.pi, size=rho_k.shape)
+    rho_arr = xp.asarray(rho)
+    rho_k = xp.fft.rfftn(rho_arr)
+    phases = xp.asarray(rng.uniform(0, 2 * np.pi, size=rho_k.shape))
 
     # DC component must stay real → zero phase.
     phases[0, 0, 0] = 0.0
 
     # Per-axis Nyquist rows/columns (only for even-length dimensions).
-    for ax in range(rho_np.ndim):
-        n = rho_np.shape[ax]
+    for ax in range(rho_arr.ndim):
+        n = rho_arr.shape[ax]
         if n % 2 == 0:
-            idx = [slice(None)] * rho_np.ndim
+            idx = [slice(None)] * rho_arr.ndim
             idx[ax] = n // 2
             phases[tuple(idx)] = 0.0
 
-    scrambled_k = np.abs(rho_k) * np.exp(1j * phases)
-    return np.fft.irfftn(scrambled_k, s=rho_np.shape)
+    scrambled_k = xp.abs(rho_k) * xp.exp(1j * phases)
+    scrambled = xp.fft.irfftn(scrambled_k, s=rho_arr.shape)
+    return _to_numpy(scrambled)
 
 def compute_directional_sse(power: Any, nyquist_r: int) -> Dict[str, Any]:
     """Compare prime-log structure along each Cartesian axis independently.

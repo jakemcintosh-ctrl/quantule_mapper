@@ -197,12 +197,19 @@ class ResultProcessor:
                 provenance_payload = validation_result.get("provenance", {})
                 spectral = provenance_payload.get("spectral_fidelity", {}) if isinstance(provenance_payload, dict) else {}
                 aletheia = provenance_payload.get("aletheia_metrics", {}) if isinstance(provenance_payload, dict) else {}
+                contract = provenance_payload.get("solver_contract") if isinstance(provenance_payload, dict) else {}
+                contract_version = (contract or {}).get("solver_contract_version", "") if isinstance(contract, dict) else ""
+                refinement_status = None
+                if contract_version != SOLVER_CONTRACT_VERSION:
+                    refinement_status = "PHYSICS_UNCERTIFIED"
+                elif log_prime_sse < PROVISIONAL_SSE_THRESHOLD:
+                    refinement_status = "VALIDATED_PROVISIONAL"
                 peak_count = spectral.get("bragg_peaks_detected", spectral.get("n_bragg_peaks", 0))
                 cursor.execute(
                     """
                     INSERT OR REPLACE INTO metrics
-                    (config_hash, log_prime_sse, bragg_peaks_detected, n_bragg_peaks, bragg_prime_sse, collapse_event_count, pcs)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    (config_hash, log_prime_sse, bragg_peaks_detected, n_bragg_peaks, bragg_prime_sse, collapse_event_count, pcs, refinement_status, solver_contract_version)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         config_hash,
@@ -212,6 +219,8 @@ class ResultProcessor:
                         spectral.get("bragg_prime_sse", spectral.get("bragg_lattice_sse")),
                         spectral.get("collapse_event_count", 0),
                         aletheia.get("pcs"),
+                        refinement_status,
+                        contract_version,
                     ),
                 )
             else:

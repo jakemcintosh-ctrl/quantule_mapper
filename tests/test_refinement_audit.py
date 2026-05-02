@@ -32,16 +32,22 @@ BASE_PARAMS = {
     },
 }
 
-def _make_prov(sse: float, peak: float = 0.3, dir_min: float = None) -> dict:
+def _make_prov(
+    sse: float,
+    peak: float = 0.3,
+    dir_min: float = None,
+    directional_consistency: float = None,
+) -> dict:
     if dir_min is None:
         dir_min = sse
-    return {
-        "spectral_fidelity": {
-            "log_prime_sse": sse,
-            "dominant_peak_k": peak,
-            "sse_directional_min": dir_min,
-        }
+    payload = {
+        "log_prime_sse": sse,
+        "dominant_peak_k": peak,
+        "sse_directional_min": dir_min,
     }
+    if directional_consistency is not None:
+        payload["directional_consistency"] = directional_consistency
+    return {"spectral_fidelity": payload}
 
 
 # ---------------------------------------------------------------------------
@@ -139,6 +145,24 @@ class TestRefinementAudit:
         result = RefinementAudit.assess(results)
         assert result["verdict"] == "DRIFTING"
         assert "peak_drift" in result["reason"]
+
+    def test_drifting_when_directional_sse_is_invalid(self):
+        results = [
+            ("baseline", _make_prov(0.4, peak=0.30, dir_min=0.4, directional_consistency=0.05)),
+            ("dt_half", _make_prov(0.5, peak=0.31, dir_min=2.5, directional_consistency=0.05)),
+        ]
+        result = RefinementAudit.assess(results)
+        assert result["verdict"] == "DRIFTING"
+        assert "directional_sse_min" in result["reason"]
+
+    def test_stable_when_directional_metrics_pass(self):
+        results = [
+            ("baseline", _make_prov(0.4, peak=0.30, dir_min=0.4, directional_consistency=0.05)),
+            ("dt_half", _make_prov(0.5, peak=0.31, dir_min=0.5, directional_consistency=0.05)),
+            ("dealias_2_3", _make_prov(0.6, peak=0.30, dir_min=0.6, directional_consistency=0.05)),
+        ]
+        result = RefinementAudit.assess(results)
+        assert result["verdict"] == "STABLE"
 
     def test_per_variant_details_populated(self):
         results = [

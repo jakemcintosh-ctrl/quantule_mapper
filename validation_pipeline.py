@@ -29,6 +29,7 @@ import json
 import os
 import sys
 import gc
+import math
 import yaml
 import h5py
 import numpy as np
@@ -806,10 +807,13 @@ class RefinementAudit:
       1. log_prime_sse < 1.0 in baseline.
       2. log_prime_sse remains < convergence_threshold in every refinement run.
       3. dominant_peak_k shifts by less than peak_drift_tol across all runs.
-      4. sse_directional_min is finite and consistent across runs.
+      4. Every variant reports a finite sse_directional_min below the convergence threshold.
+      5. Every variant reports directional_consistency below the directional threshold.
     """
 
     CONVERGENCE_THRESHOLD = 2.0   # SSE may loosen slightly under refinement
+    DIRECTIONAL_SSE_THRESHOLD = 2.0  # Directional SSE must also remain below the convergence ceiling
+    DIRECTIONAL_CONSISTENCY_THRESHOLD = 0.25  # Too much axis-to-axis SSE spread is suspicious
     PEAK_DRIFT_TOL = 0.05          # Fraction of Nyquist
     MIN_VARIANTS = 2               # Need at least baseline + 2 variants to assess
 
@@ -860,16 +864,23 @@ class RefinementAudit:
             sf = prov.get("spectral_fidelity", {})
             sse = float(sf.get("log_prime_sse", 999.0))
             peak = float(sf.get("dominant_peak_k", 0.0))
+            dir_min = float(sf.get("sse_directional_min", float('nan')))
+            directional_consistency = float(sf.get("directional_consistency", float('nan')))
             variant_sses[label] = sse
             if peak > 0.0:
                 peak_values.append(peak)
             per_variant[label] = {
                 "log_prime_sse": sse,
                 "dominant_peak_k": peak,
-                "sse_directional_min": float(sf.get("sse_directional_min", 999.0)),
+                "sse_directional_min": dir_min,
+                "directional_consistency": directional_consistency,
             }
             if sse >= RefinementAudit.CONVERGENCE_THRESHOLD:
                 failures.append(f"{label}: SSE={sse:.4f}")
+            if not math.isfinite(dir_min) or dir_min >= RefinementAudit.DIRECTIONAL_SSE_THRESHOLD:
+                failures.append(f"{label}: directional_sse_min={dir_min:.4f}")
+            if math.isfinite(directional_consistency) and directional_consistency >= RefinementAudit.DIRECTIONAL_CONSISTENCY_THRESHOLD:
+                failures.append(f"{label}: directional_consistency={directional_consistency:.4f} ≥ tol={RefinementAudit.DIRECTIONAL_CONSISTENCY_THRESHOLD}")
 
         peak_drift = float(max(peak_values) - min(peak_values)) if len(peak_values) > 1 else 0.0
         if peak_drift >= RefinementAudit.PEAK_DRIFT_TOL:
